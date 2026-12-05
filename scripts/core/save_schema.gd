@@ -1,8 +1,9 @@
 class_name SaveSchema
 ## Kayıt dosyası şeması, varsayılanlar ve sürüm göçü. Saf mantık, sahnesiz.
 ## v2: günlük süre kullanımı profilden cihaza (kök "usage") taşındı; profile "decor" eklendi.
+## v3: Ağaç Evi odası ekranın en üstünden başlıyor; süslerin dikey oranı yeni odaya çevrildi.
 
-const VERSION: int = 2
+const VERSION: int = 3
 
 ## Üst düzey tamsayı alanlar.
 const _ROOT_INTS: Array[String] = ["schema_version", "last_day_seen"]
@@ -58,15 +59,32 @@ static func migrate(data: Dictionary) -> Dictionary:
 	var version: int = int(out.get("schema_version", 0))
 	if version > VERSION:
 		return out
-	# Sürüm adımları: 0 -> 1 yalnızca eksik alanları doldurur; 1 -> 2 kullanımı cihaza taşır.
+	# Sürüm adımları: 0 -> 1 yalnızca eksik alanları doldurur; 1 -> 2 kullanımı cihaza taşır;
+	# 2 -> 3 Ağaç Evi süslerinin dikey oranını yeni odaya çevirir.
 	while version < VERSION:
 		version += 1
 		if version == 2:
 			_usage_to_device(out)
+		elif version == 3:
+			_decor_to_full_room(out)
 	out["schema_version"] = VERSION
 	_fill_defaults(out)
 	_normalize(out)
 	return out
+
+## v2 -> v3: yerleştirilmiş süsler ekranda aynı yerde kalacak biçimde yeni odaya taşınır.
+static func _decor_to_full_room(d: Dictionary) -> void:
+	var profiles: Variant = d.get("profiles")
+	if not (profiles is Array):
+		return
+	for p: Variant in profiles:
+		if not (p is Dictionary) or not ((p as Dictionary).get("decor") is Dictionary):
+			continue
+		var decor: Dictionary = (p as Dictionary)["decor"]
+		for key: Variant in decor.keys():
+			var pos: Variant = decor[key]
+			if pos is Array and (pos as Array).size() == 2:
+				decor[key] = [float(pos[0]), TreeHouseRules.migrate_legacy_y(float(pos[1]))]
 
 ## v1 -> v2: profillerin kullanım kayıtları tek cihaz kaydında birleşir. En son günün
 ## saniyeleri toplanır; o gün açılmış bir profil varsa cihaz da o gün açık sayılır.
