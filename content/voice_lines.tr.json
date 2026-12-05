@@ -67,6 +67,214 @@
 		"text": "İşte bu!",
 		"speaker": "BILGE"
 	},
+	"vo.ovgu.ses.1": {
+		"text": "Sesi doğru duydun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.ses.2": {
+		"text": "Bu sesi tanıdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.ses.3": {
+		"text": "Kulakların çok iyi dinledi!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.trace.1": {
+		"text": "Harfi doğru yönden yazdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.trace.2": {
+		"text": "Rakamı yazdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.trace.3": {
+		"text": "Çizgiyi baştan sona izledin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.syllable_build.1": {
+		"text": "Heceleri birleştirdin, sözcük oldu!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.syllable_build.2": {
+		"text": "Sözcüğü hecelerden kurdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.syllable_build.3": {
+		"text": "Heceleri doğru sıraya koydun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.count_choose.1": {
+		"text": "Tek tek saydın, doğru buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.count_choose.2": {
+		"text": "Hepsini saydın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.count_choose.3": {
+		"text": "Saydın ve doğru sayıyı seçtin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sort_bins.1": {
+		"text": "Benzerleri bir araya topladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sort_bins.2": {
+		"text": "Her birini doğru kutuya koydun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sort_bins.3": {
+		"text": "Grupları doğru ayırdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.drag_match.1": {
+		"text": "Her birini eşiyle buluşturdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.drag_match.2": {
+		"text": "Eşleri doğru buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.drag_match.3": {
+		"text": "Hepsini doğru eşleştirdin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sequence.1": {
+		"text": "Önce ne, sonra ne, buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sequence.2": {
+		"text": "Kartları doğru sıraya dizdin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sequence.3": {
+		"text": "Sırayı baştan sona kurdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.pattern.1": {
+		"text": "Örüntünün kuralını buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.pattern.2": {
+		"text": "Sırada ne geleceğini buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.pattern.3": {
+		"text": "Örüntüyü tamamladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balance.1": {
+		"text": "İki tarafı karşılaştırdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balance.2": {
+		"text": "Teraziyi doğru okudun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balance.3": {
+		"text": "Hangisinin daha çok olduğunu buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.saat.1": {
+		"text": "Saati doğru kurdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.saat.2": {
+		"text": "Saati doğru okudun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.saat.3": {
+		"text": "Akrebi ve yelkovanı doğru yerleştirdin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.para.1": {
+		"text": "Parayı doğru saydın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.para.2": {
+		"text": "Tutarı doğru buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.para.3": {
+		"text": "Paraları doğru topladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.fraction_pizza.1": {
+		"text": "Bütünü eş parçalara ayırdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.fraction_pizza.2": {
+		"text": "Doğru parçayı seçtin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.fraction_pizza.3": {
+		"text": "Parçaları doğru saydın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.grid.1": {
+		"text": "Yolu planladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.grid.2": {
+		"text": "Kareleri doğru boyadın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.grid.3": {
+		"text": "Yönleri doğru kullandın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.chart_build.1": {
+		"text": "Verileri grafiğe yerleştirdin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.chart_build.2": {
+		"text": "Grafiği doğru okudun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.chart_build.3": {
+		"text": "Tabloyu doğru doldurdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balloon_pop.1": {
+		"text": "Zihninden hesapladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balloon_pop.2": {
+		"text": "Doğru sonucu buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balloon_pop.3": {
+		"text": "İşlemi kafandan yaptın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.story.1": {
+		"text": "Hikâyede bunu fark ettin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.story.2": {
+		"text": "Hikâyeyi dikkatle dinledin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.story.3": {
+		"text": "Hikâyedeki ipucunu buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.surec.1": {
+		"text": "Bir daha baktın ve buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.surec.2": {
+		"text": "Vazgeçmedin, buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.surec.3": {
+		"text": "Dikkatle baktın, buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.birlikte": {
+		"text": "Birlikte bulduk!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.tekrar_dene_1": {
 		"text": "Hımm, bir daha deneyelim mi?",
 		"speaker": "BILGE"

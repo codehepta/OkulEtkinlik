@@ -13,7 +13,6 @@ const CORRECT_LOCK_SECONDS: float = 0.8
 const WRONG_LOCK_SECONDS: float = 0.6
 const REDUCED_LOCK_SECONDS: float = 0.3
 const POP_SECONDS: float = 0.1
-const PRAISE_COUNT: int = 5
 
 ## Girdi kilitliyken şablon dokunmaları yok saymalıdır.
 var input_locked: bool = false
@@ -33,6 +32,8 @@ var helped: bool = false
 var _done: bool = false
 var _busy: bool = false
 var _lock_gen: int = 0
+## Son söylenen övgü satırı (art arda aynısı gelmesin diye turlar arası paylaşılır).
+static var _last_praise: String = ""
 
 func setup(_params: Dictionary, _difficulty: int, _ctx: RoundContext) -> void:
 	pass
@@ -43,6 +44,10 @@ func show_hint(_level: int) -> void:
 
 static func validate_params(_p: Dictionary) -> Array[String]:
 	return []
+
+## Övgü anahtarını etkileyen şablon kipi (ör. saat/para); varsayılan boş.
+func _praise_mode() -> String:
+	return ""
 
 ## Çok adımlı şablonlar (her doğru adım answered(true) yayar) true döner.
 func _is_multi_step() -> bool:
@@ -126,7 +131,11 @@ func _submit_answer(correct: bool, round_done: bool = true) -> void:
 	if correct:
 		audio.play_sfx("sfx.correct")
 	if finishing:
-		narrator.say("vo.genel.aferin_%d" % ctx.rng.randi_range(1, PRAISE_COUNT))
+		var key: String = PraisePicker.praise_key(ctx.template_id, _praise_mode(), ctx.subject)
+		var line: String = PraisePicker.pick(key, wrong_count, helped, ctx.round_index, _last_praise, ctx.rng)
+		if line != "":
+			_last_praise = line
+			narrator.say(line)
 	var seconds: float = CORRECT_LOCK_SECONDS
 	if not correct:
 		seconds = REDUCED_LOCK_SECONDS if _reduce_motion() else WRONG_LOCK_SECONDS

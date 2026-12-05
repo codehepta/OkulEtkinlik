@@ -29,6 +29,8 @@ var step_delay: float = 0.8
 
 var _profile_id: String = ""
 var _node_id: String = ""
+## Düğümün ya da Tekrar Bulutu'nun dersi (övgü anahtarı için).
+var _subject: String = ""
 ## Tekrar Bulutu oturumu: turlar vadesi gelen çıktılardan seçilir, düğüm kaydı yapılmaz.
 var _review: bool = false
 var _node: Dictionary = {}
@@ -121,6 +123,7 @@ func _seed(rng_seed: int) -> void:
 func _begin(profile_id: String, node_id: String, node: Dictionary, subject: String) -> void:
 	_profile_id = profile_id
 	_node_id = node_id
+	_subject = subject
 	_node = node
 	_queue.clear()
 	_requeued.clear()
@@ -284,6 +287,9 @@ func _load_round(entry: Dictionary) -> void:
 	ctx.voice_id = str(rd.get("voice", ""))
 	ctx.outcomes = outcomes
 	ctx.grade = grade_of(_node_id)
+	ctx.template_id = template_id
+	ctx.subject = _subject
+	ctx.round_index = _pos
 	_area.add_child(game)
 	_game = game
 	game.answered.connect(_on_answered)
