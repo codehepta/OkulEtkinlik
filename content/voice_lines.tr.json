@@ -408,6 +408,22 @@
 		"text": "Bugünlük bu kadar! Uyku zamanı. Yarın yine oynarız, görüşürüz!",
 		"speaker": "BILGE"
 	},
+	"vo.mola.once_bu_durak": {
+		"text": "Önce bu durak, sonra dinleniyoruz.",
+		"speaker": "BILGE"
+	},
+	"vo.mola.son_soru": {
+		"text": "Son soru, sonra dinleniyoruz.",
+		"speaker": "BILGE"
+	},
+	"vo.mola.birazdan": {
+		"text": "Birazdan dinlenme zamanı.",
+		"speaker": "BILGE"
+	},
+	"vo.mola.burada_duralim": {
+		"text": "Bugünlük burada duralım.",
+		"speaker": "BILGE"
+	},
 	"vo.genel.veli_cagir": {
 		"text": "Burası anne babalar için. Lütfen bir büyüğünü çağır.",
 		"speaker": "ANLATICI"

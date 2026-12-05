@@ -2,6 +2,7 @@ extends Control
 ## Çıkartma albümü: ders başına bir sekme, content/stickers.json sırasıyla ızgara.
 ## Kazanılmamış çıkartmalar boş yuva (ui.sticker_frame) olarak görünür.
 
+const BreakNotice: GDScript = preload("res://scripts/ui/break_notice.gd")
 const BG_TOP: Color = ClayStyle.WARM_TOP
 const BG_BOTTOM: Color = ClayStyle.WARM_BOTTOM
 const CELL_SIZE: Vector2 = Vector2(264, 264)
@@ -133,7 +134,7 @@ func _ready() -> void:
 		select_subject(_subjects[0])
 	app.session_timer.limit_reached.connect(_on_limit_reached)
 	app.audio.play_music("music.menu")
-	app.narrator.say("vo.genel.album")
+	BreakNotice.intro(self, app, "vo.genel.album")
 
 func _exit_tree() -> void:
 	if app != null and app.session_timer.limit_reached.is_connected(_on_limit_reached):

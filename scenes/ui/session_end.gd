@@ -60,6 +60,8 @@ func _ready() -> void:
 	app.narrator.say("vo.genel.uyku_zamani")
 	_start_breathing.call_deferred()
 
+## args: "soft" (süre bitmeden, son durağın ardından yumuşak kapanış; sayaç kilitli değil),
+## "saved" (süre durak ortasında doldu, oynanan turlar kaydedildi). İkisi de yoksa süre doldu.
 func enter(a: Dictionary) -> void:
 	args = a
 

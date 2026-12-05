@@ -1,6 +1,10 @@
 extends Control
 ## Ders sonucu: yıldızlar tek tek gelir, yeni çıkartma ve ağaç evi süsü varsa görünür;
 ## "Devam" ve "Tekrar oyna". Tekrar Bulutu sonucunda "Tekrar oyna" yoktur.
+## Süre son turda dolduysa (time_up, partial değil) sıra oynar, sonra oturum sonuna geçilir;
+## süre durak ortasında dolduysa (partial) doğrudan oturum sonuna ({"saved": true}) gidilir.
+## Süre uyarısıyla başlayan durakta (last_stop, R6/S12-A) "Tekrar oyna" yoktur; "Devam"
+## "Bugünlük burada duralım." der ve yumuşak oturum sonuna ({"soft": true}) gider.
 
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
 
@@ -23,6 +27,8 @@ var _done: bool = false
 var _limit_hit: bool = false
 var _skipped: bool = false
 var _tweens: Array[Tween] = []
+## Yumuşak kapanış satırı okunurken "Devam" ikinci kez işlenmez.
+var _leaving: bool = false
 
 func _ready() -> void:
 	app.session_timer.limit_reached.connect(_on_limit_reached)
@@ -39,11 +45,19 @@ func _on_limit_reached() -> void:
 
 func enter(a: Dictionary) -> void:
 	args = a
-	if bool(a.get("time_up", false)):
-		app.goto("session_end")
+	# partial bilinmiyorsa (eski çağrı) güvenli yol: doğrudan oturum sonu.
+	if _time_up() and bool(a.get("partial", true)):
+		app.goto("session_end", {"saved": true})
 		return
 	_build()
 	_run()
+
+func _time_up() -> bool:
+	return bool(args.get("time_up", false))
+
+## Süre uyarısıyla başlayan ve süre dolmadan biten durak (S12-A).
+func _last_stop() -> bool:
+	return bool(args.get("last_stop", false)) and not _time_up()
 
 ## Altyazı balonu üstte: alttaki düğmelerle çakışmaz.
 func subtitle_placement() -> String:
@@ -107,7 +121,7 @@ func _run() -> void:
 	_replay.disabled = false
 	_continue.disabled = false
 	sequence_finished.emit()
-	if _limit_hit:
+	if _time_up() or _limit_hit:
 		app.goto("session_end")
 
 ## Satırı okutur; hızlandırma açıksa beklemeden geçer.
@@ -192,7 +206,8 @@ func _build() -> void:
 	_replay.pressed.connect(_on_replay)
 	row.add_child(_replay)
 	# Tekrar Bulutu turları her seferinde vadeye göre seçilir; aynı oturum yeniden oynanmaz.
-	_replay.visible = not bool(args.get("review", false))
+	# Son durakta da yoktur: çocuk dinlenmeye geçer.
+	_replay.visible = not bool(args.get("review", false)) and not _last_stop()
 	_continue = _button("result.continue", "ui.check", ClayStyle.MINT)
 	_continue.disabled = true
 	_continue.pressed.connect(_on_continue)
@@ -218,7 +233,22 @@ func _button(text_key: String, icon_key: String, color: Color) -> Button:
 	return b
 
 func _on_continue() -> void:
+	if _last_stop():
+		_soft_close()
+		return
 	app.goto("region_path", {"subject": str(args.get("subject", "")), "highlight": str(args.get("unlocked", ""))})
+
+## S12-A: süre bitmeden yumuşak kapanış. Sayaç durmaz, süre kilitlenmez ve değişmez.
+func _soft_close() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	_continue.disabled = true
+	_replay.disabled = true
+	await NarrationWait.say(self, app.narrator, "vo.mola.burada_duralim")
+	if not is_inside_tree():
+		return
+	app.goto("session_end", {"soft": true})
 
 func _on_replay() -> void:
 	app.goto("lesson", {"node_id": str(args.get("node_id", ""))})

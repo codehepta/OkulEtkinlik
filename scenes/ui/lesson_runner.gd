@@ -2,7 +2,8 @@ extends Control
 ## Bir durağın (düğümün) turlarını sırayla oynatır; hata akışını (tekrar dinle, ipucu,
 ## çözüm, sona yeniden ekleme) yönetir ve bitişte ilerlemeyi kaydeder (spec §4, §6).
 
-## `Progress.record_node` (tekrarda `record_review`) dönüşü + node_id + time_up + review.
+## `Progress.record_node` (tekrarda `record_review`) dönüşü + node_id + time_up + review +
+## partial (süre dolduğu için kuyruk bitmeden duruldu) + last_stop (durak süre uyarısıyla başladı).
 signal lesson_completed(summary: Dictionary)
 ## Ev düğmesi: onaysız çıkış, ilerleme kaydedilmez.
 signal home_requested
@@ -56,6 +57,10 @@ var _feedback_busy: bool = false
 var _pending_later: bool = false
 ## İlk yanlıştan sonra (2.–3. sınıf) girdi açıkken okunan, kesilebilir yönerge; "" = yok (R1).
 var _interruptible_voice: String = ""
+## Durak başlarken kalan süre bu durağa yetmiyordu: "önce bu durak" denildi, son durak (R6).
+var _warned: bool = false
+## "Son soru" bu durakta söylendi mi? (Sona yeniden eklenen turda tekrarlanmaz.)
+var _last_round_said: bool = false
 
 @onready var _area: Control = $Host/GameArea as Control
 @onready var _home: Button = $TopBar/HomeButton as Button
@@ -142,11 +147,20 @@ func _begin(profile_id: String, node_id: String, node: Dictionary, subject: Stri
 	var rounds: Array = _node.get("rounds", [])
 	for i: int in rounds.size():
 		_queue.append({"index": i, "round": rounds[i], "retry": false})
+	# Uyarı durak başında bir kez kararlaştırılır; tur sayısına yeniden eklenenler girmez (R6).
+	_warned = BreakAdvisor.should_warn(int(session_timer.remaining_seconds()), rounds.size())
+	_last_round_said = false
 	_apply_region(subject)
 	_listen_narrator(narrator)
 	_replay.set("narrator", narrator)
 	_update_dots()
+	if _dots != null:
+		_dots.call("set_rest_marker", _warned)
 	_bilge_pose("wave")
+	if _warned:
+		await _say("vo.mola.once_bu_durak")
+		if _stale(gen):
+			return
 	await _say(str(_node.get("intro_voice", "")))
 	if _stale(gen):
 		return
@@ -265,6 +279,12 @@ func _advance() -> void:
 	if _time_up:
 		_complete(true, true)
 		return
+	if _warned and not _last_round_said and _pos == _queue.size() - 1:
+		_last_round_said = true
+		var gen: int = _gen
+		await _say("vo.mola.son_soru")
+		if _stale(gen):
+			return
 	_load_round(_queue[_pos])
 
 func _load_round(entry: Dictionary) -> void:
@@ -523,7 +543,9 @@ func _complete(time_up: bool, partial: bool) -> void:
 		summary = progress.record_node(_profile_id, _node_id, _results)
 	summary["node_id"] = _node_id
 	summary["time_up"] = time_up
+	summary["partial"] = partial
 	summary["review"] = _review
+	summary["last_stop"] = _warned
 	_clear_replay_line()
 	lesson_completed.emit(summary)
 

@@ -4,6 +4,7 @@ extends Control
 ## dokunulabilir alandır. Keşif Laboratuvarı (Fen) yalnız 3. sınıfta görünür; 1–2. sınıfta
 ## rozeti ve dokunma alanı hiç yoktur (kilit ya da sis de yok: merak ve hayal kırıklığı yaratmasın).
 
+const BreakNotice: GDScript = preload("res://scripts/ui/break_notice.gd")
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
 
 const SUBJECTS: Array[String] = ["matematik", "turkce", "hayat_bilgisi", "fen"]
@@ -107,7 +108,7 @@ func _ready() -> void:
 
 	app.session_timer.limit_reached.connect(_on_limit_reached)
 	app.audio.play_music("music.menu")
-	app.narrator.say("vo.genel.harita_giris")
+	BreakNotice.intro(self, app, "vo.genel.harita_giris")
 
 func _exit_tree() -> void:
 	if app != null and app.session_timer.limit_reached.is_connected(_on_limit_reached):

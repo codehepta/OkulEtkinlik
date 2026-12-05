@@ -22,6 +22,9 @@ var _frac: float = 0.0
 var _since_save: float = 0.0
 ## Sinyalin yayıldığı gün; aynı gün tekrar yayılmaz.
 var _emitted_day: int = -1
+## "Birazdan dinlenme zamanı" satırının söylendiği etkin gün (-1 = söylenmedi). Kalıcı değil:
+## harita, albüm ve ağaç ev aynı gün bu oturumda satırı bir kez söyler (R6).
+var near_end_said_day: int = -1
 
 func _ready() -> void:
 	if save == null:
@@ -106,6 +109,19 @@ func reset_day() -> void:
 ## Etkin gün saatin gününden ileride mi (saat ileri alınıp geri getirilmiş)?
 func day_ahead() -> bool:
 	return int(save.data.get("last_day_seen", 0)) > clock.today()
+
+## Etkin gün (saat geri alınsa da geriye gitmez).
+func effective_day() -> int:
+	return _effective_day()
+
+## Harita, albüm ya da ağaç evde "birazdan dinlenme zamanı" denmeli mi? Süre azaldıysa ve
+## bugün henüz söylenmediyse true. Sayaca ve süreye dokunmaz.
+func near_end_due() -> bool:
+	return BreakAdvisor.near_end(remaining_seconds()) and near_end_said_day != _effective_day()
+
+## Satır söylendi: aynı gün yeniden söylenmez.
+func mark_near_end_said() -> void:
+	near_end_said_day = _effective_day()
 
 func _limit_min() -> int:
 	return int(save.data["settings"].get("daily_limit_min", 0))

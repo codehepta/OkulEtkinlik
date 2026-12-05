@@ -25,3 +25,9 @@ const SHORTENABLE: PackedStringArray = [
 
 ## Bilge'nin geçici pozunun süresi (sn); sonra varsayılan duruşa döner (R11).
 const POSE_SECONDS: float = 1.2
+
+## Bir turun tahmini süresi (sn); durak öncesi süre uyarısı için (R6).
+const SECONDS_PER_ROUND_EST: int = 45
+
+## Süre uyarısında turların tahmini süresine eklenen pay (sn) (R6).
+const WARN_MARGIN_S: int = 90
