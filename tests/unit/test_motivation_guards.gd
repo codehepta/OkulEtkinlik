@@ -12,10 +12,23 @@ func _load_json(path: String) -> Dictionary:
 	assert_true(parsed is Dictionary, path + " okunmalı")
 	return parsed as Dictionary if parsed is Dictionary else {}
 
+## Satırın söylenen metni ve (varsa) altyazısı birlikte taranır.
 func _text_of(value: Variant) -> String:
 	if value is Dictionary:
-		return str((value as Dictionary).get("text", ""))
+		var d: Dictionary = value as Dictionary
+		return str(d.get("text", "")) + " " + str(d.get("subtitle", ""))
 	return str(value)
+
+## Godot'ta (?i) ASCII dışı harfleri katlamaz: önce küçük harfe çevrilir (İ -> i, Ö -> ö, Ü -> ü).
+func _has_guilt_phrase(text: String) -> bool:
+	var re: RegEx = RegEx.new()
+	re.compile("özled|bekliyorum|üzüldüm")
+	return re.search(text.to_lower()) != null
+
+func test_guilt_check_catches_uppercase_turkish() -> void:
+	for t: String in ["Özledim seni", "Üzüldüm", "Bekliyorum", "ÖZLEDİM", "ÜZÜLDÜM"]:
+		assert_true(_has_guilt_phrase(t), t + " yakalanmalı")
+	assert_false(_has_guilt_phrase("Hoş geldin!"))
 
 func _seri_regex() -> RegEx:
 	var re: RegEx = RegEx.new()
@@ -43,13 +56,11 @@ func test_no_tomorrow_in_praise_break_session_lines() -> void:
 	assert_gt(checked, 0, "kontrol edilecek satır bulunmalı")
 
 func test_bilge_lines_have_no_guilt_phrases() -> void:
-	var re: RegEx = RegEx.new()
-	re.compile("(?i)özled|bekliyorum|üzüldüm")
 	var data: Dictionary = _load_json(VOICE_PATH)
 	for key: String in data:
 		var entry: Variant = data[key]
 		if entry is Dictionary and str((entry as Dictionary).get("speaker", "")) == "BILGE":
-			assert_null(re.search(_text_of(entry)), "%s: suçluluk dili yasak" % key)
+			assert_false(_has_guilt_phrase(_text_of(entry)), "%s: suçluluk dili yasak" % key)
 
 func _gd_files(dir_path: String) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()

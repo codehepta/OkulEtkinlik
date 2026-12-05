@@ -190,6 +190,17 @@ func test_home_saves_mastery_not_stars() -> void:
 	assert_eq(_progress.node_state(_pid, N2), "locked", "kilit açılmaz")
 	assert_gt(_progress.outcome_mastery(_pid, "TEST.1"), 0.0, "oynanan turun ustalığı kaydedilir")
 
+func test_home_pressed_twice_records_once() -> void:
+	await _start()
+	await _win_round()
+	await wait_process_frames(2)
+	var home: Node = _runner.get_node("TopBar/HomeButton")
+	home.emit_signal("pressed")
+	var once: float = _progress.outcome_mastery(_pid, "TEST.1")
+	assert_gt(once, 0.0)
+	home.emit_signal("pressed")
+	assert_eq(_progress.outcome_mastery(_pid, "TEST.1"), once, "ikinci basış tekrar kaydetmez")
+
 func test_home_review_saves_mastery_only() -> void:
 	var p: Dictionary = _progress._profile(_pid)
 	(p["nodes"] as Dictionary)[N1] = {"best_stars": 3}

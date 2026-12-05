@@ -530,6 +530,8 @@ func _on_limit_reached() -> void:
 	_time_up = true
 
 func _on_home_pressed() -> void:
+	if not _active:
+		return
 	_active = false
 	_gen += 1
 	_remove_game()
