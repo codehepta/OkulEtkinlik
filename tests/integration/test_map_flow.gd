@@ -451,6 +451,15 @@ func test_tree_house_shelf_drag_place_and_store() -> void:
 	assert_eq(th.placed_items(), PackedStringArray())
 	assert_eq(th.shelf_items().size(), 2)
 
+## Üst raflar ekranın üst kısmında: süs ekranın en üstüne kadar çıkabilmeli.
+func test_tree_house_item_reaches_top_shelf() -> void:
+	var pid: String = _decor_profile(5)
+	_app.goto("tree_house")
+	var th: Node = _screen()
+	th.drop_item("decor.test_a", Vector2(600, 100))
+	assert_almost_eq((th.item_control("decor.test_a") as Control).position.y, 0.0, 1.0)
+	assert_almost_eq((_progress.decor_layout(pid)["decor.test_a"] as Vector2).y, 0.0, 0.01)
+
 func test_tree_house_layout_survives_reopen() -> void:
 	_decor_profile(5)
 	_app.goto("tree_house")

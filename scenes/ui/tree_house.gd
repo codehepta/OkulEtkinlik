@@ -4,11 +4,10 @@ extends Control
 ## Konumlar profilde 0–1 oranıyla saklanır. Sıradaki süsün yerinde kilit ve yıldız
 ## sayacı görünür; kilide dokununca Bilge biraz daha yıldız toplamayı önerir.
 
-const ITEM_SIZE: Vector2 = Vector2(200, 200)
-const SHELF_HEIGHT: float = 272.0
+const ITEM_SIZE: Vector2 = Vector2(TreeHouseRules.ITEM_SIZE, TreeHouseRules.ITEM_SIZE)
+const SHELF_HEIGHT: float = TreeHouseRules.SHELF_HEIGHT
 const SHELF_GAP: float = 24.0
 const SHELF_PAD: float = 36.0
-const TOP_BAR: float = 176.0
 const SHELF_COLOR: Color = ClayStyle.CARAMEL
 const SHELF_EDGE: Color = ClayStyle.COCOA
 const COUNTER_FONT_SIZE: int = 40
@@ -116,10 +115,12 @@ func lock_slot() -> Button:
 func counter_text() -> String:
 	return _counter.text if _counter != null else ""
 
-## Süslerin yerleştirilebildiği oda (ekran koordinatı, rafın üstü).
+## Süslerin yerleştirilebildiği oda (ekran koordinatı, rafın üstü). Ekranın en üstüne
+## kadar uzanır; köşedeki düğmeler süslerin üstünde çizilir.
 func room_rect() -> Rect2:
 	var view: Vector2 = _view_size()
-	return Rect2(Vector2(0, TOP_BAR), Vector2(view.x, view.y - SHELF_HEIGHT - TOP_BAR))
+	var top: float = TreeHouseRules.ROOM_TOP
+	return Rect2(Vector2(0, top), Vector2(view.x, view.y - SHELF_HEIGHT - top))
 
 func shelf_rect() -> Rect2:
 	var view: Vector2 = _view_size()

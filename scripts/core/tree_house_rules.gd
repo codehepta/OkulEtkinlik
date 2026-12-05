@@ -5,6 +5,15 @@ class_name TreeHouseRules
 const FIRST_THRESHOLDS: Array[int] = [5, 15, 30]
 const STEP_AFTER: int = 20
 const DEFAULT_PATH: String = "res://content/tree_house.json"
+## Süslerin yerleştirildiği oda ekranın en üstünden başlar: arka plandaki üst raflar
+## telefonda ekranın üst çeyreğinde, 200 px'lik süs ancak böyle üst rafa oturur.
+const ROOM_TOP: float = 0.0
+## v2 kayıtlarında oda 176 px aşağıdan başlıyordu (üst raflara süs konamıyordu).
+const LEGACY_ROOM_TOP: float = 176.0
+## Göçte kullanılan başvuru ekranı yüksekliği (yatay telefonlarda görünüm hep 1080).
+const REF_VIEW_HEIGHT: float = 1080.0
+const SHELF_HEIGHT: float = 272.0
+const ITEM_SIZE: float = 200.0
 
 ## i. (0'dan) süs eşyasının açıldığı toplam yıldız.
 static func threshold(i: int) -> int:
@@ -26,6 +35,13 @@ static func load_items(path: String = DEFAULT_PATH) -> PackedStringArray:
 		return PackedStringArray((parsed as Dictionary)["items"])
 	push_error("Ağaç evi kataloğu okunamadı: " + path)
 	return PackedStringArray()
+
+## v2 -> v3: eski odadaki dikey oran, süs başvuru ekranında aynı yerde kalacak biçimde
+## yeni odaya çevrilir.
+static func migrate_legacy_y(y: float) -> float:
+	var old_span: float = REF_VIEW_HEIGHT - SHELF_HEIGHT - LEGACY_ROOM_TOP - ITEM_SIZE
+	var new_span: float = REF_VIEW_HEIGHT - SHELF_HEIGHT - ROOM_TOP - ITEM_SIZE
+	return clampf((LEGACY_ROOM_TOP + y * old_span - ROOM_TOP) / new_span, 0.0, 1.0)
 
 ## Oda içindeki konumu 0–1 aralığına sıkıştırır.
 static func clamp_pos(pos: Vector2) -> Vector2:

@@ -149,11 +149,25 @@ func test_migrate_v1_moves_usage_to_device() -> void:
 		{"id": "p3", "grade": 3, "usage": {"day": 49, "seconds": 999, "unlocked_day": 49}},
 	]}
 	var m: Dictionary = SaveSchema.migrate(v1)
-	assert_eq(m["schema_version"], 2)
+	assert_eq(m["schema_version"], SaveSchema.VERSION)
 	assert_eq(m["usage"], {"day": 50, "seconds": 500, "unlocked_day": 50}, "en son günün saniyeleri toplanır")
 	for p: Dictionary in m["profiles"]:
 		assert_false(p.has("usage"), "profil kullanım kaydı kalkar")
 		assert_eq(p["decor"], {})
+
+## v2 -> v3: Ağaç Evi odası artık ekranın en üstünden başlıyor (eskiden 176 px aşağıdan).
+## Yerleştirilmiş süsler 1080 px yükseklikte ekrandaki yerlerinde kalacak biçimde dönüşür.
+func test_migrate_v2_keeps_decor_screen_position() -> void:
+	var v2: Dictionary = {"schema_version": 2, "profiles": [
+		{"id": "p1", "grade": 1, "decor": {"decor.a": [0.3, 0.0], "decor.b": [0.7, 1.0], "decor.c": [0.5, 0.5]}},
+	]}
+	var m: Dictionary = SaveSchema.migrate(v2)
+	assert_eq(m["schema_version"], SaveSchema.VERSION)
+	var decor: Dictionary = (m["profiles"][0] as Dictionary)["decor"]
+	assert_almost_eq(float(decor["decor.a"][0]), 0.3, 0.0001, "x değişmez")
+	assert_almost_eq(float(decor["decor.a"][1]), 176.0 / 608.0, 0.0001)
+	assert_almost_eq(float(decor["decor.b"][1]), 1.0, 0.0001, "alt sınır aynı kalır")
+	assert_almost_eq(float(decor["decor.c"][1]), (176.0 + 0.5 * 432.0) / 608.0, 0.0001)
 
 func test_new_save_has_device_usage() -> void:
 	var d: Dictionary = SaveSchema.new_save()
