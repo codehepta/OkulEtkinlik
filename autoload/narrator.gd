@@ -83,7 +83,7 @@ func say(id: String) -> void:
 	var stream: AudioStream = audio_lookup.call(id) as AudioStream
 	if stream != null:
 		last_line_silent = false
-		subtitle_requested.emit(text)
+		subtitle_requested.emit(subtitle)
 		_ensure_player()
 		_player.stream = stream
 		_player.play()
@@ -125,13 +125,7 @@ func interrupt() -> void:
 	var id: String = _active_id
 	_active_id = ""
 	_token += 1
-	if _player != null:
-		for c: Dictionary in _player.finished.get_connections():
-			_player.finished.disconnect(c["callable"] as Callable)
-		_player.stop()
-	if _tts_may_speak:
-		_tts_may_speak = false
-		tts_stop_backend.call()
+	_halt_output()
 	audio.set_ducked(false)
 	_finished_token = _token
 	line_finished.emit(id)
@@ -140,14 +134,7 @@ func interrupt() -> void:
 func stop() -> void:
 	_active_id = ""
 	_token += 1
-	if _player != null:
-		for c: Dictionary in _player.finished.get_connections():
-			_player.finished.disconnect(c["callable"] as Callable)
-		_player.stop()
-	# Tahmini süre dolmuş olsa da cihaz hâlâ okuyor olabilir: her zaman kes.
-	if _tts_may_speak:
-		_tts_may_speak = false
-		tts_stop_backend.call()
+	_halt_output()
 	audio.set_ducked(false)
 	line_stopped.emit()
 
@@ -158,6 +145,17 @@ func current_utterance_id() -> int:
 ## TTS/sessiz yolda tahmini süre (sn).
 func estimate_duration(text: String) -> float:
 	return maxf(MIN_SECONDS, text.length() * SECONDS_PER_CHAR)
+
+## Oynatıcıyı ve TTS'i keser (stop ve interrupt ortak). Tahmini süre dolmuş olsa da
+## cihaz hâlâ okuyor olabilir: TTS başlatıldıysa her zaman kesilir.
+func _halt_output() -> void:
+	if _player != null:
+		for c: Dictionary in _player.finished.get_connections():
+			_player.finished.disconnect(c["callable"] as Callable)
+		_player.stop()
+	if _tts_may_speak:
+		_tts_may_speak = false
+		tts_stop_backend.call()
 
 func _wait_then_finish(id: String, token: int, seconds: float) -> void:
 	_pending_id = id

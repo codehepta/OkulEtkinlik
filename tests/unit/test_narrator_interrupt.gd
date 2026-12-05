@@ -85,3 +85,24 @@ func test_subtitle_field_overrides_text() -> void:
 	assert_eq(_subtitles, ["Kısa"] as Array[String])
 	assert_eq(_tts_calls[0][0], "Uzun okunan metin", "TTS kendi metnini okur")
 	_n.stop()
+
+func test_subtitle_field_overrides_text_with_audio_stream() -> void:
+	var stream: AudioStreamWAV = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_8_BITS
+	stream.mix_rate = 8000
+	stream.data = PackedByteArray([128, 128, 128, 128])
+	_n.audio_lookup = func(_key: String) -> AudioStream: return stream
+	_n._ensure_loaded()
+	_n._lines["vo.test.alt"] = {"text": "Uzun okunan metin", "subtitle": "Kısa"}
+	_n.say("vo.test.alt")
+	assert_eq(_subtitles, ["Kısa"] as Array[String])
+	assert_eq(_tts_calls.size(), 0)
+	_n.stop()
+
+func test_late_tts_event_after_interrupt_does_not_finish_again() -> void:
+	_n.tts_events_available = true
+	_n.say(LINE_ID)
+	var old_token: int = _n.current_utterance_id()
+	_n.interrupt()
+	_n._on_tts_utterance_event(old_token)
+	assert_eq(_finished, [LINE_ID] as Array[String])
