@@ -30,10 +30,6 @@ QR kod: `uv run --no-project --with segno python -c "import segno; q=segno.make(
 
 Sayfayı yerelde görmek için: `python3 -m http.server 8767 --directory site`
 
-## Google Play herkese açılınca
-
-`site/index.html` içinde "Google Play: çok yakında" öğesini, hemen üstündeki yorumda duran bağlantıyla değiştir. "Android sürümü çok yakında" notunu (`.android-note`) da kaldır. Görsel ve QR kod değişmez.
-
 ## Hazır mesajlar
 
 **Öğretmene gönderilecek mesaj:**

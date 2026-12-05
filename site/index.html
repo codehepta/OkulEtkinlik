@@ -88,9 +88,6 @@
   .store small { font-size: 13px; opacity: .85; }
   .store strong { font-size: 21px; line-height: 1.15; }
   .store:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-  .store.soon { background: rgba(255,255,255,.55); color: #1d3b3a; box-shadow: none; border: 2px dashed rgba(17,48,47,.35); }
-  .android-note { display: none; margin: 12px 0 0; font-size: 16px; }
-  .is-android .android-note { display: block; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
   .chips li { background: rgba(255,255,255,.7); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 700; }
@@ -156,14 +153,11 @@
             <small>iPhone ve iPad için</small>
             <strong>App Store'dan indir</strong>
           </a>
-          <!-- Play herkese açılınca bu öğeyi şu bağlantıyla değiştir:
-               <a class="store" href="https://play.google.com/store/apps/details?id=io.github.codehepta.bilgiadasi"><small>Android için</small><strong>Google Play'den indir</strong></a> -->
-          <span class="store soon" aria-disabled="true">
+          <a class="store" href="https://play.google.com/store/apps/details?id=io.github.codehepta.bilgiadasi">
             <small>Android için</small>
-            <strong>Google Play: çok yakında</strong>
-          </span>
+            <strong>Google Play'den indir</strong>
+          </a>
         </div>
-        <p class="android-note">Android sürümü çok yakında Google Play'de. Bu sayfayı kaydedin; açıldığında buradan indirebilirsiniz.</p>
 
         <ul class="chips">
           <li>Ücretsiz</li>
@@ -238,9 +232,6 @@
 </footer>
 
 <script>
-  // Android cihazda "yakında" notunu göster.
-  if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("is-android");
-
   // Paylaş: telefonda sistem paylaşım menüsü, olmazsa panoya kopyala.
   (function () {
     var url = "https://codehepta.github.io/OkulEtkinlik/";
