@@ -10,3 +10,15 @@ const SILENT_PRAISE_EVERY: int = 3
 ## 2. ve 3. sınıfta ilk yanlıştan sonra yönerge başladıktan bu kadar sn sonra girdi açılır;
 ## bundan sonra cevap ya da sürükleme başlangıcı yönergeyi keser (R1).
 const INTERRUPT_AFTER_S: float = 1.0
+
+## Genel bir satır bu kadar dinlendikten sonra kısa hâli söylenir (R2).
+const SHORTEN_AFTER_PLAYS: int = 3
+
+## Son dinlemeden bu kadar gün geçtiyse satır yine tam söylenir, sayaç yeniden başlar.
+const SHORTEN_RESET_DAYS: int = 7
+
+## Kısa hâli (<id>.kisa) bulunan genel satırlar.
+const SHORTENABLE: PackedStringArray = [
+	"vo.genel.durak_sec", "vo.genel.tekrar_bulutu", "vo.genel.ipucu",
+	"vo.genel.cozum", "vo.genel.sonra_tekrar",
+]

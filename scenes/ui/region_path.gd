@@ -39,6 +39,8 @@ const NUMBER_TEXT: Color = ClayStyle.INK
 ## Açık durağın nabzı.
 const PULSE_SCALE: float = 1.07
 const PULSE_SECONDS: float = 0.9
+## Hareket azaltılmışken açık durağın halka kalınlığı.
+const STATIC_RING_WIDTH: float = 10.0
 ## Kaydırma okları.
 const ARROW_SIZE: float = 136.0
 const ARROW_MARGIN: float = 24.0
@@ -64,6 +66,7 @@ var _buttons: Dictionary = {}
 var _highlight: String = ""
 var _scroll: ScrollContainer = null
 var _pulsing: Dictionary = {}
+var _static_ring: Dictionary = {}
 var _stars: Dictionary = {}
 var _centers: Dictionary = {}
 var _arrow_left: Button = null
@@ -75,6 +78,8 @@ func _ready() -> void:
 	app.session_timer.limit_reached.connect(_on_limit_reached)
 
 func _exit_tree() -> void:
+	if app != null and app.narrator != null:
+		app.narrator.set_replay_line("")
 	if app != null and app.session_timer.limit_reached.is_connected(_on_limit_reached):
 		app.session_timer.limit_reached.disconnect(_on_limit_reached)
 
@@ -93,7 +98,10 @@ func enter(a: Dictionary) -> void:
 	_highlight = highlight if _ids.has(highlight) else ""
 	_build()
 	app.audio.play_music("music." + _region)
-	app.narrator.say("vo.genel.tekrar_bulutu" if _review_button != null else "vo.genel.durak_sec")
+	var full_id: String = "vo.genel.tekrar_bulutu" if _review_button != null else "vo.genel.durak_sec"
+	# Kısa hâl söylense de tekrar dinleme düğmesi tam satırı çalar.
+	app.narrator.say(app.progress.general_line(app.profile_id, full_id))
+	app.narrator.set_replay_line(full_id)
 
 ## İçeriği olmayan ders: Bilge "yakında" der, harita açılır.
 func _coming_soon() -> void:
@@ -121,6 +129,10 @@ func stop_number(node_id: String) -> int:
 ## Durak nabız atıyor mu (yalnızca açık durak, hareket azaltılmamışsa).
 func stop_pulsing(node_id: String) -> bool:
 	return bool(_pulsing.get(node_id, false))
+
+## Açık durak işaretli mi: nabız atıyor ya da (hareket azaltılmışsa) hareketsiz kalın halka var.
+func stop_marked(node_id: String) -> bool:
+	return stop_pulsing(node_id) or bool(_static_ring.get(node_id, false))
 
 ## Kilitliyse hafifçe sallanır; açık ya da tamamsa dersi başlatır.
 func tap_stop(node_id: String) -> void:
@@ -190,6 +202,9 @@ func _build() -> void:
 		b.add_child(_number_badge(i + 1))
 		if state == "open":
 			_pulsing[id] = _pulse(b)
+			if not bool(_pulsing[id]):
+				_add_static_ring(b)
+				_static_ring[id] = true
 		if state != "locked":
 			var row: Control = _star_row(c, int(app.progress.best_stars(app.profile_id, id)))
 			content.add_child(row)
@@ -293,6 +308,18 @@ func _pulse(b: Button) -> bool:
 	tw.tween_property(b, "scale", Vector2(PULSE_SCALE, PULSE_SCALE), PULSE_SECONDS)
 	tw.tween_property(b, "scale", Vector2.ONE, PULSE_SECONDS)
 	return true
+
+## Hareket azaltılmışken açık durağı gösteren kalın, hareketsiz halka (kodla çizilir).
+func _add_static_ring(b: Button) -> void:
+	var ring: Control = Control.new()
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.draw.connect(func() -> void:
+		var c: Vector2 = ring.size / 2.0
+		var r: float = minf(ring.size.x, ring.size.y) / 2.0 - STATIC_RING_WIDTH / 2.0
+		ring.draw_arc(c, r, 0.0, TAU, 64, ClayStyle.CLAY_EDGE, STATIC_RING_WIDTH + 6.0, true)
+		ring.draw_arc(c, r, 0.0, TAU, 64, ClayStyle.HONEY, STATIC_RING_WIDTH, true))
+	b.add_child(ring)
 
 ## Kenardaki kaydırma oku (yön: -1 sol, 1 sağ); ok şekli çizilir, metin yoktur.
 func _arrow_button(dir: int) -> Button:

@@ -347,13 +347,17 @@ func test_path_stops_numbered_and_open_stop_pulses() -> void:
 	assert_eq(_screen().stop_number(N1), 1)
 	assert_eq(_screen().stop_number(N2), 2)
 	assert_true(_screen().stop_pulsing(N1))
+	assert_true(_screen().stop_marked(N1))
 	assert_false(_screen().stop_pulsing(N2))
+	assert_false(_screen().stop_marked(N2))
 
 func test_open_stop_does_not_pulse_with_reduce_motion() -> void:
 	_login(1)
 	_save.data["settings"]["reduce_motion"] = true
 	_app.goto("region_path", {"subject": "matematik"})
 	assert_false(_screen().stop_pulsing(N1))
+	assert_true(_screen().stop_marked(N1), "hareketsiz kalın halka")
+	assert_false(_screen().stop_marked(N2))
 
 const REPLAY_SCRIPT: String = "res://scenes/components/replay_voice_button.gd"
 

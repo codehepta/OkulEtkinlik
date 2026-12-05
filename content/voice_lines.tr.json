@@ -47,6 +47,11 @@
 		"text": "Parlayan taşa dokun, başlayalım!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.durak_sec.kisa": {
+		"text": "Hadi başlayalım!",
+		"subtitle": "Parlayan taşa dokun, başlayalım!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.aferin_1": {
 		"text": "Aferin!",
 		"speaker": "BILGE"
@@ -291,12 +296,27 @@
 		"text": "Sana bir ipucu vereyim. Parlayan yere bak!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.ipucu.kisa": {
+		"text": "Parlayan yere bak!",
+		"subtitle": "Sana bir ipucu vereyim. Parlayan yere bak!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.cozum": {
 		"text": "Gel, birlikte bakalım. Doğru cevap bu!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.cozum.kisa": {
+		"text": "Birlikte bakalım.",
+		"subtitle": "Gel, birlikte bakalım. Doğru cevap bu!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.sonra_tekrar": {
 		"text": "Bunu birazdan yine soracağım, hazır ol!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.sonra_tekrar.kisa": {
+		"text": "Bunu birazdan yine soracağım.",
+		"subtitle": "Bunu birazdan yine soracağım, hazır ol!",
 		"speaker": "BILGE"
 	},
 	"vo.genel.yildiz_1": {
@@ -325,6 +345,11 @@
 	},
 	"vo.genel.tekrar_bulutu": {
 		"text": "Tekrar Bulutu geldi! Öğrendiklerimizi hatırlayalım mı?",
+		"speaker": "BILGE"
+	},
+	"vo.genel.tekrar_bulutu.kisa": {
+		"text": "Tekrar Bulutu geldi!",
+		"subtitle": "Tekrar Bulutu geldi! Öğrendiklerimizi hatırlayalım mı?",
 		"speaker": "BILGE"
 	},
 	"vo.genel.album": {

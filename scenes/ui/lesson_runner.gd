@@ -375,7 +375,7 @@ func _on_answered(correct: bool) -> void:
 	if _round_wrong == 1:
 		await _first_wrong(game, round_voice, gen)
 	elif _round_wrong == WRONG_FOR_HINT_1:
-		await _say("vo.genel.ipucu")
+		await _say(progress.general_line(_profile_id, "vo.genel.ipucu"))
 		if _stale(gen) or _game != game:
 			return
 		game.show_hint(1)
@@ -390,7 +390,7 @@ func _on_answered(correct: bool) -> void:
 			_queue.append({"index": idx, "round": entry["round"], "retry": true})
 			_pending_later = true
 			_update_dots()
-		await _say("vo.genel.cozum")
+		await _say(progress.general_line(_profile_id, "vo.genel.cozum"))
 		if _stale(gen) or _game != game:
 			return
 		# Çözümü şablon kendisi gösterip turu bitirir; tutma bırakılmaz.
@@ -474,7 +474,7 @@ func _after_round() -> void:
 		return
 	if _pending_later:
 		_pending_later = false
-		await _say("vo.genel.sonra_tekrar")
+		await _say(progress.general_line(_profile_id, "vo.genel.sonra_tekrar"))
 		if _stale(gen):
 			return
 	await _pause()
