@@ -431,3 +431,6 @@ Otomatik denetimler her PR'da çalışır: dokunma hedefleri bütün ekranlarda 
 5. **Oturum sonu ekranı:** Arka planda Ağaç Evi, Bilge el sallıyor, bugün kazanılan çıkartmalar görünür. Metinlerde "yarın" ifadesi yok. Tekrar dinleme düğmesi çalışır.
 6. **Ev düğmesi:** Bir durağın ortasında ev düğmesine bas. Öğrenme (ustalık) ilerlemesi kaydedilmiş kalır; durağı yeniden açınca durak baştan başlar. Düğmeye art arda basınca çift kayıt olmaz.
 7. **Sonuç ekranı:** Yalnızca kazanılan yıldızlar görünür (boş yuva yok). Arka plana dokunmak sonuç animasyonunu hızlandırır.
+8. **Sayma turunda onay işareti:** Bir `count_choose` turunda (ör. 1. sınıf Matematik, sayma) doğru sayıya dokun. Yeşil onay işareti seçilen sayının üstünü örtmez; sayı okunur kalır.
+9. **Ev düğmesinin yeri:** Her ders ekranında (bütün şablonlar) sağ üstteki ev düğmesi en yakın cevap hedefinden (seçenek, sürükleme kartı, yuva) en az 24 px uzakta durur. Cevap verirken yanlışlıkla kolayca basılmaz.
+10. **Yumuşak kapanıştan dönüş:** 3. adımdaki yumuşak kapanıştan sonra "Bir büyüğünü çağır" ile veli kapısını aç ve Geri'ye bas: profil seçimine dönülür ve çocuk oynamaya devam edebilir. Bu beklenen davranıştır (yumuşak kapanış süreyi kilitlemez).

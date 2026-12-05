@@ -161,12 +161,12 @@ Spec §8 örnek satırları yalnızca her grubun ilk (ve ses ile `trace` için i
 - `vo.ovgu.surec.3`: Dikkatle baktın, buldun!
 
 ## R10: kısaltılacak iki giriş metni
-İçerik JSON'u **ses onaylandıktan sonra** değişir; şimdi `content/` dosyalarına dokunulmaz. Hedef en çok 14 sözcüktür; ilk metin 16 sözcük olduğu için sahip ya da öğretmen daha da kısaltabilir. Mevcut dosyanın üzerine yazılır (aynı yol).
+İçerik JSON'u **ses onaylandıktan sonra** değişir; şimdi `content/` dosyalarına dokunulmaz. Hedef: yeni ses 10 sn'nin altında kalır. İki metin de **öğretmen gözden geçirmesinden** geçer; karşılaştırma için eski metin (`content/voice_lines.tr.json`) yanında verilir. Mevcut dosyanın üzerine yazılır (aynı yol).
 
-| # | Kimlik (anahtar) | Dosya yolu | Konuşmacı | Önerilen yeni metin |
-|---|---|---|---|---|
-| 1 | `vo.g3.fen.u02.n01.intro` | `assets/audio/voice/g3/fen/u02/n01/intro.wav` | BILGE | Canlılar dünyasına hoş geldin! Bitkiler, hayvanlar, mantarlar, mikroskobik canlılar var. Mantarlara dokunma, bazıları zehirlidir! |
-| 2 | `vo.g3.fen.u03.n02.intro` | `assets/audio/voice/g3/fen/u03/n02/intro.wav` | BILGE | Fosiller, çok eski canlıların taşlaşmış kalıntılarıdır. Onları paleontologlar inceler. Fosil nasıl oluşur, izleyelim! |
+| # | Kimlik (anahtar) | Dosya yolu | Konuşmacı | Önerilen yeni metin | Eski metin (karşılaştırma için, okunmaz) | Not |
+|---|---|---|---|---|---|---|
+| 1 | `vo.g3.fen.u02.n01.intro` | `assets/audio/voice/g3/fen/u02/n01/intro.wav` | BILGE | Canlılar dünyasına hoş geldin! Bitki, hayvan, mantar ve mikroskopla görülen canlılar var. Doğadaki mantarlara dokunma! | Canlılar dünyasına hoş geldin! Bitkiler, hayvanlar, mantarlar ve mikroskopla görülebilen canlılar var. Bir uyarı: Doğada gördüğün mantarlara dokunma, bazıları zehirli olabilir! | öğretmen gözden geçirmesi |
+| 2 | `vo.g3.fen.u03.n02.intro` | `assets/audio/voice/g3/fen/u03/n02/intro.wav` | BILGE | Fosiller, çok eski canlıların taşlaşmış kalıntılarıdır. Onları paleontologlar inceler. Fosil nasıl oluşur, izleyelim! | Fosiller, çok uzun zaman önce yaşamış canlıların taşlaşmış kalıntılarıdır. Fosilleri inceleyen bilim insanlarına paleontolog denir. Bir fosilin oluşumunu adım adım izleyelim! | öğretmen gözden geçirmesi |
 
 ## Ses onayından sonra kaldırılacak eski anahtarlar
 Yeni satırlar onaylanıp kodda kullanıma geçtikten sonra aşağıdakiler `content/voice_lines.tr.json`, `scripts/core/missing_assets_scan.gd` (`NUMBERED_VOICES`) ve varsa ses dosyalarından silinir. Şimdi silinmez.
@@ -185,7 +185,7 @@ Yeni satırlar onaylanıp kodda kullanıma geçtikten sonra aşağıdakiler `con
 ## Teslim kontrol listesi
 - [ ] 77 yeni satırın `.wav` dosyaları üretildi, sahip dinledi ve seçti.
 - [ ] Öğretmen gözden geçirmesi gereken 31 satır onaylandı ya da metni değişti.
-- [ ] R10: iki giriş sesi onaylandı, ardından `content/g3/fen/` metinleri kısaltıldı.
+- [ ] R10: iki giriş metni öğretmen gözden geçirmesinden geçti, sesleri onaylandı, ardından `content/g3/fen/` metinleri kısaltıldı.
 - [ ] Eski anahtarlar kaldırıldı, `aferin_*` yerinde.
 - [ ] Harf Vadisi müzik adayı seçildi (CC0, ≥ 90 sn) ya da erteleme kararı verildi.
 - [ ] `tools/missing_assets.gd` raporu temiz.
