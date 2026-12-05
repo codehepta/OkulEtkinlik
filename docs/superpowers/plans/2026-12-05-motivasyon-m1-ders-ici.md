@@ -39,7 +39,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 
 ---
 
-### Görev 1: `motivation_config.gd` ve `praise_picker.gd`
+### Task 1: `motivation_config.gd` ve `praise_picker.gd`
 
 **Dosyalar:**
 - Oluştur: `scripts/core/motivation_config.gd`, `scripts/core/praise_picker.gd`
@@ -71,7 +71,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 4:** Testi çalıştır. Beklenen: PASS.
 - [ ] **Adım 5:** Commit: `feat(motivasyon): övgü seçici ve motivasyon ayarları`.
 
-### Görev 2: Bilgilendirici övgünün turlara bağlanması (R3)
+### Task 2: Bilgilendirici övgünün turlara bağlanması (R3)
 
 **Dosyalar:**
 - Değiştir:
@@ -103,7 +103,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 4:** Test dosyası ve `tests/integration/test_lesson_runner.gd` çalıştırılır. Beklenen: PASS. `aferin` satırı bekleyen eski testler yeni davranışa göre güncellenir.
 - [ ] **Adım 5:** Commit: `feat(motivasyon): ne yapıldığını söyleyen övgü, yardımlı turda övgü yok`.
 
-### Görev 3: `Narrator` kesme ve tekrar dinleme satırı
+### Task 3: `Narrator` kesme ve tekrar dinleme satırı
 
 **Dosyalar:**
 - Değiştir: `autoload/narrator.gd`, `scenes/components/subtitle_bubble.gd` (değişiklik gerekmeyebilir; testle doğrulanır), `tests/helpers/fake_services.gd` (sahteye `interrupt()` ve `set_replay_line()`).
@@ -124,7 +124,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2–4:** Testi çalıştır (FAIL), kodu yaz, testi çalıştır (PASS). `tests/unit/test_narrator*.gd` ve `tests/integration/test_subtitle_mount.gd` de geçmeli.
 - [ ] **Adım 5:** Commit: `feat(anlatici): satırı kesme, tekrar dinleme satırı, altyazı alanı`.
 
-### Görev 4: İlk yanlış akışı (R1)
+### Task 4: İlk yanlış akışı (R1)
 
 **Dosyalar:**
 - Oluştur: `scripts/core/interrupt_policy.gd`
@@ -158,7 +158,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2–4:** Testi çalıştır (FAIL), kodu yaz, testi çalıştır (PASS). Ayrıca `tests/integration/test_lesson_runner.gd`, `test_drag_match_hint.gd` ve `test_templates_play.gd` geçmeli.
 - [ ] **Adım 5:** Commit: `feat(ders): yanlıştan sonra kesilebilen yönerge, 1. sınıfta hedef ses yeniden`.
 
-### Görev 5: Kayıt sürüm 3 ve kısalan genel satırlar (R2)
+### Task 5: Kayıt sürüm 3 ve kısalan genel satırlar (R2)
 
 **Dosyalar:**
 - Oluştur: `scripts/core/narration_policy.gd`
@@ -199,7 +199,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2–4:** Testi çalıştır (FAIL), kodu yaz, testi çalıştır (PASS). Kayıt ve göç testleri de geçmeli.
 - [ ] **Adım 5:** Commit: `feat(motivasyon): kayıt sürüm 3, tekrar duyulan genel satırlar kısalır`.
 
-### Görev 6: Bilge'nin canlı tepkileri (R11)
+### Task 6: Bilge'nin canlı tepkileri (R11)
 
 **Dosyalar:**
 - Değiştir:
@@ -228,7 +228,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2–4:** Testi çalıştır (FAIL), kodu yaz, testi çalıştır (PASS). `tests/integration/test_templates_play.gd` geçmeli.
 - [ ] **Adım 5:** Commit: `feat(ders): Bilge poz tepkileri ve hareketsiz doğru işareti`.
 
-### Görev 7: Sonuç ekranı ve yıldız sunumu (R4, R5)
+### Task 7: Sonuç ekranı ve yıldız sunumu (R4, R5)
 
 **Dosyalar:**
 - Değiştir:
@@ -259,7 +259,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2–4:** Testi çalıştır (FAIL), kodu yaz, testi çalıştır (PASS). Ayrıca `tests/integration/test_map_flow.gd` ve `test_e2e_vertical_slice.gd` geçmeli.
 - [ ] **Adım 5:** Commit: `feat(sonuc): yalnızca kazanılan yıldızlar, eşit sıcaklıkta satırlar, hızlandırma`.
 
-### Görev 8: Süre ön uyarısı ve yumuşak kapanış (R6, S12-A)
+### Task 8: Süre ön uyarısı ve yumuşak kapanış (R6, S12-A)
 
 **Dosyalar:**
 - Oluştur: `scripts/core/break_advisor.gd`
@@ -302,7 +302,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2–4:** Testi çalıştır (FAIL), kodu yaz, testi çalıştır (PASS). Ayrıca `tests/integration/test_parent_flow.gd` ve `test_lesson_runner.gd` geçmeli.
 - [ ] **Adım 5:** Commit: `feat(sure): durak öncesi uyarı, son soru, yumuşak kapanış`.
 
-### Görev 9: Oturum sonu (R7)
+### Task 9: Oturum sonu (R7)
 
 **Dosyalar:**
 - Oluştur: `scripts/core/day_summary.gd`
@@ -342,7 +342,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2–4:** Testi çalıştır (FAIL), kodu yaz, testi çalıştır (PASS). `tests/integration/test_a11y_screens.gd` geçmeli.
 - [ ] **Adım 5:** Commit: `feat(oturum): gündüz dinlenme ekranı, öğrenileni anan kapanış`.
 
-### Görev 10: Ev düğmesinde kayıt (R8) ve yasak deseni taraması
+### Task 10: Ev düğmesinde kayıt (R8) ve yasak deseni taraması
 
 **Dosyalar:**
 - Değiştir:
@@ -359,7 +359,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2–4:** Testi çalıştır (FAIL), kodu yaz, testi çalıştır (PASS).
 - [ ] **Adım 5:** Commit: `feat(ders): ev düğmesi ustalığı kaydeder; yasak deseni testleri`.
 
-### Görev 11: Asset partisi, spec notu ve QA listesi
+### Task 11: Asset partisi, spec notu ve QA listesi
 
 **Dosyalar:**
 - Oluştur: `asset-requests/101-motivasyon-seslendirme.md`. Biçim mevcut seslendirme partileriyle aynıdır (örnek: `asset-requests/096-fen-seslendirme-2.md`). İçerik:
@@ -383,7 +383,7 @@ R1 "cevap parmak kalkınca işlenir" der. Bu, 16 şablonun girdi düzenini deği
 - [ ] **Adım 2:** `godot --headless --path . -s res://tools/missing_assets.gd` çalıştır. Raporda yalnızca bu partideki yeni ses satırları eksik görünmeli.
 - [ ] **Adım 3:** Commit: `docs(motivasyon): M1 seslendirme partisi, QA adımları`.
 
-### Görev 12: Tam paket ve PR
+### Task 12: Tam paket ve PR
 
 - [ ] **Adım 1:** `pgrep -ix godot` boş olmalı. Ardından `godot --headless --path . --import` çalıştır.
 - [ ] **Adım 2:** Tam GUT paketini çalıştır. Beklenen: bütün testler geçer. Sayılar PR açıklamasına yazılır.

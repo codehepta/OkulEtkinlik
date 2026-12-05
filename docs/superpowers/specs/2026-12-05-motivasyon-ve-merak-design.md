@@ -50,7 +50,7 @@ Hiçbir özellik oturumu uzatmak için tasarlanmaz. Yalnızca oturumu uzattığ�
 
 | # | Değişiklik | Bugün | Kural |
 |---|---|---|---|
-| R1 | **Kesilebilen yönerge tekrarı** [UX-01, OGR-06, PSY-M-08] | İlk yanlışta "tekrar dene" satırı ve yönergenin tamamı okunur. Bu sırada dokunmalar tutulur (`lesson_runner.gd:347-356`). | **"Tekrar dene" satırı kesilmez.** Bu satır kısalır ve R2'deki gibi çeşitlenir.<br>**1. sınıf:** Önce kısa yönerge, sonra hedef uyaran (ses, sözcük) yeniden çalar. Bugün hedef uyaran yeniden çalmıyor (`listen_find.gd:64,168`). Anlatım ancak hedef uyaran bittikten sonra kesilebilir.<br>**2. ve 3. sınıf:** Anlatım, yönerge başladıktan en az 1 sn sonra kesilebilir.<br>**Kesen dokunuş:** Sesi yalnızca bir cevap hedefine yapılan dokunuş keser. Bu dokunuş cevap sayılır ve parmak kalkınca işlenir. Sürükleme şablonlarında sürüklemenin başlaması sesi keser. Boş alan, Bilge ve arka plan sesi kesmez.<br>**Çift dokunuş:** İlk yanlıştan sonraki 300 ms içindeki dokunuş yok sayılır. Çoklu dokunma yok sayılır.<br>**Kesmeden sonra:** Altyazı bir sonraki satıra kadar görünür kalır. Hoparlör her zaman turun yönergesini çalar; bugün son satırı çalıyor (`narrator.gd:99-101`). Kesme, `line_finished` beklentisini de bitirir (`lesson_runner.gd:229-241`). |
+| R1 | **Kesilebilen yönerge tekrarı** [UX-01, OGR-06, PSY-M-08] | İlk yanlışta "tekrar dene" satırı ve yönergenin tamamı okunur. Bu sırada dokunmalar tutulur (`lesson_runner.gd:347-356`). | **"Tekrar dene" satırı kesilmez.** Bu satır kısalır ve R2'deki gibi çeşitlenir.<br>**1. sınıf:** Önce kısa yönerge, sonra hedef uyaran (ses, sözcük) yeniden çalar. Bugün hedef uyaran yeniden çalmıyor (`listen_find.gd:64,168`). Anlatım ancak hedef uyaran bittikten sonra kesilebilir.<br>**2. ve 3. sınıf:** Anlatım, yönerge başladıktan en az 1 sn sonra kesilebilir.<br>**Kesen dokunuş:** Sesi yalnızca bir cevap hedefine yapılan dokunuş keser. Bu dokunuş cevap sayılır. (M1'de cevap bugünkü gibi basışta işlenir; parmak kalkınca işleme 16 şablonun girdi düzenini değiştirdiği için Katman 4'e ertelendi.) Sürükleme şablonlarında sürüklemenin başlaması sesi keser. Boş alan, Bilge ve arka plan sesi kesmez.<br>**Çift dokunuş:** İlk yanlıştan sonraki 300 ms içindeki dokunuş yok sayılır. Çoklu dokunma yok sayılır.<br>**Kesmeden sonra:** Altyazı bir sonraki satıra kadar görünür kalır. Hoparlör her zaman turun yönergesini çalar; bugün son satırı çalıyor (`narrator.gd:99-101`). Kesme, `line_finished` beklentisini de bitirir (`lesson_runner.gd:229-241`). |
 | R2 | **Tekrar duyulan genel satırlar kısalır, ama sessiz kalmaz** [UX-02] | "Parlayan taşa dokun, başlayalım!" her dönüşte çalar (`region_path.gd:96`). | Bir genel satır (`vo.genel.*` listesi), profil başına birkaç dinlemeden sonra **kısa sesli sürüme** geçer. Altyazıda tam metin görünür, hoparlör tam sürümü çalar. 7 gün duyulmayan satır yeniden tam çalar.<br>Durak girişleri ve tur yönergeleri hiç kısalmaz.<br>Sıradaki durağın hareketsiz bir işareti olur: kalın halka ya da Bilge'nin `point_right` pozu. Bu işaret hareket azaltılınca da görünür. |
 | R3 | **Bilgilendirici ve çeşitli övgü** [OGR-05, PSY-M-09] | Her doğru turda beş genel övgüden biri çalar. Çözüm gösterildikten sonra da çalar (`mini_game.gd:128-129`). | **Anahtar:** Övgü anahtarı şablon × kip ya da derstir; örneğin `clock_money` saat ve para için ayrıdır. Uygun satır yoksa genel övgüye düşülür.<br>**Deneme sayısı:** İlk denemedeki doğruya ne yapıldığını söyleyen övgü gelir. 2. ve 3. denemedeki doğruya süreç övgüsü gelir: "Bir daha baktın ve buldun!", "Vazgeçmedin, buldun!"<br>**Yardımlı tur:** Övgü çalmaz; "Birlikte bulduk!" çalar.<br>**Çeşitlilik:** Aynı satır art arda gelmez. Turların yaklaşık üçte birinde söz yerine Bilge'nin pozu ve efekt kullanılır (R11).<br>Örnek satırlar ve kaçınılacak dil §8'dedir. |
 | R4 | **Sonuç ekranı kısalır** [UX-03] | Ödüller sırayla gelir, satırlar hep aynıdır. | Yıldızlar ve çıkartma birlikte gelir. Çıkartma satırının 4–5 çeşidi olur; satır çıkartmanın neyi temsil ettiğini söyleyebilir.<br>Düğmelerin dışına dokunmak sırayı hızlandırır. "Tekrar oyna" sıra bitene kadar pasiftir; bugün aktif (`result.gd:132-139`).<br>**Ağaç Evi süsü sonuç ekranında duyurulmaz** (Katman 2). |
@@ -169,6 +169,7 @@ Hiçbir özellik oturumu uzatmak için tasarlanmaz. Yalnızca oturumu uzattığ�
 - **Açık yasak:** Bilge isteği için beklemez, isteğini tekrarlamaz ve istek yapılmazsa üzülmez.
 
 ### Katman 4 — Sonraki aşama adayları (ilk sürümde yok)
+- **Parmak kalkınca işleme** (WCAG 2.5.2): Cevabın basışta değil, parmak kalkınca işlenmesi. 16 şablonun girdi düzenini değiştirir [UX-01].
 - **Kaldığı turdan devam:** Süre durağın ortasında dolarsa durak ertesi gün kaldığı turdan sürer [VEL].
 - **Arka plan oyuncakları:** Harf Vadisi'nde patlatılan balonlar, Sayı Ormanı'nda mevcut `vo.sayi.*` satırlarıyla sayılan düşen meyveler. Önce gözlemle dikkat dağıtıp dağıtmadıklarına bakılır [OYN fikir 3].
 - **Benim sayfam:** Çocuğun çıkartmalarla kendi resmini kurduğu bir sahne. Albümdeki çıkartmalara bugün dokunulamıyor (`sticker_album.gd:182`).
@@ -233,7 +234,7 @@ Saf mantık `scripts/core/` altında, sahnesiz ve GUT ile test edilir. Autoload'
 **Veri:**
 - `content/landmarks.json`: Tema → yapı anahtarı, oyuncak adımları, ek parça anahtarı, harita konumu, ad ve "ne işe yarar" ses satırı. Ünite → tema eşlemesi de burada tutulur. `ContentValidator` her ünitenin bir temaya, her temanın bir yapıya bağlı olduğunu ve anahtarların var olduğunu denetler.
 - `content/tree_house.json`: Yaklaşık 30 süs ve her birinin oyuncak adımları.
-- Kayıt (`save_schema.gd` sürüm 3): Profil başına şu alanlar eklenir:
+- Kayıt (`save_schema.gd`): Profil başına şu alanlar eklenir. Şema sürümü değişmez (`main` zaten sürüm 3); eksik alanlar her sürümde varsayılanla doldurulur:
   - `heard`: satır → {sayı, son gün};
   - `decor_floor`;
   - `decor_seen`: "yeni" parıltısı için;
@@ -262,7 +263,7 @@ Saf mantık `scripts/core/` altında, sahnesiz ve GUT ile test edilir. Autoload'
   - Süre son turda dolarsa sonuç ekranı oynar, sonra kapanılır.
   - Ev düğmesi ustalığı kaydeder.
   - Bilge turu yıldızı değiştirmez.
-  - Kayıt sürüm 2'den 3'e göçerken açık süsler korunur.
+  - Eski kayıtlara yeni alanlar varsayılanla eklenir, açık süsler korunur.
 - Yasak deseni taraması:
   - Kodda ve içerikte `streak`, `countdown`, "az kaldı", "bir durak daha", "bir tur daha" ve "yarın" geçmez.
   - Bilge satırlarında `özled|bekliyorum|üzüldüm` geçmez.
@@ -326,7 +327,7 @@ Görsel ve ses üretimine sahibin açık onayı olmadan başlanmaz. Kod asset be
 - **§3.3:** 1. yanlış R1'e göre işler. Yardımlı turda övgü yoktur.
 - **§3.5:** Ağaç Evi ünite tamamlamaya bağlanır ve sayaç kalkar. Yapılar eklenir. Yasaklar listesi, bu dokümanın §3'teki "yapılmayacaklar" listesiyle genişler.
 - **§3.6:** Ön uyarı eklenir. Son turda tamamlanan durağın sonuç ekranı gösterilir. Oturum sonu R7'ye göre değişir. İlk kurulumda süre sınırı sorulur.
-- **§4.2 ve §4.7:** Yeni `scripts/core` dosyaları eklenir, kayıt sürüm 3'e geçer.
+- **§4.2 ve §4.7:** Yeni `scripts/core` dosyaları eklenir, kayda profil alanları eklenir.
 
 ---
 
