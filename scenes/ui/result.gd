@@ -2,7 +2,8 @@ extends Control
 ## Ders sonucu: yıldızlar tek tek gelir, yeni çıkartma ve ağaç evi süsü varsa görünür;
 ## "Devam" ve "Tekrar oyna". Tekrar Bulutu sonucunda "Tekrar oyna" yoktur.
 ## Süre son turda dolduysa (time_up, partial değil) sıra oynar, sonra oturum sonuna geçilir;
-## süre durak ortasında dolduysa (partial) doğrudan oturum sonuna ({"saved": true}) gidilir.
+## süre durak ortasında dolduysa (partial) doğrudan oturum sonuna gidilir; en az bir tur
+## oynandıysa (saved) oturum sonu "Yaptıkların saklandı" der.
 ## Süre uyarısıyla başlayan durakta (last_stop, R6/S12-A) "Tekrar oyna" yoktur; "Devam"
 ## "Bugünlük burada duralım." der ve yumuşak oturum sonuna ({"soft": true}) gider.
 
@@ -47,7 +48,7 @@ func enter(a: Dictionary) -> void:
 	args = a
 	# partial bilinmiyorsa (eski çağrı) güvenli yol: doğrudan oturum sonu.
 	if _time_up() and bool(a.get("partial", true)):
-		app.goto("session_end", {"saved": true})
+		app.goto("session_end", {"saved": bool(a.get("saved", false))})
 		return
 	_build()
 	_run()

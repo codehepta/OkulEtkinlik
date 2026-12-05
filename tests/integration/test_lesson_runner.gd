@@ -154,6 +154,7 @@ func test_time_up_finishes_after_current_round() -> void:
 	assert_eq(_progress.best_stars(_pid, N1), 0, "kısmi kayıt yıldız vermez")
 	assert_eq(_progress.node_state(_pid, N2), "locked")
 	assert_almost_eq(_progress.outcome_mastery(_pid, "TEST.1"), 0.3, 0.001, "oynanan tur ustalığa işlenir")
+	assert_true(bool(_done_summary.get("saved", false)), "oynanan tur saklandı")
 
 func test_time_up_during_last_round_records_normally() -> void:
 	await _start()
@@ -164,6 +165,7 @@ func test_time_up_during_last_round_records_normally() -> void:
 	assert_true(bool(_done_summary.get("time_up", false)))
 	assert_eq(int(_done_summary.get("stars", 0)), 3)
 	assert_eq(_progress.best_stars(_pid, N1), 3)
+	assert_false(bool(_done_summary.get("saved", true)), "tam durak: saklandı denmez")
 
 func test_home_before_any_round_saves_nothing() -> void:
 	await _start()

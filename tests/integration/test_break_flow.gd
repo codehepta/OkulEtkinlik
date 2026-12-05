@@ -244,11 +244,57 @@ func test_time_up_on_last_round_shows_result_then_session_end() -> void:
 
 func test_time_up_partial_goes_straight_to_saved_session_end() -> void:
 	_login()
-	_app.goto("result", {"stars": 0, "new_sticker": "", "unlocked": "", "node_id": N1, "time_up": true, "partial": true, "subject": "matematik"})
+	_app.goto("result", {"stars": 0, "new_sticker": "", "unlocked": "", "node_id": N1, "time_up": true, "partial": true, "saved": true, "subject": "matematik"})
 	assert_eq(_app.current_scene_name(), "session_end")
 	assert_true(bool(_screen().args.get("saved", false)))
 	await wait_process_frames(2)
 	assert_false(_fake.said.any(func(l: String) -> bool: return l.begins_with("vo.genel.yildizlar")))
+
+func test_time_up_partial_without_played_round_not_saved() -> void:
+	_login()
+	_app.goto("result", {"stars": 0, "new_sticker": "", "unlocked": "", "node_id": N1, "time_up": true, "partial": true, "saved": false, "subject": "matematik"})
+	assert_eq(_app.current_scene_name(), "session_end")
+	assert_false(bool(_screen().args.get("saved", true)))
+
+## Süre durağın ortasında dolar, sayaç gerçekten kilitli: oturum sonu "Yaptıkların saklandı" der.
+func test_time_up_mid_stop_with_locked_timer_says_saklandi() -> void:
+	_login()
+	_set_remaining(500)
+	_app.goto("lesson", {"node_id": N1})
+	_runner = _screen() as Control
+	await wait_until(func() -> bool: return _runner.current_game() != null, 6.0)
+	var idx: int = _runner.current_round_index()
+	_runner.current_game().call("_debug_choose", 1)
+	await wait_until(func() -> bool: return _runner.current_round_index() != idx, 6.0)
+	await wait_until(func() -> bool: return _runner.current_game() != null, 6.0)
+	# Süre ikinci turda (son tur değil) dolar.
+	_set_remaining(0)
+	assert_true(_timer.is_locked())
+	_timer.limit_reached.emit()
+	_runner.current_game().call("_debug_choose", 1)
+	var ok: bool = await wait_until(func() -> bool: return _app.current_scene_name() == "session_end", 6.0)
+	assert_true(ok, "oturum sonuna geçilir")
+	assert_true(bool(_screen().args.get("saved", false)), "saved oturum sonuna ulaşır")
+	ok = await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	assert_true(ok)
+	assert_true(_fake.said.has("vo.oturum.saklandi"), "Yaptıkların saklandı")
+	assert_false(_fake.said.any(func(l: String) -> bool: return l.begins_with("vo.genel.yildizlar")), "yarım durakta sonuç sırası yok")
+	assert_eq(_progress.best_stars(_pid, N1), 0, "yıldız yok")
+
+## Süre giriş sırasında dolar, hiç tur oynanmadı: "saklandı" denmez.
+func test_time_up_before_any_round_does_not_say_saklandi() -> void:
+	_login()
+	_set_remaining(500)
+	_app.goto("lesson", {"node_id": N1})
+	_set_remaining(0)
+	assert_true(_timer.is_locked())
+	_timer.limit_reached.emit()
+	var ok: bool = await wait_until(func() -> bool: return _app.current_scene_name() == "session_end", 6.0)
+	assert_true(ok, "oturum sonuna geçilir")
+	assert_false(bool(_screen().args.get("saved", true)))
+	ok = await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	assert_true(ok)
+	assert_false(_fake.said.has("vo.oturum.saklandi"), "oynanan tur yokken saklandı denmez")
 
 func test_locked_result_without_final_round_still_redirected() -> void:
 	_login()

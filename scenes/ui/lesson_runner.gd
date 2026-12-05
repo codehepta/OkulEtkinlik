@@ -3,7 +3,8 @@ extends Control
 ## çözüm, sona yeniden ekleme) yönetir ve bitişte ilerlemeyi kaydeder (spec §4, §6).
 
 ## `Progress.record_node` (tekrarda `record_review`) dönüşü + node_id + time_up + review +
-## partial (süre dolduğu için kuyruk bitmeden duruldu) + last_stop (durak süre uyarısıyla başladı).
+## partial (süre dolduğu için kuyruk bitmeden duruldu) + saved (partial ve en az bir tur
+## gerçekten oynandı: oturum sonu "saklandı" der) + last_stop (durak süre uyarısıyla başladı).
 signal lesson_completed(summary: Dictionary)
 ## Ev düğmesi: onaysız çıkış. Oynanan turların ustalığı kaydedilir (yıldız, çıkartma, kilit açma yok).
 signal home_requested
@@ -502,10 +503,15 @@ func _on_finished(result: RoundResult) -> void:
 	var value: float = Mastery.result_value(r.wrong + 1, r.helped)
 	for code: String in r.outcomes:
 		Mastery.apply_result(_live_record(code), value)
-	_after_round()
+	_after_round(_game.last_praise_id if _game != null else "")
 
-func _after_round() -> void:
+## praise_id: turun övgü satırı; bitmesi (en çok PRAISE_WAIT_MAX_S) beklenir, sonraki satır
+## onu kesmez (R3). Sözsüz turda ("") beklenmez.
+func _after_round(praise_id: String = "") -> void:
 	var gen: int = _gen
+	await _wait_praise(praise_id)
+	if _stale(gen):
+		return
 	if _time_up:
 		_remove_game()
 		_complete(true, _pos + 1 < _queue.size())
@@ -520,6 +526,16 @@ func _after_round() -> void:
 		return
 	_remove_game()
 	_advance()
+
+## Övgü satırı hâlâ okunuyorsa bitmesini bekler (üst sınır MotivationConfig.PRAISE_WAIT_MAX_S).
+func _wait_praise(id: String) -> void:
+	if id == "" or not is_inside_tree():
+		return
+	var gen: int = _gen
+	var waited: float = 0.0
+	while narrator.is_speaking(id) and waited < MotivationConfig.PRAISE_WAIT_MAX_S and gen == _gen and is_inside_tree():
+		await get_tree().process_frame
+		waited += get_process_delta_time()
 
 func _remove_game() -> void:
 	if _game != null and is_instance_valid(_game):
@@ -560,6 +576,7 @@ func _complete(time_up: bool, partial: bool) -> void:
 	summary["node_id"] = _node_id
 	summary["time_up"] = time_up
 	summary["partial"] = partial
+	summary["saved"] = partial and _any_played()
 	summary["review"] = _review
 	summary["last_stop"] = _warned
 	_clear_replay_line()
