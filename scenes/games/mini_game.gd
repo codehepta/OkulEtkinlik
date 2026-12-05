@@ -16,6 +16,9 @@ const CORRECT_LOCK_SECONDS: float = 0.8
 const WRONG_LOCK_SECONDS: float = 0.6
 const REDUCED_LOCK_SECONDS: float = 0.3
 const POP_SECONDS: float = 0.1
+## Doğru sesinin perdesi tur sırasına göre döner (R11); seriyle yükselmez.
+const CORRECT_PITCHES: Array[float] = [1.0, 1.06, 0.95]
+const CHECK_MARK_SIZE: float = 96.0
 
 ## Girdi kilitliyken şablon dokunmaları yok saymalıdır.
 var input_locked: bool = false
@@ -126,6 +129,45 @@ func _glow(c: Control) -> void:
 	if not _reduce_motion():
 		tw.tween_property(c, "scale", Vector2(1.08, 1.08), 0.4)
 
+## Doğru cevabın yanına hareketsiz onay işareti koyar (tur bitince c ile birlikte silinir).
+## Hareket azaltılmamışsa bir kez küçük, sıcak renkli bir kıvılcım patlar.
+func _mark_correct(c: Control) -> void:
+	if c == null or not is_instance_valid(c):
+		return
+	var mark: TextureRect = TextureRect.new()
+	mark.texture = AssetRegistry.texture("ui.check")
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.custom_minimum_size = Vector2(CHECK_MARK_SIZE, CHECK_MARK_SIZE)
+	mark.size = mark.custom_minimum_size
+	mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	mark.offset_left = -CHECK_MARK_SIZE
+	mark.offset_bottom = CHECK_MARK_SIZE
+	mark.offset_right = 0.0
+	mark.offset_top = 0.0
+	c.add_child(mark)
+	if _reduce_motion():
+		return
+	var p: CPUParticles2D = CPUParticles2D.new()
+	p.one_shot = true
+	p.emitting = true
+	p.amount = 10
+	p.lifetime = 0.4
+	p.explosiveness = 1.0
+	p.direction = Vector2.UP
+	p.spread = 180.0
+	p.initial_velocity_min = 60.0
+	p.initial_velocity_max = 120.0
+	p.gravity = Vector2.ZERO
+	p.scale_amount_min = 3.0
+	p.scale_amount_max = 6.0
+	p.color = Color("f2b95c")
+	p.position = Vector2(c.size.x - CHECK_MARK_SIZE / 2.0, CHECK_MARK_SIZE / 2.0)
+	c.add_child(p)
+	if p.is_inside_tree():
+		get_tree().create_timer(p.lifetime + 0.1).timeout.connect(p.queue_free)
+
 ## Bir cevabı işler: sayaçlar, sinyal, kilit ve (tur bittiyse) övgü + finished.
 func _submit_answer(correct: bool, round_done: bool = true) -> void:
 	if _done:
@@ -141,7 +183,8 @@ func _submit_answer(correct: bool, round_done: bool = true) -> void:
 	var gen: int = _lock_gen
 	answered.emit(correct)
 	if correct:
-		audio.play_sfx("sfx.correct")
+		# Perde tur sırasına bağlıdır, seri uzadıkça yükselmez (baskı yok).
+		audio.play_sfx("sfx.correct", CORRECT_PITCHES[ctx.round_index % CORRECT_PITCHES.size()])
 	if finishing:
 		var key: String = PraisePicker.praise_key(ctx.template_id, _praise_mode(), ctx.subject)
 		var line: String = PraisePicker.pick(key, wrong_count, helped, ctx.round_index, _last_praise, ctx.rng)

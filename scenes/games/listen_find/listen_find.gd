@@ -218,6 +218,8 @@ func _choose(index: int) -> void:
 	if not _can_input() or index < 0 or index >= _options.size():
 		return
 	_tap_feedback(_views[index])
+	if index == _correct_index():
+		_mark_correct(_views[index])
 	_submit_answer(index == _correct_index())
 
 func show_hint(level: int) -> void:

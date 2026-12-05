@@ -22,3 +22,6 @@ const SHORTENABLE: PackedStringArray = [
 	"vo.genel.durak_sec", "vo.genel.tekrar_bulutu", "vo.genel.ipucu",
 	"vo.genel.cozum", "vo.genel.sonra_tekrar",
 ]
+
+## Bilge'nin geçici pozunun süresi (sn); sonra varsayılan duruşa döner (R11).
+const POSE_SECONDS: float = 1.2

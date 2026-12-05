@@ -14,8 +14,11 @@ func say(id: String) -> void:
 	said.append(id)
 	line_finished.emit.call_deferred(id)
 
-func play_sfx(key: String) -> void:
+var sfx_pitches: Array[float] = []
+
+func play_sfx(key: String, pitch: float = 1.0) -> void:
 	sfx.append(key)
+	sfx_pitches.append(pitch)
 
 var replays: int = 0
 

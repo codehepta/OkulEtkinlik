@@ -146,6 +146,7 @@ func _begin(profile_id: String, node_id: String, node: Dictionary, subject: Stri
 	_listen_narrator(narrator)
 	_replay.set("narrator", narrator)
 	_update_dots()
+	_bilge_pose("wave")
 	await _say(str(_node.get("intro_voice", "")))
 	if _stale(gen):
 		return
@@ -353,9 +354,16 @@ func _skip_round() -> void:
 	_game = null
 	_after_round()
 
+## Bilge'ye geçici poz verir (süre MotivationConfig.POSE_SECONDS).
+func _bilge_pose(pose: String) -> void:
+	if _bilge != null and is_instance_valid(_bilge) and _bilge.has_method("set_pose"):
+		_bilge.call("set_pose", pose, MotivationConfig.POSE_SECONDS)
+
 func _on_answered(correct: bool) -> void:
 	if _active and correct and _bilge != null:
 		_bilge.call("cheer")
+		# Tur sırasına göre sırayla cheer / happy (rastgele değil, deterministik).
+		_bilge_pose("cheer" if _pos % 2 == 0 else "happy")
 	# Kesen dokunuş cevap olarak da işlenir (R1).
 	_interrupt_instruction()
 	if not _active or correct or _feedback_busy:
@@ -375,6 +383,7 @@ func _on_answered(correct: bool) -> void:
 	if _round_wrong == 1:
 		await _first_wrong(game, round_voice, gen)
 	elif _round_wrong == WRONG_FOR_HINT_1:
+		_bilge_pose("point_right")
 		await _say(progress.general_line(_profile_id, "vo.genel.ipucu"))
 		if _stale(gen) or _game != game:
 			return
@@ -401,6 +410,7 @@ func _on_answered(correct: bool) -> void:
 ## bitince bırakılır; 2.–3. sınıfta yönerge başlar, release_delay sonra bırakılır ve yönerge
 ## sürerken gelen cevap ya da sürükleme başlangıcı onu keser.
 func _first_wrong(game: MiniGame, round_voice: String, gen: int) -> void:
+	_bilge_pose("thinking")
 	audio.play_sfx("sfx.wrong")
 	await _say("vo.genel.tekrar_dene_%d" % _rng.randi_range(1, RETRY_VOICE_COUNT))
 	if _stale(gen) or _game != game:

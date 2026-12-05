@@ -316,11 +316,15 @@ func _choose(index: int) -> void:
 		if _phase != "judge" or not _can_input() or index < 0 or index >= _judge_views.size():
 			return
 		_tap_feedback(_judge_views[index])
+		if index == _judge_correct:
+			_mark_correct(_judge_views[index])
 		_submit_answer(index == _judge_correct)
 		return
 	if not _can_input() or index < 0 or index >= _choices.size():
 		return
 	_tap_feedback(_tiles[index])
+	if _choices[index] == _count:
+		_mark_correct(_tiles[index])
 	_submit_answer(_choices[index] == _count)
 
 func show_hint(level: int) -> void:

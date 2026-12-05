@@ -112,6 +112,7 @@ func _choose(index: int) -> void:
 	if bool(choice["correct"]):
 		_tried[index] = true
 		_glow(_cards[index])
+		_mark_correct(_cards[index])
 		if str(choice.get("result", "")) != "":
 			_show_scene(str(choice["result"]))
 		_submit_answer(true)
