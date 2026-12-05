@@ -165,7 +165,7 @@ func test_time_up_during_last_round_records_normally() -> void:
 	assert_eq(int(_done_summary.get("stars", 0)), 3)
 	assert_eq(_progress.best_stars(_pid, N1), 3)
 
-func test_home_requested_without_saving() -> void:
+func test_home_before_any_round_saves_nothing() -> void:
 	await _start()
 	var homes: Array[bool] = []
 	_runner.home_requested.connect(func() -> void: homes.append(true))
@@ -174,6 +174,49 @@ func test_home_requested_without_saving() -> void:
 	await wait_process_frames(3)
 	assert_eq(_done_summary.size(), 0)
 	assert_eq(_progress.best_stars(_pid, N1), 0)
+	assert_eq(_progress.outcome_mastery(_pid, "TEST.1"), 0.0, "oynanan tur yok: ustalık yok")
+
+func test_home_saves_mastery_not_stars() -> void:
+	await _start()
+	await _win_round()
+	await wait_process_frames(2)
+	var homes: Array[bool] = []
+	_runner.home_requested.connect(func() -> void: homes.append(true))
+	_runner.get_node("TopBar/HomeButton").emit_signal("pressed")
+	assert_eq(homes.size(), 1)
+	await wait_process_frames(3)
+	assert_eq(_done_summary.size(), 0, "ders tamamlanmış sayılmaz")
+	assert_eq(_progress.best_stars(_pid, N1), 0, "yıldız yok")
+	assert_eq(_progress.node_state(_pid, N2), "locked", "kilit açılmaz")
+	assert_gt(_progress.outcome_mastery(_pid, "TEST.1"), 0.0, "oynanan turun ustalığı kaydedilir")
+
+func test_home_review_saves_mastery_only() -> void:
+	var p: Dictionary = _progress._profile(_pid)
+	(p["nodes"] as Dictionary)[N1] = {"best_stars": 3}
+	(p["outcomes"] as Dictionary)["TEST.1"] = {"mastery": 0.5, "box": 1, "due": 0, "n": 1, "adj": 0}
+	var scene: PackedScene = load(RUNNER_SCENE) as PackedScene
+	_runner = scene.instantiate() as Control
+	_runner.narrator = _fake
+	_runner.audio = _fake
+	_runner.progress = _progress
+	_runner.content = _db
+	_runner.session_timer = _timer
+	_runner.step_delay = 0.0
+	_runner.lesson_completed.connect(func(s: Dictionary) -> void: _done_summary = s)
+	add_child_autofree(_runner)
+	_runner.start_review(_pid, "matematik", 7)
+	await wait_until(func() -> bool: return _runner.current_game() != null or _done_summary.size() > 0, 6.0)
+	assert_true(_runner.is_review())
+	await _win_round()
+	await wait_process_frames(2)
+	var homes: Array[bool] = []
+	_runner.home_requested.connect(func() -> void: homes.append(true))
+	_runner.get_node("TopBar/HomeButton").emit_signal("pressed")
+	assert_eq(homes.size(), 1)
+	await wait_process_frames(3)
+	assert_eq(_done_summary.size(), 0)
+	assert_eq(_progress.best_stars(_pid, N1), 3, "düğüm yıldızı değişmez")
+	assert_gt(_progress.outcome_mastery(_pid, "TEST.1"), 0.5, "ustalık işlenir")
 
 func test_skipped_round_does_not_affect_mastery_or_stars() -> void:
 	(_db.node(N1)["rounds"][0] as Dictionary)["template"] = "yok_sablon"

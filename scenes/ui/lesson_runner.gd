@@ -5,7 +5,7 @@ extends Control
 ## `Progress.record_node` (tekrarda `record_review`) dönüşü + node_id + time_up + review +
 ## partial (süre dolduğu için kuyruk bitmeden duruldu) + last_stop (durak süre uyarısıyla başladı).
 signal lesson_completed(summary: Dictionary)
-## Ev düğmesi: onaysız çıkış, ilerleme kaydedilmez.
+## Ev düğmesi: onaysız çıkış. Oynanan turların ustalığı kaydedilir (yıldız, çıkartma, kilit açma yok).
 signal home_requested
 
 const RETRY_VOICE_COUNT: int = 3
@@ -526,6 +526,12 @@ func _on_home_pressed() -> void:
 	_gen += 1
 	_remove_game()
 	_clear_replay_line()
+	# Oynanan turların ustalığı kaybolmaz; yıldız ve ödül yalnızca tam derste verilir (R8).
+	if _any_played():
+		if _review:
+			progress.record_review(_profile_id, _played_results(), true)
+		else:
+			progress.record_partial(_profile_id, _node_id, _played_results())
 	home_requested.emit()
 
 ## partial: süre dolduğu için kuyruk bitmeden duruldu; yalnızca ustalık kaydedilir.
