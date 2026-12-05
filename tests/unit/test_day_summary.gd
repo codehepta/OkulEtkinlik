@@ -15,6 +15,20 @@ func test_saved_line_first_after_dinlenme() -> void:
 	var l: PackedStringArray = DaySummary.lines(PackedStringArray(["turkce"]), true)
 	assert_eq(l, PackedStringArray(["vo.oturum.dinlenme", "vo.oturum.saklandi", "vo.oturum.ogrendin.turkce", "vo.oturum.anlat"]))
 
+func test_soft_close_skips_dinlenme() -> void:
+	var l: PackedStringArray = DaySummary.lines(PackedStringArray(["fen"]), false, true)
+	assert_eq(l, PackedStringArray(["vo.oturum.ogrendin.fen", "vo.oturum.anlat"]))
+
+func test_soft_close_without_subject_skips_dinlenme() -> void:
+	var l: PackedStringArray = DaySummary.lines(PackedStringArray(), false, true)
+	assert_eq(l, PackedStringArray(["vo.oturum.genel", "vo.oturum.anlat"]))
+
+func test_repeat_same_day_only_dinlenme() -> void:
+	var l: PackedStringArray = DaySummary.lines(PackedStringArray(["fen"]), true, false, true)
+	assert_eq(l, PackedStringArray(["vo.oturum.dinlenme"]))
+	l = DaySummary.lines(PackedStringArray(), false, true, true)
+	assert_eq(l, PackedStringArray(["vo.oturum.dinlenme"]))
+
 func test_no_yarin_in_session_end_lines() -> void:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(VOICE))
 	var n: int = 0

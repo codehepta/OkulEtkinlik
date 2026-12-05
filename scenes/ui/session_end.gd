@@ -5,7 +5,6 @@ extends Control
 ## Oyun ekranı değildir; AppState kilit koruması burayı yönlendirmez.
 
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
-const REPLAY_ID: String = "vo.oturum.dinlenme"
 const DAY_KEY: String = "region.agac_ev.bg"
 const VEIL_COLOR: Color = Color(ClayStyle.CREAM, 0.35)
 const CALL_ICON_KEY: String = "ui.call_grownup"
@@ -29,6 +28,8 @@ var _bilge: Control = null
 var _backdrop: Control = null
 var _breath_tween: Tween = null
 var _leaving: bool = false
+## Tekrar dinle düğmesinin çaldığı satır: söylenen ilk satır.
+var _replay_id: String = ""
 
 func _ready() -> void:
 	_backdrop = _make_backdrop()
@@ -85,9 +86,14 @@ func enter(a: Dictionary) -> void:
 	_narrate()
 
 ## Satırlar sırayla okunur; tekrar dinle düğmesi kapanışın ilk satırını yineler.
+## Özet günde en çok bir kez söylenir; sonraki girişlerde yalnızca dinlenme satırı.
 func _narrate() -> void:
-	var lines: PackedStringArray = DaySummary.lines(_subjects_today(), bool(args.get("saved", false)))
-	app.narrator.set_replay_line(REPLAY_ID)
+	var timer: Node = app.session_timer
+	var lines: PackedStringArray = DaySummary.lines(_subjects_today(), bool(args.get("saved", false)),
+		bool(args.get("soft", false)), timer.summary_said_today())
+	timer.mark_summary_said()
+	_replay_id = lines[0]
+	app.narrator.set_replay_line(_replay_id)
 	for id: String in lines:
 		if _leaving or not is_inside_tree():
 			return
@@ -96,7 +102,7 @@ func _narrate() -> void:
 func _exit_tree() -> void:
 	_leaving = true
 	if app != null and is_instance_valid(app.narrator) and app.narrator.has_method("clear_replay_line"):
-		app.narrator.clear_replay_line(REPLAY_ID)
+		app.narrator.clear_replay_line(_replay_id)
 
 func _today() -> int:
 	return app.progress.clock.today()

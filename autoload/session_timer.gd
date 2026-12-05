@@ -25,6 +25,9 @@ var _emitted_day: int = -1
 ## "Birazdan dinlenme zamanı" satırının söylendiği etkin gün (-1 = söylenmedi). Kalıcı değil:
 ## harita, albüm ve ağaç ev aynı gün bu oturumda satırı bir kez söyler (R6).
 var near_end_said_day: int = -1
+## Oturum sonu özetinin söylendiği etkin gün (-1 = söylenmedi). Kalıcı değil: aynı gün yeniden
+## girişte (kilitliyken yeniden açma, veli kapısından geri) yalnızca dinlenme satırı okunur (R7).
+var summary_said_day: int = -1
 
 func _ready() -> void:
 	if save == null:
@@ -122,6 +125,14 @@ func near_end_due() -> bool:
 ## Satır söylendi: aynı gün yeniden söylenmez.
 func mark_near_end_said() -> void:
 	near_end_said_day = _effective_day()
+
+## Oturum sonu özeti bugün söylendi mi?
+func summary_said_today() -> bool:
+	return summary_said_day == _effective_day()
+
+## Özet söylendi: aynı gün yeniden söylenmez.
+func mark_summary_said() -> void:
+	summary_said_day = _effective_day()
 
 func _limit_min() -> int:
 	return int(save.data["settings"].get("daily_limit_min", 0))

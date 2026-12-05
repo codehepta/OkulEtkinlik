@@ -108,6 +108,33 @@ func test_generic_line_when_nothing_played_today() -> void:
 	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
 	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme", "vo.oturum.genel", "vo.oturum.anlat"]))
 
+## Yumuşak kapanış: çocuk "Bugünlük burada duralım"ı yeni duydu; dinlenme satırı atlanır.
+func test_soft_close_skips_dinlenme() -> void:
+	_app.goto("session_end", {"soft": true})
+	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.genel", "vo.oturum.anlat"]))
+	assert_eq(_fake.replay_line, "vo.oturum.genel", "tekrar dinle söylenen ilk satırı çalar")
+
+## Özet günde en çok bir kez: aynı gün yeniden girişte yalnızca dinlenme satırı.
+func test_summary_said_once_per_day() -> void:
+	_app.goto("session_end", {})
+	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	assert_eq(_timer.summary_said_day, _timer.effective_day())
+	_fake.said.clear()
+	_app.goto("session_end", {"saved": true})
+	await wait_process_frames(6)
+	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme"]), "yalnızca dinlenme")
+	_fake.said.clear()
+	_app.goto("session_end", {"soft": true})
+	await wait_process_frames(6)
+	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme"]), "yumuşak girişte de")
+
+func test_summary_said_again_on_new_day() -> void:
+	_timer.summary_said_day = _timer.effective_day() - 1
+	_app.goto("session_end", {})
+	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme", "vo.oturum.genel", "vo.oturum.anlat"]))
+
 func test_day_background_and_wave_pose() -> void:
 	_app.goto("session_end", {})
 	await wait_process_frames(3)
