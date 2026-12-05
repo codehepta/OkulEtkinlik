@@ -17,6 +17,7 @@ var _slots: Array[Control] = []
 var _shown: int = 0
 var _target: int = 0
 var _skip: bool = false
+var _tweens: Array[Tween] = []
 
 func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
@@ -29,11 +30,18 @@ func shown_count() -> int:
 ## Bekleyen yıldızların hepsini hemen gösterir (hızlandırma); finished yine yayılır.
 func skip() -> void:
 	_skip = true
-	for i: int in range(_shown, _target):
-		_add_star(i, false)
+	# Süren pop animasyonları bitirilir: yıldızlar temiz biçimde tam boyuta atlar.
+	for tw: Tween in _tweens:
+		tw.kill()
+	_tweens.clear()
+	for sl: Control in _slots:
+		sl.scale = Vector2.ONE
+	var first: int = _shown
+	for i: int in range(first, _target):
+		_add_star(i, false, i == first)
 
 ## Yalnızca kazanılan yıldızlar yuva olarak eklenir; boş yuva hiç görünmez.
-func _add_star(i: int, animate: bool) -> void:
+func _add_star(i: int, animate: bool, with_sfx: bool = true) -> void:
 	if i < _shown:
 		return
 	var slot: Control = (load("res://scenes/components/asset_image.tscn") as PackedScene).instantiate() as Control
@@ -43,12 +51,14 @@ func _add_star(i: int, animate: bool) -> void:
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_slots.append(slot)
 	_shown = i + 1
-	audio.play_sfx("sfx.star")
+	if with_sfx:
+		audio.play_sfx("sfx.star")
 	if animate and not reduce_motion:
 		slot.pivot_offset = STAR_SIZE / 2.0
 		slot.scale = Vector2(0.2, 0.2)
 		var tw: Tween = create_tween()
 		tw.tween_property(slot, "scale", Vector2.ONE, POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_tweens.append(tw)
 
 ## stars (0–3) yıldızı sırayla gösterir; bitince finished yayılır.
 func play(stars: int) -> void:

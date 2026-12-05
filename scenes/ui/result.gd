@@ -22,6 +22,7 @@ var _decor: Control = null
 var _done: bool = false
 var _limit_hit: bool = false
 var _skipped: bool = false
+var _tweens: Array[Tween] = []
 
 func _ready() -> void:
 	app.session_timer.limit_reached.connect(_on_limit_reached)
@@ -128,7 +129,9 @@ func _input(event: InputEvent) -> void:
 		return
 	for b: Node in find_children("*", "BaseButton", true, false):
 		var c: Control = b as Control
-		if c != null and c.is_visible_in_tree() and c.get_global_rect().has_point(pos):
+		# Etkin düğmeler ve tekrar dinle düğmesi hariç; devre dışı düğmeye dokunmak da hızlandırır.
+		var btn: BaseButton = b as BaseButton
+		if c != null and not btn.disabled and c.is_visible_in_tree() and c.get_global_rect().has_point(pos):
 			return
 	speed_up()
 
@@ -139,6 +142,9 @@ func speed_up() -> void:
 	_skipped = true
 	_burst.call("skip")
 	app.narrator.interrupt()
+	for tw: Tween in _tweens:
+		tw.kill()
+	_tweens.clear()
 	for c: Control in [_sticker, _decor]:
 		if c != null:
 			c.scale = Vector2.ONE
@@ -150,6 +156,7 @@ func _pop_in(c: Control) -> void:
 	c.pivot_offset = STICKER_SIZE / 2.0
 	c.scale = Vector2(0.1, 0.1)
 	var tw: Tween = create_tween()
+	_tweens.append(tw)
 	tw.tween_property(c, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _build() -> void:

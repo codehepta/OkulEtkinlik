@@ -82,16 +82,15 @@ func test_one_star_shows_one_node_no_empty_slot() -> void:
 	assert_eq(burst.get_child_count(), 1, "boş yuva yok")
 
 func test_path_star_row_has_no_empty_slots() -> void:
-	var id: String = _login(1)
+	_login(1)
 	_app.goto("region_path", {"subject": "matematik"})
 	await wait_process_frames(2)
-	assert_eq(_screen().star_rects(N1).size(), 0, "yıldızsız durakta hiç yuva yok")
-	var rs: Array[RoundResult] = []
-	_progress.record_node(id, N1, rs)
-	var stars: int = int(_progress.best_stars(id, N1))
-	_app.goto("region_path", {"subject": "matematik"})
-	await wait_process_frames(2)
-	assert_eq(_screen().star_rects(N1).size(), stars)
+	for n: int in range(0, 4):
+		var row: Control = _screen()._star_row(Vector2.ZERO, n)
+		assert_eq(row.get_child_count(), n, "%d yıldız = %d düğüm" % [n, n])
+		for c: Node in row.get_children():
+			assert_eq(str(c.get("key")), "ui.star", "boş yuva yok")
+		row.free()
 
 func test_star_lines_have_equal_shape() -> void:
 	var f: FileAccess = FileAccess.open("res://content/voice_lines.tr.json", FileAccess.READ)
@@ -148,7 +147,26 @@ func test_tap_outside_buttons_speeds_up() -> void:
 	assert_eq(_screen()._burst.shown_count(), 3)
 	assert_true(_screen()._sticker.visible)
 
-func test_tap_on_button_does_not_speed_up() -> void:
+func test_tap_on_speaker_button_does_not_speed_up() -> void:
+	_login(1)
+	_fake.hold_lines = true
+	_result(3)
+	await wait_process_frames(3)
+	var voice: Control = null
+	for b: Node in _screen().get_children():
+		if b is Button and (b as Button).position == Vector2(24, 24):
+			voice = b as Control
+	assert_not_null(voice, "tekrar dinle düğmesi")
+	var ev: InputEventMouseButton = InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = voice.get_global_rect().get_center()
+	_screen().call("_input", ev)
+	await wait_process_frames(2)
+	assert_eq(_fake.interrupts, 0)
+	assert_false(_screen().is_sequence_done())
+
+func test_tap_on_disabled_continue_speeds_up() -> void:
 	_login(1)
 	_fake.hold_lines = true
 	_result(3)
@@ -158,4 +176,33 @@ func test_tap_on_button_does_not_speed_up() -> void:
 	ev.pressed = true
 	ev.position = _screen().continue_button().get_global_rect().get_center()
 	_screen().call("_input", ev)
-	assert_eq(_fake.interrupts, 0)
+	var ok: bool = await wait_until(func() -> bool: return _screen().is_sequence_done(), 3.0)
+	assert_true(ok)
+	assert_gte(_fake.interrupts, 1)
+
+func test_time_up_mid_sequence_then_tap_ends_at_session_end() -> void:
+	var pid: String = _login(1)
+	_fake.hold_lines = true
+	_result(2)
+	await wait_process_frames(3)
+	assert_ne(pid, "")
+	_save.data["settings"]["daily_limit_min"] = 10
+	_save.data["usage"]["seconds"] = 9999
+	_save.data["usage"]["day"] = _timer._effective_day()
+	_timer.limit_reached.emit()
+	assert_eq(_app.current_scene_name(), "result", "sıra sürerken bekler")
+	_tap_background()
+	var ok: bool = await wait_until(func() -> bool: return _app.current_scene_name() == "session_end", 3.0)
+	assert_true(ok, "sıra bitince session_end")
+
+func test_tap_reveals_sticker_and_decor() -> void:
+	_login(1)
+	_fake.hold_lines = true
+	_app.goto("result", {"stars": 3, "new_sticker": "sticker.test_a", "new_decor": "decor.test_a", "unlocked": "", "node_id": N1, "time_up": false, "subject": "matematik"})
+	await wait_process_frames(3)
+	_tap_background()
+	var ok: bool = await wait_until(func() -> bool: return _screen().is_sequence_done(), 3.0)
+	assert_true(ok)
+	assert_ne(_screen().shown_decor(), "")
+	assert_true(_screen()._sticker.visible)
+	assert_eq(_screen()._burst.shown_count(), 3)
