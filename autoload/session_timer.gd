@@ -25,9 +25,10 @@ var _emitted_day: int = -1
 ## "Birazdan dinlenme zamanı" satırının söylendiği etkin gün (-1 = söylenmedi). Kalıcı değil:
 ## harita, albüm ve ağaç ev aynı gün bu oturumda satırı bir kez söyler (R6).
 var near_end_said_day: int = -1
-## Oturum sonu özetinin söylendiği etkin gün (-1 = söylenmedi). Kalıcı değil: aynı gün yeniden
-## girişte (kilitliyken yeniden açma, veli kapısından geri) yalnızca dinlenme satırı okunur (R7).
-var summary_said_day: int = -1
+## Profil kimliği -> oturum sonu özetinin o profile söylendiği etkin gün. Kalıcı değil: aynı
+## profil aynı gün yeniden girince (kilitliyken yeniden açma, veli kapısından geri) yalnızca
+## dinlenme (ve gerekirse saklandı) satırı okunur (R7). Başka profil kendi özetini duyar.
+var summary_said_days: Dictionary = {}
 
 func _ready() -> void:
 	if save == null:
@@ -126,13 +127,13 @@ func near_end_due() -> bool:
 func mark_near_end_said() -> void:
 	near_end_said_day = _effective_day()
 
-## Oturum sonu özeti bugün söylendi mi?
-func summary_said_today() -> bool:
-	return summary_said_day == _effective_day()
+## Oturum sonu özeti bugün bu profile söylendi mi?
+func summary_said_today(profile_id: String) -> bool:
+	return int(summary_said_days.get(profile_id, -1)) == _effective_day()
 
-## Özet söylendi: aynı gün yeniden söylenmez.
-func mark_summary_said() -> void:
-	summary_said_day = _effective_day()
+## Özet bu profile söylendi: aynı gün yeniden söylenmez.
+func mark_summary_said(profile_id: String) -> void:
+	summary_said_days[profile_id] = _effective_day()
 
 func _limit_min() -> int:
 	return int(save.data["settings"].get("daily_limit_min", 0))

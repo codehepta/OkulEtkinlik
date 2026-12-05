@@ -115,13 +115,13 @@ func test_soft_close_skips_dinlenme() -> void:
 	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.genel", "vo.oturum.anlat"]))
 	assert_eq(_fake.replay_line, "vo.oturum.genel", "tekrar dinle söylenen ilk satırı çalar")
 
-## Özet günde en çok bir kez: aynı gün yeniden girişte yalnızca dinlenme satırı.
+## Özet profile günde en çok bir kez: aynı gün yeniden girişte yalnızca dinlenme satırı.
 func test_summary_said_once_per_day() -> void:
 	_app.goto("session_end", {})
 	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
-	assert_eq(_timer.summary_said_day, _timer.effective_day())
+	assert_true(_timer.summary_said_today(_pid))
 	_fake.said.clear()
-	_app.goto("session_end", {"saved": true})
+	_app.goto("session_end", {})
 	await wait_process_frames(6)
 	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme"]), "yalnızca dinlenme")
 	_fake.said.clear()
@@ -129,8 +129,32 @@ func test_summary_said_once_per_day() -> void:
 	await wait_process_frames(6)
 	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme"]), "yumuşak girişte de")
 
+## Akış A: yumuşak kapanışta özet söylendi, çocuk veli kapısından döndü, süre durak ortasında
+## doldu: "Yaptıkların saklandı" yine söylenir.
+func test_repeat_entry_with_saved_still_says_saklandi() -> void:
+	_app.goto("session_end", {"soft": true})
+	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	_fake.said.clear()
+	_app.goto("session_end", {"saved": true})
+	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.saklandi"), 6.0)
+	await wait_process_frames(4)
+	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme", "vo.oturum.saklandi"]))
+
+## Akış B: A çocuğu yumuşak kapanışla bitirdi, B çocuğu kalan süreyi kullandı: B kendi özetini duyar.
+func test_other_profile_same_day_gets_full_summary() -> void:
+	_app.goto("session_end", {"soft": true})
+	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	var other: String = _progress.create_profile("avatar.tavsan", "B", 1)
+	_app.select_profile(other)
+	_fake.said.clear()
+	_app.goto("session_end", {"saved": true})
+	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme", "vo.oturum.saklandi", "vo.oturum.genel", "vo.oturum.anlat"]))
+	assert_true(_timer.summary_said_today(_pid))
+	assert_true(_timer.summary_said_today(other))
+
 func test_summary_said_again_on_new_day() -> void:
-	_timer.summary_said_day = _timer.effective_day() - 1
+	_timer.summary_said_days[_pid] = _timer.effective_day() - 1
 	_app.goto("session_end", {})
 	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
 	assert_eq(PackedStringArray(_fake.said), PackedStringArray(["vo.oturum.dinlenme", "vo.oturum.genel", "vo.oturum.anlat"]))

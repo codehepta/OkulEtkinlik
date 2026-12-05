@@ -86,12 +86,12 @@ func enter(a: Dictionary) -> void:
 	_narrate()
 
 ## Satırlar sırayla okunur; tekrar dinle düğmesi kapanışın ilk satırını yineler.
-## Özet günde en çok bir kez söylenir; sonraki girişlerde yalnızca dinlenme satırı.
+## Özet her profile günde en çok bir kez söylenir; sonraki girişlerde dinlenme (ve saklandı).
 func _narrate() -> void:
 	var timer: Node = app.session_timer
 	var lines: PackedStringArray = DaySummary.lines(_subjects_today(), bool(args.get("saved", false)),
-		bool(args.get("soft", false)), timer.summary_said_today())
-	timer.mark_summary_said()
+		bool(args.get("soft", false)), timer.summary_said_today(app.profile_id))
+	timer.mark_summary_said(app.profile_id)
 	_replay_id = lines[0]
 	app.narrator.set_replay_line(_replay_id)
 	for id: String in lines:
