@@ -408,6 +408,38 @@
 		"text": "Bugünlük bu kadar! Uyku zamanı. Yarın yine oynarız, görüşürüz!",
 		"speaker": "BILGE"
 	},
+	"vo.oturum.dinlenme": {
+		"text": "Bugünlük bu kadar! Şimdi dinlenme zamanı.",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.saklandi": {
+		"text": "Yaptıkların saklandı.",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.ogrendin.matematik": {
+		"text": "Bugün Matematik'te yeni şeyler öğrendin!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.ogrendin.turkce": {
+		"text": "Bugün Türkçe'de yeni şeyler öğrendin!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.ogrendin.hayat_bilgisi": {
+		"text": "Bugün Hayat Bilgisi'nde yeni şeyler öğrendin!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.ogrendin.fen": {
+		"text": "Bugün Fen Bilimleri'nde yeni şeyler öğrendin!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.genel": {
+		"text": "Bugün birlikte oynadık, çok keyifliydi!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.anlat": {
+		"text": "Bugün öğrendiklerini bir büyüğüne anlatabilirsin.",
+		"speaker": "BILGE"
+	},
 	"vo.mola.once_bu_durak": {
 		"text": "Önce bu durak, sonra dinleniyoruz.",
 		"speaker": "BILGE"

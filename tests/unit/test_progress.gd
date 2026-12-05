@@ -285,3 +285,15 @@ func test_stickers_on_day() -> void:
 	_p.record_node(id, N1, _res([_rr(0)]))
 	assert_eq(_p.stickers_on_day(id, 100).size(), 1, "tekrar oynamak günü değiştirmez")
 	assert_eq(_p.stickers_on_day("yok", 100), PackedStringArray())
+
+func test_subjects_on_day_fixed_order_by_prefix() -> void:
+	var id: String = _p.create_profile("a", "n", 1)
+	var outs: Dictionary = _save.data["profiles"][0]["outcomes"]
+	outs["FB.1.1.1"] = {"mastery": 0.5, "last_day": 100}
+	outs["T.1.1.1"] = {"mastery": 0.5, "last_day": 100}
+	outs["MAT.1.1.1"] = {"mastery": 0.5, "last_day": 99}
+	outs["HB.1.1.1"] = {"mastery": 0.5, "last_day": 100}
+	assert_eq(_p.subjects_on_day(id, 100), PackedStringArray(["turkce", "hayat_bilgisi", "fen"]))
+	assert_eq(_p.subjects_on_day(id, 99), PackedStringArray(["matematik"]))
+	assert_eq(_p.subjects_on_day(id, 5), PackedStringArray())
+	assert_eq(_p.subjects_on_day("yok", 100), PackedStringArray())

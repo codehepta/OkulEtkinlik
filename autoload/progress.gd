@@ -93,6 +93,29 @@ func stickers_on_day(profile_id: String, day: int) -> PackedStringArray:
 			res.append(str(s))
 	return res
 
+## Bugün (last_day == day) oynanan dersler, kod önekinden: MAT. matematik, T. turkce,
+## HB. hayat_bilgisi, FB. fen. Gün içi sıra kayıtlı olmadığından sabit sıra: matematik, turkce,
+## hayat_bilgisi, fen.
+func subjects_on_day(profile_id: String, day: int) -> PackedStringArray:
+	var found: Dictionary = {}
+	var outs: Variant = _profile(profile_id).get("outcomes")
+	if outs is Dictionary:
+		for code: Variant in (outs as Dictionary):
+			var e: Variant = (outs as Dictionary)[code]
+			if not (e is Dictionary) or int((e as Dictionary).get("last_day", 0)) != day:
+				continue
+			var prefix: String = str(code).get_slice(".", 0)
+			match prefix:
+				"MAT": found["matematik"] = true
+				"T": found["turkce"] = true
+				"HB": found["hayat_bilgisi"] = true
+				"FB": found["fen"] = true
+	var res: PackedStringArray = PackedStringArray()
+	for subject: String in ["matematik", "turkce", "hayat_bilgisi", "fen"]:
+		if found.has(subject):
+			res.append(subject)
+	return res
+
 ## Genel satırın dinlendiğini kaydeder ve söylenecek kimliği döner (tekrarlarda "<id>.kisa").
 ## Profil yoksa ya da satır kısaltılabilir değilse kimlik olduğu gibi döner, kayıt yapılmaz.
 func general_line(profile_id: String, id: String) -> String:

@@ -319,7 +319,7 @@ func test_without_system_picker_buttons_keep_in_app_flow() -> void:
 func test_session_end_button_goes_to_gate_with_panel_next() -> void:
 	_login(1)
 	_app.goto("session_end")
-	assert_true(_fake.said.has("vo.genel.uyku_zamani"))
+	assert_true(_fake.said.has("vo.oturum.dinlenme"))
 	_screen().parent_button().pressed.emit()
 	assert_eq(_app.current_scene_name(), "parent_gate")
 	assert_eq(_screen().args["next"]["scene"], "parent_panel")
@@ -336,12 +336,12 @@ func test_session_end_has_replay_voice_button() -> void:
 	btn.pressed.emit()
 	assert_eq(_fake.replays, before + 1, "uygulamanın anlatıcısına gider")
 
-func test_session_end_big_sleepy_bilge_and_call_grownup_button() -> void:
+func test_session_end_big_bilge_and_call_grownup_button() -> void:
 	_login(1)
 	_app.goto("session_end")
 	var bilge: Control = _screen().bilge_view()
-	assert_eq(str(bilge.get("key")), "char.bilge.sleepy")
-	assert_gte(bilge.custom_minimum_size.y, 420.0, "uykulu Bilge büyük olmalı")
+	assert_eq(str(bilge.get("key")), "char.bilge.wave")
+	assert_gte(bilge.custom_minimum_size.y, 420.0, "Bilge büyük olmalı")
 	var btn: Button = _screen().parent_button()
 	var label: Label = btn.find_child("CallLabel", true, false) as Label
 	assert_not_null(label, "düğmede metin olmalı")
@@ -349,7 +349,7 @@ func test_session_end_big_sleepy_bilge_and_call_grownup_button() -> void:
 		assert_eq(label.text, Strings.t("session_end.call_grownup"))
 	assert_not_null(btn.find_child("CallIcon", true, false), "düğmede simge olmalı")
 	assert_gte(btn.custom_minimum_size.y, 128.0)
-	assert_not_null(_screen().find_child("NightBackdrop", true, false), "gece zemini")
+	assert_not_null(_screen().find_child("DayBackdrop", true, false), "gündüz zemini")
 
 func test_session_end_not_redirected_when_locked() -> void:
 	var id: String = _login(1)
