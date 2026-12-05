@@ -23,6 +23,10 @@ const SHORTENABLE: PackedStringArray = [
 	"vo.genel.cozum", "vo.genel.sonra_tekrar",
 ]
 
+## Turun övgü satırı bitmeden sonraki satır (yönerge, "sonra tekrar") başlamaz; en çok bu kadar
+## sn beklenir (R3).
+const PRAISE_WAIT_MAX_S: float = 4.0
+
 ## Bilge'nin geçici pozunun süresi (sn); sonra varsayılan duruşa döner (R11).
 const POSE_SECONDS: float = 1.2
 

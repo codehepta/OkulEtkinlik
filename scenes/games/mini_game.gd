@@ -35,6 +35,10 @@ var attempts: int = 0
 var wrong_count: int = 0
 var helped: bool = false
 
+## Bu turda söylenen övgü satırı ("" = söylenmedi, sözsüz tur); runner sonraki satırı bunun
+## bitmesine kadar bekletir (R3).
+var last_praise_id: String = ""
+
 var _done: bool = false
 var _busy: bool = false
 var _lock_gen: int = 0
@@ -190,6 +194,7 @@ func _submit_answer(correct: bool, round_done: bool = true) -> void:
 		var line: String = PraisePicker.pick(key, wrong_count, helped, ctx.round_index, _last_praise, ctx.rng)
 		if line != "":
 			_last_praise = line
+			last_praise_id = line
 			narrator.say(line)
 	var seconds: float = CORRECT_LOCK_SECONDS
 	if not correct:
