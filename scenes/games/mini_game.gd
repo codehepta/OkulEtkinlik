@@ -7,6 +7,9 @@ extends Control
 signal answered(correct: bool)
 ## Tur bitti.
 signal finished(result: RoundResult)
+## Çocuk bir cevap girdisine başladı (sürükleme ya da izleme başladı); cevap değildir.
+## Runner bununla süren yönergeyi keser (R1).
+signal input_started
 
 const BASE_SIZE: Vector2 = Vector2(1920, 1080)
 const CORRECT_LOCK_SECONDS: float = 0.8
@@ -44,6 +47,15 @@ func show_hint(_level: int) -> void:
 
 static func validate_params(_p: Dictionary) -> Array[String]:
 	return []
+
+## İlk yanlıştan sonra hedef uyaranı (ses, sözcük) yeniden çalar ve bitmesini bekler (R1,
+## 1. sınıf). Varsayılan: uyaran yok, hemen döner. Çağıran her zaman `await` eder.
+func replay_stimulus() -> void:
+	pass
+
+## Sürükleme ya da izleme başladığında şablonlar çağırır.
+func _notify_input_started() -> void:
+	input_started.emit()
 
 ## Övgü anahtarını etkileyen şablon kipi (ör. saat/para); varsayılan boş.
 func _praise_mode() -> String:

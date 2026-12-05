@@ -154,6 +154,7 @@ func _on_left_input(event: InputEvent, index: int) -> void:
 			return
 		_drag_index = index
 		_drag_offset = view.get_global_mouse_position() - view.global_position
+		_notify_input_started()
 		view.move_to_front()
 		_tap_feedback(view)
 		_say_pair(index, false)

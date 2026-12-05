@@ -1,0 +1,22 @@
+{
+	"id": "g1.matematik.u01",
+	"grade": 1,
+	"subject": "matematik",
+	"title_key": "fx.unit.u01",
+	"source": { "program": "TEST", "doc": "test.pdf", "page": 1 },
+	"nodes": [
+		{
+			"id": "g1.matematik.u01.n01",
+			"outcomes": ["TEST.1"],
+			"title_key": "fx.node.n01",
+			"intro_voice": "fx.vo.n01.intro",
+			"sticker": "st.matematik.elma",
+			"rounds": [
+				{ "template": "listen_find", "difficulty": 1, "voice": "fx.vo.g1.listen",
+				  "params": { "target": { "type": "item", "value": "item.meyve.elma", "voice": "fx.vo.word.elma" },
+					"options": [ { "type": "item", "value": "item.meyve.elma" }, { "type": "item", "value": "item.meyve.armut" },
+						{ "type": "item", "value": "item.meyve.muz" } ] } }
+			]
+		}
+	]
+}

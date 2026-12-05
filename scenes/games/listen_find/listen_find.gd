@@ -20,6 +20,8 @@ const MAX_WRITE_VALUE: int = 9999
 const SLOTS_CENTER: Vector2 = Vector2(960, 570)
 const KEYS_CENTER: Vector2 = Vector2(860, 830)
 const WRITE_CHECK_RECT: Rect2 = Rect2(1300, 730, 200, 200)
+## replay_stimulus() hedef sesin bitmesini en fazla bu kadar sn bekler.
+const STIMULUS_TIMEOUT_S: float = 10.0
 
 var _target: Dictionary = {}
 var _options: Array[Dictionary] = []
@@ -170,6 +172,25 @@ func _replay_target() -> void:
 		return
 	_tap_feedback(_speaker)
 	narrator.say(Token.voice_of(_target))
+
+## R1 (1. sınıf): ilk yanlıştan sonra hedef ses yeniden çalar; runner bitmesini bekler.
+## line_finished gelmezse STIMULUS_TIMEOUT_S sonra döner (takılmayı önler).
+func replay_stimulus() -> void:
+	var id: String = Token.voice_of(_target)
+	if id == "" or not is_inside_tree():
+		return
+	var state: Dictionary = {"done": false}
+	var cb: Callable = func(finished_id: String) -> void:
+		if finished_id == id:
+			state["done"] = true
+	narrator.line_finished.connect(cb)
+	narrator.say(id)
+	var waited: float = 0.0
+	while not bool(state["done"]) and waited < STIMULUS_TIMEOUT_S and is_inside_tree():
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if is_instance_valid(narrator) and narrator.line_finished.is_connected(cb):
+		narrator.line_finished.disconnect(cb)
 
 ## Test için: hoparlör düğmesine basmakla aynı kod yolu.
 func _debug_replay() -> void:

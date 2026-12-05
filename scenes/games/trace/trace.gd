@@ -224,6 +224,7 @@ func _press(local: Vector2) -> void:
 		_pulse_start()
 		return
 	_drawing = true
+	_notify_input_started()
 	_last = p
 	_finger = PackedVector2Array([local])
 	_handle(int(t.call("feed", p)))

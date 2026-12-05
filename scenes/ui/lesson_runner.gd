@@ -54,12 +54,15 @@ var _active: bool = false
 var _gen: int = 0
 var _feedback_busy: bool = false
 var _pending_later: bool = false
+## İlk yanlıştan sonra (2.–3. sınıf) girdi açıkken okunan, kesilebilir yönerge; "" = yok (R1).
+var _interruptible_voice: String = ""
 
 @onready var _area: Control = $Host/GameArea as Control
 @onready var _home: Button = $TopBar/HomeButton as Button
 @onready var _background: TextureRect = $Background as TextureRect
 @onready var _dots: Control = $TopBar/RoundDots as Control
 @onready var _bilge: Control = $Bilge as Control
+@onready var _replay: Button = $TopBar/ReplayButton as Button
 ## Bilge'nin konuşma hareketi için dinlenen anlatıcı.
 var _talk_source: Node = null
 
@@ -72,6 +75,7 @@ func _exit_tree() -> void:
 	if session_timer != null and session_timer.limit_reached.is_connected(_on_limit_reached):
 		session_timer.limit_reached.disconnect(_on_limit_reached)
 	_listen_narrator(null)
+	_clear_replay_line()
 
 ## AppState.goto("lesson", {"node_id": id}) giriş noktası: servisleri uygulamadan alır,
 ## bitişte sonuç ekranına, ev düğmesinde patikaya geçer.
@@ -140,6 +144,7 @@ func _begin(profile_id: String, node_id: String, node: Dictionary, subject: Stri
 		_queue.append({"index": i, "round": rounds[i], "retry": false})
 	_apply_region(subject)
 	_listen_narrator(narrator)
+	_replay.set("narrator", narrator)
 	_update_dots()
 	await _say(str(_node.get("intro_voice", "")))
 	if _stale(gen):
@@ -267,6 +272,7 @@ func _load_round(entry: Dictionary) -> void:
 	_last_answer_frame = -1
 	_feedback_busy = false
 	_pending_later = false
+	_interruptible_voice = ""
 	var gen: int = _gen
 	var rd: Dictionary = entry["round"]
 	var template_id: String = str(rd.get("template", ""))
@@ -294,6 +300,9 @@ func _load_round(entry: Dictionary) -> void:
 	_game = game
 	game.answered.connect(_on_answered)
 	game.finished.connect(_on_finished)
+	game.input_started.connect(_on_input_started)
+	# Tekrar dinle her zaman turun yönergesini çalar (son satırı değil).
+	narrator.set_replay_line(ctx.voice_id)
 	if SPEAKS_ON_SETUP.has(template_id):
 		game.input_locked = true
 		await _say(ctx.voice_id)
@@ -337,6 +346,8 @@ func _skip_round() -> void:
 func _on_answered(correct: bool) -> void:
 	if _active and correct and _bilge != null:
 		_bilge.call("cheer")
+	# Kesen dokunuş cevap olarak da işlenir (R1).
+	_interrupt_instruction()
 	if not _active or correct or _feedback_busy:
 		return
 	var frame: int = Engine.get_process_frames()
@@ -352,19 +363,13 @@ func _on_answered(correct: bool) -> void:
 	# bitene kadar dokunmaları runner tutar (ipucu adımları atlanmasın).
 	game.runner_hold = true
 	if _round_wrong == 1:
-		audio.play_sfx("sfx.wrong")
-		await _say("vo.genel.tekrar_dene_%d" % _rng.randi_range(1, RETRY_VOICE_COUNT))
-		if _stale(gen) or _game != game:
-			return
-		await _say(round_voice)
-		if _stale(gen) or _game != game:
-			return
-		_release(game)
+		await _first_wrong(game, round_voice, gen)
 	elif _round_wrong == WRONG_FOR_HINT_1:
 		await _say("vo.genel.ipucu")
 		if _stale(gen) or _game != game:
 			return
 		game.show_hint(1)
+		narrator.set_replay_line(round_voice)
 		_release(game)
 	else:
 		_round_helped = true
@@ -381,6 +386,54 @@ func _on_answered(correct: bool) -> void:
 		# Çözümü şablon kendisi gösterip turu bitirir; tutma bırakılmaz.
 		game.show_hint(2)
 		_feedback_busy = false
+
+## R1 ilk yanlış: "tekrar dene" kesilmez ve beklenir. 1. sınıfta yönerge ve hedef uyaran
+## bitince bırakılır; 2.–3. sınıfta yönerge başlar, release_delay sonra bırakılır ve yönerge
+## sürerken gelen cevap ya da sürükleme başlangıcı onu keser.
+func _first_wrong(game: MiniGame, round_voice: String, gen: int) -> void:
+	audio.play_sfx("sfx.wrong")
+	await _say("vo.genel.tekrar_dene_%d" % _rng.randi_range(1, RETRY_VOICE_COUNT))
+	if _stale(gen) or _game != game:
+		return
+	var grade: int = grade_of(_node_id)
+	var delay: float = InterruptPolicy.release_delay(grade)
+	if delay < 0.0:
+		await _say(round_voice)
+		if _stale(gen) or _game != game:
+			return
+		if InterruptPolicy.replays_stimulus(grade):
+			await game.replay_stimulus()
+			if _stale(gen) or _game != game:
+				return
+	elif round_voice != "":
+		_interruptible_voice = round_voice
+		_set_talking(true)
+		narrator.say(round_voice)
+		if is_inside_tree():
+			await get_tree().create_timer(delay).timeout
+		if _stale(gen) or _game != game:
+			return
+	narrator.set_replay_line(round_voice)
+	_release(game)
+
+## Şablon sürükleme ya da izleme başlattı: süren yönerge kesilir (R1).
+func _on_input_started() -> void:
+	_interrupt_instruction()
+
+## Kesilebilir yönerge hâlâ okunuyorsa keser. Girdi tutulurken (geri bildirim sürerken) hiçbir
+## satır kesilmez; yönerge kendiliğinden bitmiş ya da başka satırla değişmişse dokunulmaz.
+func _interrupt_instruction() -> void:
+	if not _active or _feedback_busy or _interruptible_voice == "":
+		return
+	var id: String = _interruptible_voice
+	_interruptible_voice = ""
+	if narrator.is_speaking(id):
+		narrator.interrupt()
+
+## Dersten çıkınca tekrar dinle yeniden son satırı çalar (diğer ekranlar kendi satırını).
+func _clear_replay_line() -> void:
+	if narrator != null and is_instance_valid(narrator) and narrator.has_method("set_replay_line"):
+		narrator.set_replay_line("")
 
 func _release(game: MiniGame) -> void:
 	_feedback_busy = false
@@ -430,6 +483,7 @@ func _on_home_pressed() -> void:
 	_active = false
 	_gen += 1
 	_remove_game()
+	_clear_replay_line()
 	home_requested.emit()
 
 ## partial: süre dolduğu için kuyruk bitmeden duruldu; yalnızca ustalık kaydedilir.
@@ -448,6 +502,7 @@ func _complete(time_up: bool, partial: bool) -> void:
 	summary["node_id"] = _node_id
 	summary["time_up"] = time_up
 	summary["review"] = _review
+	_clear_replay_line()
 	lesson_completed.emit(summary)
 
 ## En az bir tur gerçekten oynandı mı? (Hepsi atlandıysa yıldız/çıkartma/kilit açma yok.)
