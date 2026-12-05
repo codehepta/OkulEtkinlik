@@ -1,5 +1,5 @@
 extends HBoxContainer
-## Sonuç yıldızları: 3 boş yuva, kazanılan yıldızlar tek tek dolar (sfx.star + hafif "pop").
+## Sonuç yıldızları: yalnızca kazanılan yıldızlar tek tek gelir, boş yuva yoktur (sfx.star + hafif "pop").
 
 signal finished
 
@@ -15,36 +15,48 @@ var step_seconds: float = 0.5
 
 var _slots: Array[Control] = []
 var _shown: int = 0
+var _target: int = 0
+var _skip: bool = false
 
 func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	add_theme_constant_override("separation", 32)
-	for i: int in MAX_STARS:
-		var slot: Control = (load("res://scenes/components/asset_image.tscn") as PackedScene).instantiate() as Control
-		slot.set("key", "ui.star_empty")
-		add_child(slot)
-		slot.custom_minimum_size = STAR_SIZE
-		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_slots.append(slot)
 
 ## Dolu yıldız sayısı (testler için).
 func shown_count() -> int:
 	return _shown
 
+## Bekleyen yıldızların hepsini hemen gösterir (hızlandırma); finished yine yayılır.
+func skip() -> void:
+	_skip = true
+	for i: int in range(_shown, _target):
+		_add_star(i, false)
+
+## Yalnızca kazanılan yıldızlar yuva olarak eklenir; boş yuva hiç görünmez.
+func _add_star(i: int, animate: bool) -> void:
+	if i < _shown:
+		return
+	var slot: Control = (load("res://scenes/components/asset_image.tscn") as PackedScene).instantiate() as Control
+	slot.set("key", "ui.star")
+	add_child(slot)
+	slot.custom_minimum_size = STAR_SIZE
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slots.append(slot)
+	_shown = i + 1
+	audio.play_sfx("sfx.star")
+	if animate and not reduce_motion:
+		slot.pivot_offset = STAR_SIZE / 2.0
+		slot.scale = Vector2(0.2, 0.2)
+		var tw: Tween = create_tween()
+		tw.tween_property(slot, "scale", Vector2.ONE, POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
 ## stars (0–3) yıldızı sırayla gösterir; bitince finished yayılır.
 func play(stars: int) -> void:
-	for i: int in clampi(stars, 0, MAX_STARS):
-		if step_seconds > 0.0 and is_inside_tree():
+	_target = clampi(stars, 0, MAX_STARS)
+	for i: int in _target:
+		if not _skip and step_seconds > 0.0 and is_inside_tree():
 			await get_tree().create_timer(step_seconds).timeout
 		if not is_inside_tree():
 			return
-		var slot: Control = _slots[i]
-		slot.set("key", "ui.star")
-		_shown = i + 1
-		audio.play_sfx("sfx.star")
-		if not reduce_motion:
-			slot.pivot_offset = STAR_SIZE / 2.0
-			slot.scale = Vector2(0.2, 0.2)
-			var tw: Tween = create_tween()
-			tw.tween_property(slot, "scale", Vector2.ONE, POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_add_star(i, not _skip)
 	finished.emit()

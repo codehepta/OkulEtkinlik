@@ -10,9 +10,13 @@ var music: Array[String] = []
 func play_music(key: String) -> void:
 	music.append(key)
 
+## true iken satır kendiliğinden bitmez (yalnızca interrupt ile); sürüp giden anlatımı taklit eder.
+var hold_lines: bool = false
+
 func say(id: String) -> void:
 	said.append(id)
-	line_finished.emit.call_deferred(id)
+	if not hold_lines:
+		line_finished.emit.call_deferred(id)
 
 var sfx_pitches: Array[float] = []
 

@@ -391,15 +391,17 @@ func _star_row(center: Vector2, stars: int) -> Control:
 	var row: Control = Control.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.position = Vector2(center.x, center.y + STOP_SIZE / 2.0 - STAR_SIZE * 0.35)
-	for n: int in 3:
-		var s: Control = _image("ui.star" if n < stars else "ui.star_empty")
+	var count: int = clampi(stars, 0, 3)
+	for n: int in count:
+		var s: Control = _image("ui.star")
 		s.set("min_side", 0.0)
 		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(s)
 		s.custom_minimum_size = Vector2(STAR_SIZE, STAR_SIZE)
 		s.size = Vector2(STAR_SIZE, STAR_SIZE)
-		var dx: float = (n - 1) * STAR_STEP
-		var dy: float = STAR_ARC if n == 1 else 0.0
+		# Yalnızca kazanılanlar çizilir, satırın ortasına dizilir.
+		var dx: float = (float(n) - float(count - 1) / 2.0) * STAR_STEP
+		var dy: float = STAR_ARC if (count == 3 and n == 1) else 0.0
 		s.position = Vector2(dx - STAR_SIZE / 2.0, dy)
 	return row
 

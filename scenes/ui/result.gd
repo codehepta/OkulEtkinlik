@@ -21,6 +21,7 @@ var _sticker: Control = null
 var _decor: Control = null
 var _done: bool = false
 var _limit_hit: bool = false
+var _skipped: bool = false
 
 func _ready() -> void:
 	app.session_timer.limit_reached.connect(_on_limit_reached)
@@ -60,22 +61,36 @@ func is_sequence_done() -> bool:
 func shown_decor() -> String:
 	return str(_decor.get("key")) if _decor != null and _decor.visible else ""
 
+## Son gösterilen çıkartma satırı (1–5); art arda aynı satır seçilmez.
+static var _last_sticker_line: int = 0
+const STICKER_LINES: int = 5
+
+## Önceki satırdan farklı rastgele bir çıkartma satırı numarası seçer.
+static func pick_sticker_line() -> int:
+	var n: int = randi_range(1, STICKER_LINES - 1)
+	if n >= _last_sticker_line and _last_sticker_line > 0:
+		n += 1
+	_last_sticker_line = n
+	return n
+
 func _run() -> void:
 	var stars: int = clampi(int(args.get("stars", 0)), 0, 3)
-	await _burst.play(stars)
-	if not is_inside_tree():
-		return
-	if stars > 0:
-		await NarrationWait.say(self, app.narrator, "vo.genel.yildiz_%d" % stars)
-		if not is_inside_tree():
-			return
 	var sticker: String = str(args.get("new_sticker", ""))
+	# Çıkartma yıldızlarla birlikte gelir.
 	if sticker != "":
 		_sticker.set("key", sticker)
 		_sticker.visible = true
 		app.audio.play_sfx("sfx.sticker")
 		_pop_in(_sticker)
-		await NarrationWait.say(self, app.narrator, "vo.genel.cikartma")
+	await _burst.play(stars)
+	if not is_inside_tree():
+		return
+	if stars > 0:
+		await _say("vo.genel.yildizlar_%d" % stars)
+		if not is_inside_tree():
+			return
+	if sticker != "":
+		await _say("vo.genel.cikartma_%d" % pick_sticker_line())
 		if not is_inside_tree():
 			return
 	var decor: String = str(args.get("new_decor", ""))
@@ -84,17 +99,53 @@ func _run() -> void:
 		_decor.visible = true
 		app.audio.play_sfx("sfx.sticker")
 		_pop_in(_decor)
-		await NarrationWait.say(self, app.narrator, "vo.genel.hediye")
+		await _say("vo.genel.hediye")
 		if not is_inside_tree():
 			return
 	_done = true
+	_replay.disabled = false
+	_continue.disabled = false
 	sequence_finished.emit()
 	if _limit_hit:
 		app.goto("session_end")
 
+## Satırı okutur; hızlandırma açıksa beklemeden geçer.
+func _say(id: String) -> void:
+	if _skipped:
+		return
+	await NarrationWait.say(self, app.narrator, id)
+
+## Düğmelerin dışına dokunmak sırayı hızlandırır.
+func _input(event: InputEvent) -> void:
+	if _done or _skipped or _burst == null:
+		return
+	var pos: Vector2 = Vector2.ZERO
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		pos = (event as InputEventMouseButton).position
+	elif event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		pos = (event as InputEventScreenTouch).position
+	else:
+		return
+	for b: Node in find_children("*", "BaseButton", true, false):
+		var c: Control = b as Control
+		if c != null and c.is_visible_in_tree() and c.get_global_rect().has_point(pos):
+			return
+	speed_up()
+
+## Sırayı sona atlar: satır kesilir, bütün yıldızlar/çıkartma/süs görünür.
+func speed_up() -> void:
+	if _skipped or _done:
+		return
+	_skipped = true
+	_burst.call("skip")
+	app.narrator.interrupt()
+	for c: Control in [_sticker, _decor]:
+		if c != null:
+			c.scale = Vector2.ONE
+
 ## Ödül görseli küçükten büyüyerek gelir; hareket azaltılmışsa doğrudan görünür.
 func _pop_in(c: Control) -> void:
-	if app.reduce_motion():
+	if app.reduce_motion() or _skipped:
 		return
 	c.pivot_offset = STICKER_SIZE / 2.0
 	c.scale = Vector2(0.1, 0.1)
@@ -130,11 +181,13 @@ func _build() -> void:
 	row.add_theme_constant_override("separation", 48)
 	col.add_child(row)
 	_replay = _button("result.replay", "ui.back", ClayStyle.APRICOT)
+	_replay.disabled = true
 	_replay.pressed.connect(_on_replay)
 	row.add_child(_replay)
 	# Tekrar Bulutu turları her seferinde vadeye göre seçilir; aynı oturum yeniden oynanmaz.
 	_replay.visible = not bool(args.get("review", false))
 	_continue = _button("result.continue", "ui.check", ClayStyle.MINT)
+	_continue.disabled = true
 	_continue.pressed.connect(_on_continue)
 	row.add_child(_continue)
 

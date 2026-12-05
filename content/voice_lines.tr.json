@@ -319,6 +319,38 @@
 		"subtitle": "Bunu birazdan yine soracağım, hazır ol!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.yildizlar_1": {
+		"text": "Durağı bitirdin, bir yıldız senin!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.yildizlar_2": {
+		"text": "Durağı bitirdin, iki yıldız senin!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.yildizlar_3": {
+		"text": "Durağı bitirdin, üç yıldız senin!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_1": {
+		"text": "Yeni bir çıkartma kazandın! Albümüne ekledim.",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_2": {
+		"text": "Albümüne yeni bir çıkartma geldi!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_3": {
+		"text": "Bu çıkartmayı albümüne koydum!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_4": {
+		"text": "Çıkartman albümünde yerini aldı!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_5": {
+		"text": "İşte yeni çıkartman! Albümüne ekledim.",
+		"speaker": "BILGE"
+	},
 	"vo.genel.yildiz_1": {
 		"text": "Bitirdin! Bir yıldız kazandın!",
 		"speaker": "BILGE"
