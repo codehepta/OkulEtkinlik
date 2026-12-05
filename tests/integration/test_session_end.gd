@@ -135,3 +135,29 @@ func test_breathing_on_without_reduce_motion() -> void:
 	_app.goto("session_end", {})
 	await wait_process_frames(4)
 	assert_true(_screen().is_breathing())
+
+func test_replay_line_cleared_after_leaving() -> void:
+	_app.goto("session_end", {})
+	await wait_process_frames(2)
+	assert_eq(_fake.replay_line, "vo.oturum.dinlenme")
+	_screen().open_parent_gate()
+	await wait_process_frames(3)
+	assert_eq(_fake.replay_line, "")
+
+func test_renders_with_empty_profile_id() -> void:
+	_app.profile_id = ""
+	_app.goto("session_end", {})
+	await wait_until(func() -> bool: return _fake.said.has("vo.oturum.anlat"), 6.0)
+	assert_not_null(_screen().parent_button())
+	assert_true(_fake.said.has("vo.oturum.genel"))
+
+func test_parent_button_stops_sequence() -> void:
+	_fake.hold_lines = true
+	_app.goto("session_end", {})
+	await wait_process_frames(2)
+	assert_eq(_fake.said, ["vo.oturum.dinlenme"] as Array[String])
+	_screen().parent_button().pressed.emit()
+	_fake.line_finished.emit("vo.oturum.dinlenme")
+	await wait_process_frames(6)
+	assert_false(_fake.said.has("vo.oturum.anlat"))
+	assert_eq(_fake.said.filter(func(l: String) -> bool: return l.begins_with("vo.oturum.")).size(), 1, "kapıdan sonra oturum satırı yok")

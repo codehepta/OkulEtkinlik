@@ -12,8 +12,8 @@ const BILGE_KEY: String = "char.bilge.wave"
 const BILGE_FALLBACK_KEY: String = "char.bilge.sleepy"
 const STICKER_SIZE: float = 160.0
 const MAX_STICKERS: int = 6
-## sleepy.png 799×1024: yükseklik 660 px.
-const BILGE_SIZE: Vector2 = Vector2(516, 660)
+## wave.png 750×836: yükseklik 660 px, en 592 px (en-boy oranı korunur).
+const BILGE_SIZE: Vector2 = Vector2(592, 660)
 const BUTTON_SIZE: Vector2 = Vector2(760, 200)
 const BUTTON_COLOR: Color = ClayStyle.BUTTER
 const BUTTON_TEXT_COLOR: Color = ClayStyle.INK
@@ -27,6 +27,7 @@ var _parent_button: Button = null
 var _bilge: Control = null
 var _backdrop: Control = null
 var _breath_tween: Tween = null
+var _leaving: bool = false
 
 func _ready() -> void:
 	_backdrop = _make_backdrop()
@@ -87,9 +88,14 @@ func _narrate() -> void:
 	var lines: PackedStringArray = DaySummary.lines(_subjects_today(), bool(args.get("saved", false)))
 	app.narrator.set_replay_line("vo.oturum.dinlenme")
 	for id: String in lines:
-		if not is_inside_tree():
+		if _leaving or not is_inside_tree():
 			return
 		await NarrationWait.say(self, app.narrator, id)
+
+func _exit_tree() -> void:
+	_leaving = true
+	if app != null and is_instance_valid(app.narrator) and app.narrator.has_method("set_replay_line"):
+		app.narrator.set_replay_line("")
 
 func _today() -> int:
 	return app.progress.clock.today()
@@ -126,6 +132,7 @@ func bilge_view() -> Control:
 	return _bilge
 
 func open_parent_gate() -> void:
+	_leaving = true
 	app.goto("parent_gate", {"next": {"scene": "parent_panel", "args": {"tab": "time"}}, "back": "profile_select"})
 
 ## Büyük kil düğme: solda "büyüğünü çağır" simgesi, sağda strings'ten gelen metin.
