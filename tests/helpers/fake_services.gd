@@ -22,6 +22,20 @@ var replays: int = 0
 func replay_last() -> void:
 	replays += 1
 
+var interrupts: int = 0
+var replay_line: String = ""
+
+func interrupt() -> void:
+	interrupts += 1
+	if not said.is_empty():
+		line_finished.emit.call_deferred(said[said.size() - 1])
+
+func is_speaking(_id: String) -> bool:
+	return false
+
+func set_replay_line(id: String) -> void:
+	replay_line = id
+
 var volumes: Array[Dictionary] = []
 
 func apply_volumes(settings: Dictionary) -> void:

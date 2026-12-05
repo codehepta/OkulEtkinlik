@@ -55,6 +55,10 @@ var _pending_id: String = ""
 var _tts_may_speak: bool = false
 ## line_finished yayılmış son satırın jetonu (bir satıra tek bitiş).
 var _finished_token: int = -1
+## Başlamış ve henüz bitmemiş/kesilmemiş satırın kimliği ("" = konuşan yok).
+var _active_id: String = ""
+## Boş değilse replay_last() son satır yerine bunu çalar.
+var _replay_id: String = ""
 
 func _ready() -> void:
 	_ensure_player()
@@ -69,7 +73,11 @@ func say(id: String) -> void:
 		return
 	stop()
 	_last_id = id
-	var text: String = str((_lines[id] as Dictionary).get("text", ""))
+	var entry: Dictionary = _lines[id] as Dictionary
+	var text: String = str(entry.get("text", ""))
+	# İsteğe bağlı "subtitle": altyazıda bu gösterilir, ses/TTS kendi metnini kullanır.
+	var subtitle: String = str(entry.get("subtitle", text))
+	_active_id = id
 	_token += 1
 	var token: int = _token
 	var stream: AudioStream = audio_lookup.call(id) as AudioStream
@@ -93,15 +101,44 @@ func say(id: String) -> void:
 		tts_backend.call(text, voices[0])
 		if tts_events_available:
 			seconds = seconds * TTS_FALLBACK_FACTOR + TTS_FALLBACK_PAD_S
-	subtitle_requested.emit(text)
+	subtitle_requested.emit(subtitle)
 	_wait_then_finish(id, token, seconds)
 
 func replay_last() -> void:
-	if _last_id != "":
-		say(_last_id)
+	var id: String = _replay_id if _replay_id != "" else _last_id
+	if id != "":
+		say(id)
+
+## replay_last() için çalınacak satırı belirler; "" verilirse son satıra dönülür.
+func set_replay_line(id: String) -> void:
+	_replay_id = id
+
+## Bu satır başladı ve henüz bitmedi/kesilmedi mi?
+func is_speaking(id: String) -> bool:
+	return _active_id != "" and _active_id == id
+
+## Sesi ve TTS'i keser ama line_stopped yaymaz: kesilen satır için line_finished yayılır
+## (bekleyenler döner, altyazı linger süresince görünür kalır). Satır yoksa hiçbir şey yapmaz.
+func interrupt() -> void:
+	if _active_id == "":
+		return
+	var id: String = _active_id
+	_active_id = ""
+	_token += 1
+	if _player != null:
+		for c: Dictionary in _player.finished.get_connections():
+			_player.finished.disconnect(c["callable"] as Callable)
+		_player.stop()
+	if _tts_may_speak:
+		_tts_may_speak = false
+		tts_stop_backend.call()
+	audio.set_ducked(false)
+	_finished_token = _token
+	line_finished.emit(id)
 
 ## Sürmekte olan anlatımı keser (line_finished yayılmaz, line_stopped yayılır).
 func stop() -> void:
+	_active_id = ""
 	_token += 1
 	if _player != null:
 		for c: Dictionary in _player.finished.get_connections():
@@ -132,6 +169,7 @@ func _finish_line(id: String, token: int) -> void:
 	if token != _token or _finished_token == token:
 		return
 	_finished_token = token
+	_active_id = ""
 	audio.set_ducked(false)
 	line_finished.emit(id)
 
