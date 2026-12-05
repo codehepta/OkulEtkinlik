@@ -1,7 +1,7 @@
 # Bilgi Adası — Motivasyon ve Merak (Spec taslağı)
 
 - **Tarih:** 2026-12-05 · **Revizyon:** 2 (uzman istişaresinden sonra)
-- **Durum:** Taslak. Aşama 4 (son değerlendirme) bekleniyor. Uygulama yalnızca sahibin açık "başla" onayından sonra başlar.
+- **Durum:** Onaylandı (sahip, 2026-12-05: S1–S13 önerilen seçimlerle toplu onay, "başla"). Uygulama §6'daki aşamalarla yürür.
 - **Ana spec:** `docs/superpowers/specs/2026-10-04-bilgi-adasi-design.md`. Bu doküman ana spec'in §3.2, §3.3, §3.5 ve §3.6 bölümlerini genişletir. Ana spec'te değişecek yerler §7'de listelenir.
 - **Araştırma:** `docs/research/2026-12-05-motivasyon-arastirmasi.md`. Kaynakların tam künyesi ve bağlantıları orada.
 - **Uzman istişaresi ve karar günlüğü:** `docs/reviews/2026-12-05-motivasyon-uzman-istisaresi.md`. Köşeli parantezli kimlikler oradaki bulgulara karşılık gelir, örneğin [UX-01], [OGR-05], [PSY-M-02].
@@ -55,7 +55,7 @@ Hiçbir özellik oturumu uzatmak için tasarlanmaz. Yalnızca oturumu uzattığ�
 | R3 | **Bilgilendirici ve çeşitli övgü** [OGR-05, PSY-M-09] | Her doğru turda beş genel övgüden biri çalar. Çözüm gösterildikten sonra da çalar (`mini_game.gd:128-129`). | **Anahtar:** Övgü anahtarı şablon × kip ya da derstir; örneğin `clock_money` saat ve para için ayrıdır. Uygun satır yoksa genel övgüye düşülür.<br>**Deneme sayısı:** İlk denemedeki doğruya ne yapıldığını söyleyen övgü gelir. 2. ve 3. denemedeki doğruya süreç övgüsü gelir: "Bir daha baktın ve buldun!", "Vazgeçmedin, buldun!"<br>**Yardımlı tur:** Övgü çalmaz; "Birlikte bulduk!" çalar.<br>**Çeşitlilik:** Aynı satır art arda gelmez. Turların yaklaşık üçte birinde söz yerine Bilge'nin pozu ve efekt kullanılır (R11).<br>Örnek satırlar ve kaçınılacak dil §8'dedir. |
 | R4 | **Sonuç ekranı kısalır** [UX-03] | Ödüller sırayla gelir, satırlar hep aynıdır. | Yıldızlar ve çıkartma birlikte gelir. Çıkartma satırının 4–5 çeşidi olur; satır çıkartmanın neyi temsil ettiğini söyleyebilir.<br>Düğmelerin dışına dokunmak sırayı hızlandırır. "Tekrar oyna" sıra bitene kadar pasiftir; bugün aktif (`result.gd:132-139`).<br>**Ağaç Evi süsü sonuç ekranında duyurulmaz** (Katman 2). |
 | R5 | **Yıldız sunumu** [PSY-19, OGR-07] | Kazanılmayan yıldızlar boş yuva olarak görünür. Satırın tonu yıldız sayısıyla yükselir: `yildiz_3` "Üç yıldızın hepsi senin!" der. | Yıldız kuralı değişmez (§3.2). Yalnızca kazanılan yıldızlar gösterilir, boş yuva gösterilmez. Yıldızlar şekille gösterilir, yalnızca renge dayanmaz.<br>Üç yıldız satırı aynı sıcaklıktadır ve bir üst sınırı ima etmez; "hepsi" sözü kalkar. |
-| R6 | **Süre ön uyarısı** [PSY-M-03, UX-04, VEL-02] | Süre dolmadan uyarı yok. `remaining_seconds()` kullanılmıyor. | **Durağa girerken:** Kalan süre bir durak için geniş payla yetmeyecekse (eşik `motivation_config.gd`'de) Bilge uyarır: **"Önce bu durak, sonra dinleniyoruz."** Tur noktalarından sonuncusu küçük, hareketsiz bir dinlenme simgesine döner. Son tur başlarken bir kez daha söylenir: "Son soru, sonra dinleniyoruz."<br>**Harita, albüm ve Ağaç Evi'nde:** Aynı eşikte tek bir satır çalar: "Birazdan dinlenme zamanı."<br>**Uyarılan durak bitince:** Ne olacağı **S12**'ye bağlıdır.<br>**Süre durağın ortasında dolarsa:** Bugünkü kural geçerlidir: ustalık kaydedilir, ödül verilmez. Oturum sonu "Yaptıkların saklandı" der.<br>**Durak son turda tamamlandıysa:** Önce sonuç ekranı oynar, sonra kapanılır. Bugün bu ekran atlanıyor (`lesson_runner.gd:254`).<br>**Yasak:** "Bir durak daha", "az kaldı" ve yarım kalan ünitenin anılması. |
+| R6 | **Süre ön uyarısı** [PSY-M-03, UX-04, VEL-02] | Süre dolmadan uyarı yok. `remaining_seconds()` kullanılmıyor. | **Durağa girerken:** Kalan süre bir durak için geniş payla yetmeyecekse (eşik `motivation_config.gd`'de) Bilge uyarır: **"Önce bu durak, sonra dinleniyoruz."** Tur noktalarından sonuncusu küçük, hareketsiz bir dinlenme simgesine döner. Son tur başlarken bir kez daha söylenir: "Son soru, sonra dinleniyoruz."<br>**Harita, albüm ve Ağaç Evi'nde:** Aynı eşikte tek bir satır çalar: "Birazdan dinlenme zamanı."<br>**Uyarılan durak bitince (S12, A):** Uyarılan durak son duraktır. Sonuç ekranından sonra Bilge "Bugünlük burada duralım" der ve dinlenme ekranı açılır. Kalan dakikalar sayaçta kalır, sınır uzamaz.<br>**Süre durağın ortasında dolarsa:** Bugünkü kural geçerlidir: ustalık kaydedilir, ödül verilmez. Oturum sonu "Yaptıkların saklandı" der.<br>**Durak son turda tamamlandıysa:** Önce sonuç ekranı oynar, sonra kapanılır. Bugün bu ekran atlanıyor (`lesson_runner.gd:254`).<br>**Yasak:** "Bir durak daha", "az kaldı" ve yarım kalan ünitenin anılması. |
 | R7 | **Oturum sonu** [PSY-M-07, OGR-11, VEL-06, UX-05] | "Bugünlük bu kadar! Uyku zamanı. Yarın yine oynarız, görüşürüz!" ve gece görseli. | **Görsel:** Gündüz dinlenme sahnesi; Bilge Ağaç Evi'nde dinlenir ve `wave` pozuyla gelir. Nefes animasyonu hareket azaltılınca durur.<br>**Satırlar:** Bilge bugün öğrenileni anar: "Bugün yeni sesler öğrendin!" Hiçbir şey tamamlanmayan gün için başarıya bağlı olmayan bir yedek satır vardır. Ekrandan çıkışa bir köprü kurulur: "Bugün öğrendiklerini bir büyüğüne anlatabilirsin."<br>**Çıkartmalar:** Bugün kazanılanlar küçük resimlerle görünür, sayı yazılmaz.<br>**Yasak:** "Yarın" sözü ve gelecekteki bir ödülün anılması. |
 | R8 | **Ev düğmesi** [UX-11] | Onaysız çıkar, ilerleme kaydedilmez. | Oynanan turların ustalığı kaydedilir (`record_partial`). Durak baştan başlar. Onay sorusu yoktur. Ev düğmesi cevap alanından en az 24 px uzakta durur. |
 | R9 | **Müzik döngüsü** | Harf Vadisi müziği 39,5 sn'lik bir döngü. | En az 90 sn'lik bir CC0 adayı dinletilir. Seçimi sahip yapar. |
@@ -117,7 +117,7 @@ Hiçbir özellik oturumu uzatmak için tasarlanmaz. Yalnızca oturumu uzattığ�
 
 **Sınıf değişince** [S3]: Önceki sınıflarda tamamlanan yapılar adada kalır. Aynı temanın yeni sınıftaki ünitesi bitince yapıya küçük bir ek parça gelir: bayrak, renkli ışık gibi. Tamamen yeni bir yapı gelmez.
 
-**Uzun üniteler:** **S13**'e bağlıdır.
+**Uzun üniteler (S13):** 8 ve daha fazla duraklı ünitelerde, içerikteki konu sınırında ikinci ve ayrı bir yapı olur. Yapı tahta tahta büyümez.
 
 **Sürpriz kuralı:** Hangi ünitenin hangi yapıyı açtığı sabittir ve her çocukta aynıdır. Bütün yapılar eşit değerdedir. Çocuk "ünite bitince bir yapı gelir" bilgisini öğrenir; bu kabul edilir. Merak, hangi yapının geleceği ve yapının ne yaptığı üzerinde kalır.
 
@@ -299,7 +299,7 @@ Her aşama `main`'den açılan ayrı bir dalda ve kendi PR'ında yapılır. Her 
 | Aşama | Kapsam | Asset | Bağımlılık |
 |---|---|---|---|
 | M0 | Gözlem protokolü. Taban gözlemi sahip yapar. | — | — |
-| M1 | Katman 1: R1–R11 | Ses yaklaşık 70 satır, 1 müzik adayı, 1 dinlenme sahnesi görseli | M0 tabanı tercihen önce |
+| M1 | Katman 1: R1–R11 | Ses yaklaşık 70 satır, 1 müzik adayı | M0 tabanı tercihen önce |
 | M1b | Katman 1b: veli tarafı | Ses ve metin birkaç satır | M1 ile paralel |
 | M2a | Katman 2 pilotu: 1. sınıf Türkçe (9 ünite, en uzun patika). Patika bölümleri, yapım alanı, inşa, oyuncak sözlüğü, avatar, Ağaç Evi'nin üniteye bağlanması, süs oyuncakları, kayıt göçü. | Görsel: 9 yapı, yapım alanı, tabela, yaklaşık 18 yeni süs. Ses yaklaşık 15 satır. 6–8 efekt. | M1 |
 | M2b | Gözlemden sonra bütün bölgeler ve sınıflar, ek parçalar, harita | Görsel: kalan temalar (yaklaşık 20) ve ek parçalar. Ses yaklaşık 25 satır. | M2a ve gözlem |
@@ -309,12 +309,13 @@ Her aşama `main`'den açılan ayrı bir dalda ve kendi PR'ında yapılır. Her 
 M2a ile M3 birbirinden bağımsızdır. Yapılar ve süsler eklendiğinde mağaza metni ve tanıtım sayfası güncellenir [VEL-08].
 
 ### 6.1 Asset partileri (tahmini)
-- `101-ada-yapilari-pilot.md`: 9 yapı (3/4 açı; dönen parça varsa ayrı katman), yapım alanı ve tabela.
-- `102-agac-evi-susleri-2.md`: Yaklaşık 18 süs.
-- `103-dinlenme-sahnesi.md`: Gündüz dinlenme sahnesi.
-- `104-motivasyon-seslendirme.md`: Övgü, çıkartma, yıldız, uyarı ve oturum sonu satırları, kısaltılmış girişler.
-- `105-ada-yapilari-seslendirme.md`: Yapı adları ve "ne işe yarar" cümleleri. Öğretmen gözden geçirmesinden sonra.
-- `106-bilge-deneme-seslendirme.md`: Bilge turu ve balon satırları.
+- `101-motivasyon-seslendirme.md` (M1): övgü, çıkartma, yıldız, uyarı ve oturum sonu satırları, kısaltılmış girişler, Harf Vadisi müzik adayı notu.
+- `102-ada-yapilari-pilot.md` (M2a): 9 yapı (3/4 açı, dönen parça varsa ayrı katman), yapım alanı, tabela.
+- `103-agac-evi-susleri-2.md` (M2a): yaklaşık 18 süs.
+- `104-ada-yapilari-seslendirme.md` (M2a): yapı adları ve "ne işe yarar" cümleleri (öğretmen gözden geçirmesinden sonra).
+- `105-bilge-deneme-seslendirme.md` (M3): Bilge turu ve balon satırları.
+
+Dinlenme sahnesi için yeni görsel gerekmez: Ağaç Evi arka planı açık bir perdeyle kullanılır.
 
 Görsel ve ses üretimine sahibin açık onayı olmadan başlanmaz. Kod asset beklemeden yer tutucuyla ilerler.
 
@@ -367,9 +368,9 @@ Aşağıdaki satırlar ilk denemedeki doğru içindir. Bütün satırlar öğret
 
 ## Açık sorular
 
-Uzman istişaresinden sonra S1–S11'in önerilen seçimleri netleşti; sahibin onayını bekliyor. Ayrıntılar karar günlüğünde.
+**Karar (sahip, 2026-12-05):** Bütün sorular aşağıdaki önerilen seçimlerle onaylandı. S12'de A seçildi, S13'te ikinci yapı yapılacak. Ayrıntılar karar günlüğünde.
 
-| # | Soru | Önerilen seçim (istişareden sonra) |
+| # | Soru | Karar |
 |---|---|---|
 | S1 | Boş yıldız yuvaları kaldırılsın mı? | Evet. Yıldız satırları da eşit sıcaklıkta olsun (R5). |
 | S2 | Tamamlanmamış ünitenin yeri nasıl görünsün? | Yalnızca o anki ünitede, vurgusuz bir yapım alanı. Dokununca küçük bir oyuncak tepkisi versin. Silüet olmasın. Ön uyarıdan sonra ve oturum sonunda görünmesin. |
