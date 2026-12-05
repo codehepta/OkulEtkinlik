@@ -292,7 +292,7 @@ func _load_round(entry: Dictionary) -> void:
 	ctx.rng.seed = _rng.randi()
 	ctx.voice_id = str(rd.get("voice", ""))
 	ctx.outcomes = outcomes
-	ctx.grade = grade_of(_node_id)
+	ctx.grade = _lesson_grade()
 	ctx.template_id = template_id
 	ctx.subject = _subject
 	ctx.round_index = _pos
@@ -323,6 +323,16 @@ static func grade_of(node_id: String) -> int:
 	var head: String = node_id.get_slice(".", 0)
 	if head.length() >= 2 and head.begins_with("g") and head.substr(1).is_valid_int():
 		return clampi(int(head.substr(1)), 1, 3)
+	return 1
+
+## Dersin sınıfı: düğüm kimliğinden; Tekrar Bulutu'nda (düğüm kimliği yok) profilin sınıfı.
+## Bulunamazsa 1.
+func _lesson_grade() -> int:
+	if _node_id != "":
+		return grade_of(_node_id)
+	for p: Dictionary in progress.profiles():
+		if str(p.get("id", "")) == _profile_id:
+			return clampi(int(p.get("grade", 1)), 1, 3)
 	return 1
 
 func _instantiate(template_id: String) -> MiniGame:
@@ -395,7 +405,7 @@ func _first_wrong(game: MiniGame, round_voice: String, gen: int) -> void:
 	await _say("vo.genel.tekrar_dene_%d" % _rng.randi_range(1, RETRY_VOICE_COUNT))
 	if _stale(gen) or _game != game:
 		return
-	var grade: int = grade_of(_node_id)
+	var grade: int = _lesson_grade()
 	var delay: float = InterruptPolicy.release_delay(grade)
 	if delay < 0.0:
 		await _say(round_voice)
@@ -406,6 +416,8 @@ func _first_wrong(game: MiniGame, round_voice: String, gen: int) -> void:
 			if _stale(gen) or _game != game:
 				return
 	elif round_voice != "":
+		# Yönerge bitince de dolu kalır: tekrar dinle ile yeniden çalınan yönergeyi de sonraki
+		# cevap keser (R1'e uygun); is_speaking yalnızca gerçekten çalan satırı kestirir.
 		_interruptible_voice = round_voice
 		_set_talking(true)
 		narrator.say(round_voice)

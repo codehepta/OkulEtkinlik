@@ -93,7 +93,8 @@ func after_each() -> void:
 	_db.free()
 	_save.free()
 
-## Dersi başlatır ve turun ilk yönergesi bitene kadar bekler.
+## Dersi (node_id boşsa matematik Tekrar Bulutu'nu) başlatır ve turun ilk yönergesi bitene
+## kadar bekler.
 func _start(node_id: String, voice: String) -> MiniGame:
 	assert_eq(_db.errors.size(), 0, "fixture geçerli olmalı: %s" % str(_db.errors))
 	var scene: PackedScene = load(RUNNER_SCENE) as PackedScene
@@ -106,7 +107,10 @@ func _start(node_id: String, voice: String) -> MiniGame:
 	_runner.step_delay = 0.0
 	_runner.lesson_completed.connect(func(s: Dictionary) -> void: _done_summary = s)
 	add_child_autofree(_runner)
-	_runner.start(_pid, node_id, 7)
+	if node_id == "":
+		_runner.start_review(_pid, "matematik", 7)
+	else:
+		_runner.start(_pid, node_id, 7)
 	await wait_until(func() -> bool: return _runner.current_game() != null, 6.0)
 	await wait_until(func() -> bool: return _fake.said.has(voice) and not _fake.is_speaking(voice), 3.0)
 	await wait_process_frames(2)
@@ -228,3 +232,22 @@ func test_replay_button_plays_round_voice_after_feedback() -> void:
 	var before: int = _fake.replays
 	(_runner.get_node("TopBar/ReplayButton") as Button).pressed.emit()
 	assert_eq(_fake.replays, before + 1, "düğme dersin anlatıcısına gider")
+
+## Tekrar Bulutu'nda düğüm kimliği yok: sınıf profilden gelir (2. sınıf akışı).
+func test_review_uses_profile_grade() -> void:
+	_pid = _progress.create_profile("av.kedi", "Test2", 2)
+	var p: Dictionary = _progress._profile(_pid)
+	(p["nodes"] as Dictionary)[G2_COUNT] = {"best_stars": 3}
+	(p["outcomes"] as Dictionary)["TEST.1"] = {"mastery": 0.5, "box": 1, "due": 0, "n": 1, "adj": 0}
+	var g: MiniGame = await _start("", G2_VOICE)
+	assert_true(_runner.is_review())
+	assert_eq(g.ctx.grade, 2, "tur bağlamı profilin sınıfını taşır")
+	_fake.delays[G2_VOICE] = LONG_LINE_S
+	g.call("_debug_choose", _wrong_index(g))
+	var t0: int = Time.get_ticks_msec()
+	await _feedback_done()
+	var elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
+	assert_lt(elapsed, 2.5, "yönerge bitmeden yaklaşık 1 sn sonra bırakılır")
+	assert_true(_fake.is_speaking(G2_VOICE), "bırakıldığında yönerge sürüyor")
+	g.call("_debug_choose", _wrong_index(g))
+	assert_eq(_fake.interrupts, 1, "yönerge kesilebilir")

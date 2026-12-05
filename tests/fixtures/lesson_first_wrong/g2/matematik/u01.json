@@ -24,9 +24,9 @@
 			"sticker": "st.matematik.armut",
 			"rounds": [
 				{ "template": "drag_match", "difficulty": 1, "voice": "fx.vo.g2.drag",
-				  "params": { "read": "silent", "pairs": [
-					{ "left": { "type": "text", "value": "fx.word.kalem", "voice": "fx.vo.word.kalem" }, "right": { "type": "item", "value": "item.okul.kalem" } },
-					{ "left": { "type": "text", "value": "fx.word.top", "voice": "fx.vo.word.top" }, "right": { "type": "item", "value": "item.oyuncak.top" } } ] } }
+				  "params": { "pairs": [
+					{ "left": { "type": "item", "value": "item.meyve.elma" }, "right": { "type": "number", "value": 1 } },
+					{ "left": { "type": "item", "value": "item.meyve.armut" }, "right": { "type": "number", "value": 2 } } ] } }
 			]
 		}
 	]
