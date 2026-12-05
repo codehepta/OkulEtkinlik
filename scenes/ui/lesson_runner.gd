@@ -34,6 +34,8 @@ var _node_id: String = ""
 var _subject: String = ""
 ## Tekrar Bulutu oturumu: turlar vadesi gelen çıktılardan seçilir, düğüm kaydı yapılmaz.
 var _review: bool = false
+## Tekrar dinle için en son ayarlanan satır (çıkışta yalnızca bu temizlenir).
+var _replay_id: String = ""
 var _node: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Her öğe: {"index": özgün tur sırası, "round": Dictionary, "retry": bool}
@@ -323,7 +325,7 @@ func _load_round(entry: Dictionary) -> void:
 	game.finished.connect(_on_finished)
 	game.input_started.connect(_on_input_started)
 	# Tekrar dinle her zaman turun yönergesini çalar (son satırı değil).
-	narrator.set_replay_line(ctx.voice_id)
+	_set_replay(ctx.voice_id)
 	if SPEAKS_ON_SETUP.has(template_id):
 		game.input_locked = true
 		await _say(ctx.voice_id)
@@ -408,7 +410,7 @@ func _on_answered(correct: bool) -> void:
 		if _stale(gen) or _game != game:
 			return
 		game.show_hint(1)
-		narrator.set_replay_line(round_voice)
+		_set_replay(round_voice)
 		_release(game)
 	else:
 		_round_helped = true
@@ -455,7 +457,7 @@ func _first_wrong(game: MiniGame, round_voice: String, gen: int) -> void:
 			await get_tree().create_timer(delay).timeout
 		if _stale(gen) or _game != game:
 			return
-	narrator.set_replay_line(round_voice)
+	_set_replay(round_voice)
 	_release(game)
 
 ## Şablon sürükleme ya da izleme başlattı: süren yönerge kesilir (R1).
@@ -473,9 +475,15 @@ func _interrupt_instruction() -> void:
 		narrator.interrupt()
 
 ## Dersten çıkınca tekrar dinle yeniden son satırı çalar (diğer ekranlar kendi satırını).
+## Yalnızca bu sahnenin ayarladığı satır temizlenir; yeni sahne kendi satırını koymuş olabilir.
 func _clear_replay_line() -> void:
-	if narrator != null and is_instance_valid(narrator) and narrator.has_method("set_replay_line"):
-		narrator.set_replay_line("")
+	if narrator != null and is_instance_valid(narrator) and narrator.has_method("clear_replay_line"):
+		narrator.clear_replay_line(_replay_id)
+	_replay_id = ""
+
+func _set_replay(id: String) -> void:
+	_replay_id = id
+	narrator.set_replay_line(id)
 
 func _release(game: MiniGame) -> void:
 	_feedback_busy = false

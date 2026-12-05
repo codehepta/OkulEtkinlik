@@ -43,6 +43,10 @@ func is_speaking(_id: String) -> bool:
 func set_replay_line(id: String) -> void:
 	replay_line = id
 
+func clear_replay_line(id: String) -> void:
+	if replay_line == id:
+		replay_line = ""
+
 var volumes: Array[Dictionary] = []
 
 func apply_volumes(settings: Dictionary) -> void:

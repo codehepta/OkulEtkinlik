@@ -106,3 +106,10 @@ func test_late_tts_event_after_interrupt_does_not_finish_again() -> void:
 	_n.interrupt()
 	_n._on_tts_utterance_event(old_token)
 	assert_eq(_finished, [LINE_ID] as Array[String])
+
+func test_clear_replay_line_only_clears_own_id() -> void:
+	_n.set_replay_line("vo.genel.aferin_2")
+	_n.clear_replay_line("vo.genel.aferin_1")
+	assert_eq(_n._replay_id, "vo.genel.aferin_2", "başka satırın kimliği ile temizlenmez")
+	_n.clear_replay_line("vo.genel.aferin_2")
+	assert_eq(_n._replay_id, "", "kendi kimliği ile temizlenir")

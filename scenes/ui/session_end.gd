@@ -5,6 +5,7 @@ extends Control
 ## Oyun ekranı değildir; AppState kilit koruması burayı yönlendirmez.
 
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
+const REPLAY_ID: String = "vo.oturum.dinlenme"
 const DAY_KEY: String = "region.agac_ev.bg"
 const VEIL_COLOR: Color = Color(ClayStyle.CREAM, 0.35)
 const CALL_ICON_KEY: String = "ui.call_grownup"
@@ -86,7 +87,7 @@ func enter(a: Dictionary) -> void:
 ## Satırlar sırayla okunur; tekrar dinle düğmesi kapanışın ilk satırını yineler.
 func _narrate() -> void:
 	var lines: PackedStringArray = DaySummary.lines(_subjects_today(), bool(args.get("saved", false)))
-	app.narrator.set_replay_line("vo.oturum.dinlenme")
+	app.narrator.set_replay_line(REPLAY_ID)
 	for id: String in lines:
 		if _leaving or not is_inside_tree():
 			return
@@ -94,8 +95,8 @@ func _narrate() -> void:
 
 func _exit_tree() -> void:
 	_leaving = true
-	if app != null and is_instance_valid(app.narrator) and app.narrator.has_method("set_replay_line"):
-		app.narrator.set_replay_line("")
+	if app != null and is_instance_valid(app.narrator) and app.narrator.has_method("clear_replay_line"):
+		app.narrator.clear_replay_line(REPLAY_ID)
 
 func _today() -> int:
 	return app.progress.clock.today()

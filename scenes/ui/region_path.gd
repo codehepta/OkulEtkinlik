@@ -6,6 +6,9 @@ extends Control
 
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
 
+## Bu sahnenin tekrar dinle için ayarladığı satır (çıkışta yalnızca bu temizlenir).
+var _replay_id: String = ""
+
 const MARGIN: float = 260.0
 const SPACING: float = 380.0
 const STOP_SIZE: float = 200.0
@@ -79,7 +82,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if app != null and app.narrator != null:
-		app.narrator.set_replay_line("")
+		app.narrator.clear_replay_line(_replay_id)
 	if app != null and app.session_timer.limit_reached.is_connected(_on_limit_reached):
 		app.session_timer.limit_reached.disconnect(_on_limit_reached)
 
@@ -101,6 +104,7 @@ func enter(a: Dictionary) -> void:
 	var full_id: String = "vo.genel.tekrar_bulutu" if _review_button != null else "vo.genel.durak_sec"
 	# Kısa hâl söylense de tekrar dinleme düğmesi tam satırı çalar.
 	app.narrator.say(app.progress.general_line(app.profile_id, full_id))
+	_replay_id = full_id
 	app.narrator.set_replay_line(full_id)
 
 ## İçeriği olmayan ders: Bilge "yakında" der, harita açılır.

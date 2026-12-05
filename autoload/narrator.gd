@@ -113,6 +113,11 @@ func replay_last() -> void:
 func set_replay_line(id: String) -> void:
 	_replay_id = id
 
+## Tekrar satırını yalnızca hâlâ `id` ise temizler (çıkan sahne, yeni sahnenin satırını silmesin).
+func clear_replay_line(id: String) -> void:
+	if _replay_id == id:
+		_replay_id = ""
+
 ## Bu satır başladı ve henüz bitmedi/kesilmedi mi?
 func is_speaking(id: String) -> bool:
 	return _active_id != "" and _active_id == id
