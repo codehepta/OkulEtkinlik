@@ -161,7 +161,7 @@ Spec §8 örnek satırları yalnızca her grubun ilk (ve ses ile `trace` için i
 - `vo.ovgu.surec.3`: Dikkatle baktın, buldun!
 
 ## R10: kısaltılacak iki giriş metni
-İçerik JSON'u **ses onaylandıktan sonra** değişir; şimdi `content/` dosyalarına dokunulmaz. Yeni metinler en çok 14 sözcüktür. Mevcut dosyanın üzerine yazılır (aynı yol).
+İçerik JSON'u **ses onaylandıktan sonra** değişir; şimdi `content/` dosyalarına dokunulmaz. Hedef en çok 14 sözcüktür; ilk metin 16 sözcük olduğu için sahip ya da öğretmen daha da kısaltabilir. Mevcut dosyanın üzerine yazılır (aynı yol).
 
 | # | Kimlik (anahtar) | Dosya yolu | Konuşmacı | Önerilen yeni metin |
 |---|---|---|---|---|
