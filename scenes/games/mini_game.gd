@@ -223,7 +223,9 @@ func _bilge_mark(c: Control) -> Control:
 	tw.tween_property(mark, "modulate:a", 1.0, MotivationConfig.BILGE_SLOW_STEP_S * 0.4)
 	tw.tween_property(mark, "position:y", 0.0, MotivationConfig.BILGE_SLOW_STEP_S) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_property(mark, "position:y", -BILGE_MARK_BOUNCE, 0.12) \
+	# Süzülme + solma paralel; zıplama bunlardan sonra, kendi aralarında sırayla.
+	tw.chain().set_parallel(false)
+	tw.tween_property(mark, "position:y", -BILGE_MARK_BOUNCE, 0.12) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(mark, "position:y", 0.0, 0.18) \
 		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)

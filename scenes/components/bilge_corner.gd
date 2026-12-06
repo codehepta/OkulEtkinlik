@@ -251,12 +251,12 @@ func _add_board() -> void:
 		return
 	_board = BOARD_SCRIPT.new()
 	_board.name = "BilgeBoard"
-	var w: float = _saved_offsets[2] - _saved_offsets[0]
-	_board.position = Vector2(w + BOARD_GAP, 0.0)
+	# Tahta figürün ÜSTÜNDE durur: x 24–244, kenar boşluğu bandının (x ≤ 300) içinde kalır.
+	_board.position = Vector2(0.0, -(BOARD_SCRIPT.BOARD_SIZE.y + BOARD_GAP))
 	add_child(_board)
 
 func _remove_board() -> void:
 	if _board != null and is_instance_valid(_board):
 		remove_child(_board)
-		_board.queue_free()
+		_board.free()
 	_board = null

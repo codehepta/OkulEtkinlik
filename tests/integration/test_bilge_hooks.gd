@@ -120,7 +120,15 @@ func test_bilge_mark_animates_to_rest() -> void:
 	var g: FakeGame = _game()
 	var mark: Control = g._bilge_mark(g.btn)
 	assert_lt(mark.position.y, 0.0, "yukarıdan başlar")
-	await wait_seconds(MotivationConfig.BILGE_SLOW_STEP_S + 0.6)
+	var peak: float = 0.0
+	var t: float = 0.0
+	while t < MotivationConfig.BILGE_SLOW_STEP_S + 0.6:
+		await wait_process_frames(1)
+		t += get_process_delta_time()
+		peak = minf(peak, mark.position.y)
+		if t < MotivationConfig.BILGE_SLOW_STEP_S * 0.5:
+			assert_lt(mark.position.y, 0.0)
+	assert_lt(peak, -5.0, "zıplama oynar")
 	assert_almost_eq(mark.position.y, 0.0, 1.0)
 
 func test_bilge_mark_null_safe() -> void:
@@ -157,6 +165,8 @@ func test_trial_reduced_motion_instant() -> void:
 	var b: Control = c.get_node("BilgeBoard")
 	assert_lte(b.size.x, 220.0)
 	assert_lte(b.size.y, 160.0)
+	assert_lte(b.get_global_rect().end.x, 300.0)
+	assert_gte(b.get_global_rect().position.x, 24.0)
 	c.set_trial(false)
 	assert_false(c.is_trial())
 	assert_false(c.has_node("BilgeBoard"))
