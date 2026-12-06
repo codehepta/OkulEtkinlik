@@ -101,6 +101,7 @@ Harita → bölge → patika → durak
 - **Bilge'nin Ağaç Evi:** belirli yıldız eşiklerinde (5, 15, 30, ...) süs eşyası açılır. Çocuk eşyaları sürükleyerek odayı düzenler.
   - Uygulama (Faz 7a): eşikler 5, 15, 30, sonra 20'şer (50, 70, ...); toplam yıldız = bütün durakların en yüksek yıldızlarının toplamı. 12 süs `content/tree_house.json` sırasıyla açılır. Açılan süs rafta durur, odaya sürüklenir, rafa geri sürüklenebilir; konum profilde saklanır. Sıradaki süsün yerinde kilit ve yıldız sayacı görünür.
 - **Yasaklar:** kutu açma ve şans mekaniği, seri (streak) kaybı baskısı, süre baskısı, sosyal karşılaştırma.
+- **Motivasyon ve merak (2026-12-05, onaylı):** Ödül sistemi, ders içi ritim, süre ön uyarısı, ünite yapıları ve Bilge'nin deneme turu `docs/superpowers/specs/2026-12-05-motivasyon-ve-merak-design.md` ile genişletilir. O dokümanın §7'sinde listelenen değişiklikler, ilgili aşama uygulandıkça bu bölümlere işlenir.
 
 ### 3.6 Profiller ve veli
 - Bir cihazda en fazla **4 çocuk profili** olabilir. Her profilde avatar (hazır kil hayvanlardan seçilir), takma ad (opsiyonel, yalnızca cihazda) ve sınıf (1/2/3) bulunur.
