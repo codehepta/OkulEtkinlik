@@ -15095,5 +15095,113 @@
 	"vo.yapi.trafik_isigi": {
 		"text": "Trafik ışığı! Yeşil ışıkta, sağa sola bakıp geçeriz.",
 		"speaker": "BILGE"
+	},
+	"vo.yapi.tahterevalli": {
+		"text": "Tahterevalli! Arkadaşımızla sırayla iner, sırayla çıkarız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.ilk_yardim_cantasi": {
+		"text": "İlk yardım çantası! Biri yaralanınca büyüklerimiz bunu kullanır.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.piknik_masasi": {
+		"text": "Piknik masası! Ailecek sofrayı birlikte kurar, birlikte toplarız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.tas_kopru": {
+		"text": "Taş köprü! Eski köprüler geçmişten kalır, onları birlikte koruruz.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.geri_donusum_kutulari": {
+		"text": "Geri dönüşüm kutuları! Kâğıdı, camı ve plastiği ayrı kutulara atarız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.gunes_paneli": {
+		"text": "Güneş paneli! Güneş ışığından elektrik üretir.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.labirent": {
+		"text": "Labirent! Doğru yöne dönerek çıkışa ulaşırız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.abakus": {
+		"text": "Abaküs! Boncukları kaydırarak sayıları gösteririz.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.renkli_cit": {
+		"text": "Renkli çit! Renkler hep aynı sırayla tekrar eder, buna örüntü denir.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.boy_cetveli": {
+		"text": "Boy cetveli! Yanına durup ne kadar uzun olduğumuzu ölçeriz.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.pazar_tezgahi": {
+		"text": "Pazar tezgâhı! Sepete meyve ekleyince çoğalır, çıkarınca azalır.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.kumbara": {
+		"text": "Kumbara! Paramızı içinde biriktirip saklarız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.mozaik_duvar": {
+		"text": "Mozaik duvar! Kare, üçgen ve daire parçalarıyla süslenir.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.grafik_panosu": {
+		"text": "Grafik panosu! Sütunlara bakınca hangisinin daha çok olduğunu görürüz.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.oyuncak_kale": {
+		"text": "Oyuncak kale! Küp, silindir ve koni parçalarından kurulur.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.terazi": {
+		"text": "Terazi! İki kefesi eşit ağırlıkta olunca dengede durur.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.bahce_semsiyesi": {
+		"text": "Bahçe şemsiyesi! Dört eş dilimi var, her dilim bir çeyrektir.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.saat_kulesi": {
+		"text": "Saat kulesi! Uzaktan bakınca saatin kaç olduğunu görürüz.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.kelebek_heykeli": {
+		"text": "Kelebek heykeli! İki kanadı birbirinin aynısıdır, buna simetri denir.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.buyutec": {
+		"text": "Büyüteç! Küçük şeyleri büyük gösterir, onları dikkatle inceleriz.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.kumes": {
+		"text": "Kümes! Yumurtadan civciv çıkar, civciv büyüyüp tavuk olur.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.fosilli_kaya": {
+		"text": "Fosilli kaya! Bu taşta, çok eskiden yaşamış bir canlının izi var.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.elek": {
+		"text": "Elek! İnce kum deliklerden geçer, taşlar elekte kalır.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.salincak": {
+		"text": "Salıncak! İttiğimizde ileri geri sallanır.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.pil_ampul": {
+		"text": "Pil ve ampul! Pilin elektriğiyle ampul yanar, işimiz bitince kapatırız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.sebze_bahcesi": {
+		"text": "Sebze bahçesi! Bitkiler toprakta, su ve güneş ışığıyla büyür.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.bocek_oteli": {
+		"text": "Böcek oteli! Küçük böcekler burada barınır, yaşam alanlarını koruruz.",
+		"speaker": "BILGE"
 	}
 }
