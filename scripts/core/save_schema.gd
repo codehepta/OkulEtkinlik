@@ -26,6 +26,8 @@ static func default_settings() -> Dictionary:
 		"vol_sfx": 0.8,
 		"show_text_g1": false,
 		"reduce_motion": false,
+		## Veli ilk kurulumda günlük süreyi seçti mi (profil oluşturunca bir kez sorulur).
+		"limit_chosen": false,
 	}
 
 static func new_save() -> Dictionary:

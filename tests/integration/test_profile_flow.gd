@@ -18,6 +18,8 @@ func before_each() -> void:
 	_save = load("res://autoload/save_service.gd").new()
 	_save.set_base_dir(SAVE_DIR)
 	_save.load_or_create()
+	# İlk kurulum yolu test_first_setup.gd'de; buradaki akışlar doğrudan oyuna girer.
+	_save.data["settings"]["limit_chosen"] = true
 	_progress = load("res://autoload/progress.gd").new()
 	_progress.save = _save
 	_timer = load("res://autoload/session_timer.gd").new()

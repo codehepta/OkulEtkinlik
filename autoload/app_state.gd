@@ -13,6 +13,7 @@ const SCENES: Dictionary = {
 	"album": "res://scenes/ui/sticker_album.tscn",
 	"parent_gate": "res://scenes/ui/parent_gate.tscn",
 	"parent_panel": "res://scenes/ui/parent_panel.tscn",
+	"first_setup": "res://scenes/ui/first_setup.tscn",
 	"session_end": "res://scenes/ui/session_end.tscn",
 	"tree_house": "res://scenes/ui/tree_house.tscn",
 }
