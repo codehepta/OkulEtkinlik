@@ -1,0 +1,27 @@
+{
+	"landmarks": {
+		"okul_cani": {"image": "landmark.okul_cani", "voice": "vo.yapi.okul_cani", "toy": ["swing", "sound:sfx.toy_bell", "visitor"], "respectful": false, "spin": ""},
+		"cop_kutusu": {"image": "landmark.cop_kutusu", "voice": "vo.yapi.cop_kutusu", "toy": ["wobble", "visitor"], "respectful": false, "spin": ""},
+		"bayrak_diregi": {"image": "landmark.bayrak_diregi", "voice": "vo.yapi.bayrak_diregi", "toy": [], "respectful": true, "spin": ""},
+		"posta_kutusu": {"image": "landmark.posta_kutusu", "voice": "vo.yapi.posta_kutusu", "toy": ["glow", "visitor", "dim"], "respectful": false, "spin": ""},
+		"kus_evi": {"image": "landmark.kus_evi", "voice": "vo.yapi.kus_evi", "toy": ["visitor", "sound:sfx.toy_bird", "sparkle"], "respectful": false, "spin": ""},
+		"fidan": {"image": "landmark.fidan", "voice": "vo.yapi.fidan", "toy": ["sparkle", "wobble"], "respectful": false, "spin": ""},
+		"kitaplik": {"image": "landmark.kitaplik", "voice": "vo.yapi.kitaplik", "toy": ["glow", "dim"], "respectful": false, "spin": ""},
+		"okuma_banki": {"image": "landmark.okuma_banki", "voice": "vo.yapi.okuma_banki", "toy": ["visitor", "sparkle"], "respectful": false, "spin": ""},
+		"sahne": {"image": "landmark.sahne", "voice": "vo.yapi.sahne", "toy": ["glow", "sound:sfx.toy_drum", "dim"], "respectful": false, "spin": ""},
+		"ruzgargulu": {"image": "landmark.ruzgargulu", "voice": "vo.yapi.ruzgargulu", "toy": ["spin", "spin"], "respectful": false, "spin": "landmark.ruzgargulu.parca"},
+		"cesme": {"image": "landmark.cesme", "voice": "vo.yapi.cesme", "toy": ["sparkle", "sound:sfx.toy_water", "visitor"], "respectful": false, "spin": ""},
+		"trafik_isigi": {"image": "landmark.trafik_isigi", "voice": "vo.yapi.trafik_isigi", "toy": ["glow", "dim", "visitor"], "respectful": false, "spin": ""}
+	},
+	"units": {
+		"g1.turkce.u01": [{"until": "g1.turkce.u01.n03", "landmark": "okul_cani"}],
+		"g1.turkce.u02": [{"until": "g1.turkce.u02.n07", "landmark": "cop_kutusu"}],
+		"g1.turkce.u03": [{"until": "g1.turkce.u03.n03", "landmark": "bayrak_diregi"}, {"until": "g1.turkce.u03.n09", "landmark": "posta_kutusu"}],
+		"g1.turkce.u04": [{"until": "g1.turkce.u04.n04", "landmark": "kus_evi"}, {"until": "g1.turkce.u04.n11", "landmark": "fidan"}],
+		"g1.turkce.u05": [{"until": "g1.turkce.u05.n06", "landmark": "kitaplik"}, {"until": "g1.turkce.u05.n13", "landmark": "okuma_banki"}],
+		"g1.turkce.u06": [{"until": "g1.turkce.u06.n05", "landmark": "sahne"}],
+		"g1.turkce.u07": [{"until": "g1.turkce.u07.n06", "landmark": "ruzgargulu"}],
+		"g1.turkce.u08": [{"until": "g1.turkce.u08.n06", "landmark": "cesme"}],
+		"g1.turkce.u09": [{"until": "g1.turkce.u09.n05", "landmark": "trafik_isigi"}]
+	}
+}

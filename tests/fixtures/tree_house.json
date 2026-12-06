@@ -1,1 +1,1 @@
-{"items": ["decor.test_a", "decor.test_b", "decor.test_c"]}
+{"items": [{"key": "decor.test_a", "toy": ["glow", "dim"]}, {"key": "decor.test_b", "toy": ["wobble", "sparkle"]}, {"key": "decor.test_c", "toy": ["spin"]}]}

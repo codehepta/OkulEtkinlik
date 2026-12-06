@@ -1,9 +1,6 @@
 extends Control
 ## Profil oluşturma, 3 adım: (1) avatar, (2) sınıf, (3) isteğe bağlı takma ad.
 
-const AVATARS: Array[String] = [
-	"avatar.tavsan", "avatar.kedi", "avatar.ayi", "avatar.tilki", "avatar.penguen", "avatar.kaplumbaga",
-]
 const GRADES: Array[int] = [1, 2, 3]
 const MAX_NICKNAME: int = 12
 const CARD_COLOR: Color = ClayStyle.APRICOT
@@ -85,7 +82,7 @@ func _build_avatar_page() -> Control:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 40)
 	grid.add_theme_constant_override("v_separation", 40)
-	for key: String in AVATARS:
+	for key: String in Avatars.KEYS:
 		var b: Button = Button.new()
 		b.custom_minimum_size = Vector2(256, 256)
 		_style(b)

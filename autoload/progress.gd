@@ -67,15 +67,19 @@ func node_state(profile_id: String, node_id: String) -> String:
 	var parts: PackedStringArray = node_id.split(".")
 	if p.is_empty() or parts.size() < 4 or content.node(node_id).is_empty():
 		return "locked"
-	if best_stars(profile_id, node_id) > 0:
+	if node_done(profile_id, node_id):
 		return "done"
 	var seq: Array[String] = _sequence(parts[0], parts[1])
 	var i: int = seq.find(node_id)
 	if i < 0:
 		return "locked"
-	if i == 0 or best_stars(profile_id, seq[i - 1]) > 0:
+	if i == 0 or node_done(profile_id, seq[i - 1]):
 		return "open"
 	return "locked"
+
+## Düğüm tamamlandı mı (en az bir yıldız).
+func node_done(profile_id: String, node_id: String) -> bool:
+	return best_stars(profile_id, node_id) > 0
 
 func best_stars(profile_id: String, node_id: String) -> int:
 	var nodes: Dictionary = _profile(profile_id).get("nodes", {})
@@ -150,13 +154,15 @@ func outcome_record(profile_id: String, code: String) -> Dictionary:
 	return (e as Dictionary).duplicate() if e is Dictionary else {}
 
 func record_node(profile_id: String, node_id: String, results: Array[RoundResult]) -> Dictionary:
-	var out: Dictionary = {"stars": 0, "new_sticker": "", "unlocked": "", "new_decor": ""}
+	var out: Dictionary = {"stars": 0, "new_sticker": "", "unlocked": "", "new_decor": "", "unit_done": false}
 	var p: Dictionary = _profile(profile_id)
 	if p.is_empty():
 		return out
 	var stars: int = _stars_of(results)
 	out["stars"] = stars
 	var unlocked_before: int = decor_unlocked(profile_id).size()
+	var unit: Dictionary = _unit_of(node_id)
+	var was_done: bool = unit.is_empty() or UnitRules.unit_done(unit, done_checker(profile_id))
 	var nodes: Dictionary = p["nodes"]
 	var entry: Dictionary = nodes.get(node_id, {"best_stars": 0, "plays": 0})
 	var first_time: bool = int(entry.get("plays", 0)) == 0
@@ -174,6 +180,14 @@ func record_node(profile_id: String, node_id: String, results: Array[RoundResult
 			if not (p.get("sticker_days") is Dictionary):
 				p["sticker_days"] = {}
 			(p["sticker_days"] as Dictionary)[sticker] = clock.today()
+	# Ünitenin son düğümü ilk kez bitince bir süs açılır (yıldız eşiği yok).
+	var unit_done: bool = not was_done and UnitRules.unit_done(unit, done_checker(profile_id))
+	out["unit_done"] = unit_done
+	if unit_done:
+		# Katalog okunamadıysa (boş) üst sınır uygulanmaz; yoksa açılmış süsler silinirdi.
+		var count: int = int(p.get("decor_count", 0)) + 1
+		var catalog: int = decor_items().size()
+		p["decor_count"] = mini(count, catalog) if catalog > 0 else count
 	var unlocked_now: PackedStringArray = decor_unlocked(profile_id)
 	if unlocked_now.size() > unlocked_before:
 		out["new_decor"] = unlocked_now[unlocked_now.size() - 1]
@@ -262,15 +276,88 @@ func decor_items() -> PackedStringArray:
 		_decor_items = TreeHouseRules.load_items(decor_path)
 	return _decor_items
 
-## Profilin açtığı süs eşyaları (açılma sırasıyla).
+## Profilin açtığı süs eşyaları (açılma sırasıyla): katalogun ilk decor_count öğesi.
 func decor_unlocked(profile_id: String) -> PackedStringArray:
 	var items: PackedStringArray = decor_items()
-	return items.slice(0, TreeHouseRules.unlocked_count(total_stars(profile_id), items.size()))
+	var n: int = clampi(int(_profile(profile_id).get("decor_count", 0)), 0, items.size())
+	return items.slice(0, n)
 
-## Sıradaki süsün eşiği; hepsi açıldıysa -1.
-func next_decor_threshold(profile_id: String) -> int:
-	var n: int = decor_unlocked(profile_id).size()
-	return TreeHouseRules.threshold(n) if n < decor_items().size() else -1
+## Açık olup Ağaç Evi'nde henüz görülmemiş süsler ("yeni" parıltısı için).
+func decor_new_keys(profile_id: String) -> PackedStringArray:
+	var seen: int = maxi(int(_profile(profile_id).get("decor_seen", 0)), 0)
+	var items: PackedStringArray = decor_unlocked(profile_id)
+	return items.slice(mini(seen, items.size()))
+
+## Açık bütün süsleri görülmüş sayar.
+func mark_decor_seen(profile_id: String) -> void:
+	var p: Dictionary = _profile(profile_id)
+	if p.is_empty():
+		return
+	p["decor_seen"] = decor_unlocked(profile_id).size()
+	save.save()
+
+# --- Ada yapıları ---
+
+## Dersin (sınıf, ders) bölümleri.
+func landmark_segments(grade: int, subject: String) -> Array[Dictionary]:
+	return UnitRules.segments_for(content.units(grade, subject), content.landmarks())
+
+## İnşası henüz gösterilmemiş, bitmiş bölüm kimlikleri. landmarks_shown null ise önce o anda
+## bitmiş bütün bölümlerle tohumlanır (eski kayıtta inşa seli olmaz).
+func pending_builds(profile_id: String, grade: int, subject: String) -> PackedStringArray:
+	var p: Dictionary = _profile(profile_id)
+	if p.is_empty():
+		return PackedStringArray()
+	var done: Callable = done_checker(profile_id)
+	if not (p.get("landmarks_shown") is Array):
+		var seeded: Array = []
+		for g: int in [1, 2, 3]:
+			for subj: String in content.subjects_for_grade(g):
+				for s: Dictionary in landmark_segments(g, subj):
+					if UnitRules.is_done(s, done):
+						seeded.append(str(s["id"]))
+		p["landmarks_shown"] = seeded
+		save.save()
+	return UnitRules.pending_builds(landmark_segments(grade, subject), done, p["landmarks_shown"])
+
+## İnşası gösterilmiş bölüm kimlikleri (henüz tohumlanmadıysa boş).
+func landmarks_shown(profile_id: String) -> PackedStringArray:
+	var res: PackedStringArray = PackedStringArray()
+	var shown: Variant = _profile(profile_id).get("landmarks_shown")
+	if shown is Array:
+		for id: Variant in shown:
+			res.append(str(id))
+	return res
+
+## Bölümün inşası gösterildi olarak kaydedilir.
+func mark_build_shown(profile_id: String, segment_id: String) -> void:
+	var p: Dictionary = _profile(profile_id)
+	if p.is_empty():
+		return
+	if not (p.get("landmarks_shown") is Array):
+		p["landmarks_shown"] = []
+	var shown: Array = p["landmarks_shown"]
+	if not shown.has(segment_id):
+		shown.append(segment_id)
+		save.save()
+
+## Satırı bu profile ilk kez söylüyorsa true döner ve "heard"e kaydeder; daha önce söylendiyse false.
+## general_line'ın kısaltma sayacından bağımsızdır (yalnızca kendi kimliğine dokunur).
+func say_once(profile_id: String, line_id: String) -> bool:
+	var p: Dictionary = _profile(profile_id)
+	if p.is_empty():
+		return false
+	if MotivationConfig.SHORTENABLE.has(line_id):
+		push_warning("say_once: %s general_line sayacına aittir" % line_id)
+		return false
+	if not (p.get("heard") is Dictionary):
+		p["heard"] = {}
+	var heard: Dictionary = p["heard"]
+	if heard.has(line_id):
+		return false
+	heard[line_id] = {"n": 1, "day": clock.today()}
+	save.save()
+	return true
 
 ## Odaya yerleştirilmiş süsler: anahtar -> Vector2 (0–1 oranı).
 func decor_layout(profile_id: String) -> Dictionary:
@@ -350,9 +437,24 @@ func _review_nodes(profile_id: String, subject: String) -> Array[Dictionary]:
 		return res
 	for u: Dictionary in content.units(int(p.get("grade", 1)), subject):
 		for n: Dictionary in u["nodes"]:
-			if n.has("id") and best_stars(profile_id, str(n["id"])) > 0:
+			if n.has("id") and node_done(profile_id, str(n["id"])):
 				res.append(n)
 	return res
+
+## Düğümün ait olduğu ünite ("g1.matematik.u01.n02" -> g1.matematik.u01); bulunamazsa {}.
+func _unit_of(node_id: String) -> Dictionary:
+	var parts: PackedStringArray = node_id.split(".")
+	if parts.size() < 4 or content.node(node_id).is_empty():
+		return {}
+	var unit_id: String = ".".join(parts.slice(0, 3))
+	for u: Dictionary in content.units(int(parts[0].trim_prefix("g")), parts[1]):
+		if str(u.get("id", "")) == unit_id:
+			return u
+	return {}
+
+## node_id -> bool: düğüm tamamlandı mı (UnitRules için; patika da kullanır).
+func done_checker(profile_id: String) -> Callable:
+	return func(node_id: String) -> bool: return node_done(profile_id, node_id)
 
 func _profiles() -> Array:
 	return save.data["profiles"]

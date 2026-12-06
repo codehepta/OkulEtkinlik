@@ -195,7 +195,7 @@ func test_time_up_mid_sequence_then_tap_ends_at_session_end() -> void:
 	var ok: bool = await wait_until(func() -> bool: return _app.current_scene_name() == "session_end", 3.0)
 	assert_true(ok, "sıra bitince session_end")
 
-func test_tap_reveals_sticker_and_decor() -> void:
+func test_tap_reveals_sticker_but_not_decor() -> void:
 	_login(1)
 	_fake.hold_lines = true
 	_app.goto("result", {"stars": 3, "new_sticker": "sticker.test_a", "new_decor": "decor.test_a", "unlocked": "", "node_id": N1, "time_up": false, "subject": "matematik"})
@@ -203,6 +203,6 @@ func test_tap_reveals_sticker_and_decor() -> void:
 	_tap_background()
 	var ok: bool = await wait_until(func() -> bool: return _screen().is_sequence_done(), 3.0)
 	assert_true(ok)
-	assert_ne(_screen().shown_decor(), "")
+	assert_false(_fake.said.has("vo.genel.hediye"))
 	assert_true(_screen()._sticker.visible)
 	assert_eq(_screen()._burst.shown_count(), 3)

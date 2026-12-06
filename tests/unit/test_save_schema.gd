@@ -36,3 +36,15 @@ func test_usage_profiles_become_ints() -> void:
 	var d: Dictionary = {"schema_version": 3, "usage": {"profiles": {"p1": 12.0}}}
 	var m: Dictionary = SaveSchema.migrate(d)
 	assert_typeof(m["usage"]["profiles"]["p1"], TYPE_INT)
+
+func test_new_profile_has_decor_fields() -> void:
+	var p: Dictionary = SaveSchema.new_profile("p1", "a", "b", 1)
+	assert_eq(p["decor_count"], 0)
+	assert_eq(p["decor_seen"], 0)
+	assert_null(p["landmarks_shown"])
+
+func test_decor_ints_normalized() -> void:
+	var d: Dictionary = {"schema_version": 3, "profiles": [{"id": "p1", "decor_count": 2.0, "decor_seen": 1.0}]}
+	var p: Dictionary = SaveSchema.migrate(d)["profiles"][0]
+	assert_typeof(p["decor_count"], TYPE_INT)
+	assert_typeof(p["decor_seen"], TYPE_INT)

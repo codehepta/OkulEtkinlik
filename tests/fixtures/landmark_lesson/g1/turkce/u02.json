@@ -1,0 +1,113 @@
+{
+	"id": "g1.turkce.u02",
+	"grade": 1,
+	"subject": "turkce",
+	"title_key": "fx.unit.u02",
+	"source": {
+		"program": "TEST",
+		"doc": "test.pdf",
+		"page": 1
+	},
+	"nodes": [
+		{
+			"id": "g1.turkce.u02.n01",
+			"outcomes": [
+				"TEST.1"
+			],
+			"title_key": "fx.node.n01",
+			"rounds": [
+				{
+					"template": "count_choose",
+					"difficulty": 1,
+					"voice": "fx.vo.u02_n01.r01",
+					"params": {
+						"item": "item.meyve.elma",
+						"count": 3,
+						"choices": [
+							2,
+							3,
+							4
+						]
+					}
+				}
+			],
+			"intro_voice": "fx.vo.u02_n01.intro",
+			"sticker": "st.turkce.u02_n01"
+		},
+		{
+			"id": "g1.turkce.u02.n02",
+			"outcomes": [
+				"TEST.1"
+			],
+			"title_key": "fx.node.n02",
+			"rounds": [
+				{
+					"template": "count_choose",
+					"difficulty": 1,
+					"voice": "fx.vo.u02_n02.r01",
+					"params": {
+						"item": "item.meyve.elma",
+						"count": 3,
+						"choices": [
+							2,
+							3,
+							4
+						]
+					}
+				}
+			],
+			"intro_voice": "fx.vo.u02_n02.intro",
+			"sticker": "st.turkce.u02_n02"
+		},
+		{
+			"id": "g1.turkce.u02.n03",
+			"outcomes": [
+				"TEST.1"
+			],
+			"title_key": "fx.node.n03",
+			"rounds": [
+				{
+					"template": "count_choose",
+					"difficulty": 1,
+					"voice": "fx.vo.u02_n03.r01",
+					"params": {
+						"item": "item.meyve.elma",
+						"count": 3,
+						"choices": [
+							2,
+							3,
+							4
+						]
+					}
+				}
+			],
+			"intro_voice": "fx.vo.u02_n03.intro",
+			"sticker": "st.turkce.u02_n03"
+		},
+		{
+			"id": "g1.turkce.u02.n04",
+			"outcomes": [
+				"TEST.1"
+			],
+			"title_key": "fx.node.n04",
+			"rounds": [
+				{
+					"template": "count_choose",
+					"difficulty": 1,
+					"voice": "fx.vo.u02_n04.r01",
+					"params": {
+						"item": "item.meyve.elma",
+						"count": 3,
+						"choices": [
+							2,
+							3,
+							4
+						]
+					}
+				}
+			],
+			"intro_voice": "fx.vo.u02_n04.intro",
+			"sticker": "st.turkce.u02_n04"
+		}
+	]
+}

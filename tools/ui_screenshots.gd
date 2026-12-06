@@ -145,6 +145,9 @@ func _run() -> void:
 
 	# --- Faz 7a: Ağaç Evi (raf + odaya yerleştirilmiş süs) ve veli panelindeki öneriler ---
 	await _tree_house_shots(pid)
+	# --- Motivasyon M2a: ada yapıları (patika), inşa ortası, 30 süslü raf ---
+	await _landmark_shots(pid)
+	await _full_shelf_shot(pid)
 
 	# --- Ders ekranları: ek kareler (yanlış cevap + ipucu 1, kalabalık sayma, eşleşme ortası) ---
 	await _lesson_extras()
@@ -181,6 +184,61 @@ func _tree_house_shots(pid: String) -> void:
 		progress.place_decor(pid, items[0], Vector2(0.3, 0.6))
 	await _show("tree_house", {})
 	await _shot("71_tree_house_placed")
+
+## 1. sınıf Türkçe: ilk üç bölüm bitmiş, yapıları kurulmuş (üçüncüsü saygılı bayrak direği;
+## yapım alanı dördüncü bölümde, avatar açık durakta); sonra dördüncü bölüm (posta kutusu,
+## dokunarak kurulan) bitirilip inşası ortada (3 dokunuştan 2'si) yakalanır.
+func _landmark_shots(pid: String) -> void:
+	var progress: Node = root.get_node("Progress")
+	var segs: Array[Dictionary] = progress.landmark_segments(1, "turkce")
+	if segs.size() < 4:
+		print("ui_screenshots: Türkçe 1. sınıf için en az 4 bölüm gerekir; yapı kareleri atlandı")
+		return
+	var prof: Dictionary = _profile_of(pid)
+	var nodes: Dictionary = prof["nodes"]
+	var shown: Array = []
+	for i: int in 3:
+		for n: String in segs[i]["nodes"]:
+			nodes[n] = {"best_stars": 3, "plays": 1}
+		shown.append(str(segs[i]["id"]))
+	prof["landmarks_shown"] = shown
+	_app.select_profile(pid)
+	await _show("region_path", {"subject": "turkce"})
+	await _frames(60)
+	await _shot("17_region_path_landmarks")
+	# Dördüncü bölümü bitir (segs[2] saygılı bayrak, dokunuşsuz): inşası bekliyor; yapım alanı
+	# yerine dokunarak inşa oynar, ortada yakalanır.
+	for n: String in segs[3]["nodes"]:
+		nodes[n] = {"best_stars": 3, "plays": 1}
+	await _show("region_path", {"subject": "turkce"})
+	var scene: Node = _app.current_scene()
+	for i: int in 240:
+		var plot: Control = scene.call("build_plot") as Control
+		if plot != null and plot.call("started"):
+			break
+		await process_frame
+	var bp: Control = scene.call("build_plot") as Control
+	if bp != null and not bool(bp.call("is_complete")):
+		bp.call("tap")
+		await create_timer(0.4).timeout
+		bp.call("tap")
+		await _frames(30)
+	await _shot("17b_region_path_build")
+
+## 30 süs açık Ağaç Evi rafı: ilk 24'ü görülmüş, son 6 yeni (yıldız rozeti).
+func _full_shelf_shot(pid: String) -> void:
+	var prof: Dictionary = _profile_of(pid)
+	prof["decor_count"] = 30
+	prof["decor_seen"] = 24
+	_app.select_profile(pid)
+	await _show("tree_house", {})
+	await _shot("18_tree_house_full_shelf")
+
+func _profile_of(pid: String) -> Dictionary:
+	for p: Variant in root.get_node("SaveService").data["profiles"]:
+		if str((p as Dictionary)["id"]) == pid:
+			return p as Dictionary
+	return {}
 
 ## Uzun süren bir satırla altyazı balonu ekrandayken görüntü alır, sonra anlatımı keser.
 func _shot_with_subtitle(name: String, line_id: String) -> void:

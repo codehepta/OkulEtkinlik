@@ -28,6 +28,19 @@ func test_collect_from_json_walks_nested_values() -> void:
 	keys.sort()
 	assert_eq(keys, ["item.meyve.elma", "st.matematik.elma", "vo.a.intro", "vo.a.r01", "vo.sayi.3"])
 
+## Oyuncak adımlarındaki "sound:<sfx>" önekli ses anahtarları da toplanır (tree_house.json,
+## landmarks.json); düz adımlar ("glow") ve öneksiz bozuk adımlar anahtar sayılmaz.
+func test_collect_from_json_strips_toy_sound_prefix() -> void:
+	var data: Dictionary = {"items": [
+		{"key": "decor.ucurtma", "toy": ["swing", "sound:sfx.toy_whoosh"]},
+		{"key": "decor.davul", "toy": ["sound:sfx.toy_drum", "sound:", "glow"]},
+	]}
+	var out: Dictionary = {}
+	Scan.collect_from_json(data, out)
+	var keys: Array = out.keys()
+	keys.sort()
+	assert_eq(keys, ["decor.davul", "decor.ucurtma", "sfx.toy_drum", "sfx.toy_whoosh"])
+
 func test_extract_code_keys_skips_string_keys_and_formats() -> void:
 	var src: String = 'a("ui.home")\nb("map.back")\nc("vo.genel.aferin_%d" % 1)\nd("sfx.tap")\nkey = "ui.replay"\ne("music." + r)'
 	var string_keys: Dictionary = {"map.back": true}

@@ -400,6 +400,10 @@
 		"text": "Ağaç evim şimdilik boş. Yıldız topladıkça buraya güzel süsler gelecek!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.agac_ev_sakin": {
+		"text": "Burası bizim ağaç evimiz. Sessiz ve sakin bir yer.",
+		"speaker": "BILGE"
+	},
 	"vo.genel.agac_ev_kilitli": {
 		"text": "Bu süs için biraz daha yıldız toplayalım!",
 		"speaker": "BILGE"
@@ -14991,5 +14995,65 @@
 	"vo.tk.isim": {
 		"text": "isim",
 		"speaker": "ANLATICI"
+	},
+	"vo.yapi.insa": {
+		"text": "Burada bir şey yapalım! Dokun, birlikte kuralım.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.alan": {
+		"text": "Burada bir şey yapılacak.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.dokun": {
+		"text": "Yaptıklarımıza dokunabilirsin.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.okul_cani": {
+		"text": "Okul çanı! Çan çalınca sesini uzaktan duyarız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.cop_kutusu": {
+		"text": "Çöp kutusu! Çöplerimizi yere değil, çöp kutusuna atarız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.bayrak_diregi": {
+		"text": "Bayrak direği. Bayrağımız okul bahçesinde dalgalanır.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.posta_kutusu": {
+		"text": "Posta kutusu! Yazdığımız mektupları buraya atarız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.kus_evi": {
+		"text": "Kuş evi! Kuşlar burada dinlenir, biz de onlara yem bırakırız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.fidan": {
+		"text": "Fidan! Fidanı sularız, zamanla büyür.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.kitaplik": {
+		"text": "Kitaplık! Okuduğumuz kitabı yerine koyarız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.okuma_banki": {
+		"text": "Okuma bankı! Burada oturup kitap okuruz.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.sahne": {
+		"text": "Sahne! Burada şarkı söyler, yeteneklerimizi gösteririz.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.ruzgargulu": {
+		"text": "Rüzgârgülü! Rüzgârın nereden estiğini gösterir.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.cesme": {
+		"text": "Çeşme! Suyu içeriz ama boşa akıtmayız.",
+		"speaker": "BILGE"
+	},
+	"vo.yapi.trafik_isigi": {
+		"text": "Trafik ışığı! Yeşil ışıkta, sağa sola bakıp geçeriz.",
+		"speaker": "BILGE"
 	}
 }
