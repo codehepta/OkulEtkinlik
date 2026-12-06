@@ -48,3 +48,18 @@ func test_decor_ints_normalized() -> void:
 	var p: Dictionary = SaveSchema.migrate(d)["profiles"][0]
 	assert_typeof(p["decor_count"], TYPE_INT)
 	assert_typeof(p["decor_seen"], TYPE_INT)
+
+func test_bilge_defaults_added_to_old_save() -> void:
+	var d: Dictionary = {"schema_version": 3, "settings": {"daily_limit_min": 20}, "profiles": [{"id": "p1"}]}
+	var m: Dictionary = SaveSchema.migrate(d)
+	assert_eq(m["schema_version"], 3)
+	assert_true(m["settings"]["bilge_turns_enabled"])
+	assert_eq(m["profiles"][0]["bilge_turns"], {"day": -1, "count": 0})
+
+func test_bilge_turns_malformed_repaired_and_ints() -> void:
+	var d: Dictionary = {"schema_version": 3, "profiles": [{"id": "p1", "bilge_turns": 5}, {"id": "p2", "bilge_turns": {"day": 7.0, "count": 2.0}}]}
+	var m: Dictionary = SaveSchema.migrate(d)
+	assert_eq(m["profiles"][0]["bilge_turns"], {"day": -1, "count": 0})
+	assert_typeof(m["profiles"][1]["bilge_turns"]["day"], TYPE_INT)
+	assert_typeof(m["profiles"][1]["bilge_turns"]["count"], TYPE_INT)
+	assert_eq(m["profiles"][1]["bilge_turns"]["count"], 2)

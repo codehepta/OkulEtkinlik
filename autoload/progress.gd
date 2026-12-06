@@ -296,6 +296,28 @@ func mark_decor_seen(profile_id: String) -> void:
 	p["decor_seen"] = decor_unlocked(profile_id).size()
 	save.save()
 
+# --- Bilge'nin deneme turu ---
+
+## Ayar açık ve günlük sınırın altında mı? Gün çağırandan gelir (SessionTimer.effective_day).
+func bilge_turn_allowed(profile_id: String, day: int) -> bool:
+	var p: Dictionary = _profile(profile_id)
+	if p.is_empty():
+		return false
+	var settings: Variant = save.data.get("settings")
+	if settings is Dictionary and not bool((settings as Dictionary).get("bilge_turns_enabled", true)):
+		return false
+	var rec: Variant = p.get("bilge_turns")
+	return BilgeTurn.under_daily_cap(rec if rec is Dictionary else {}, day)
+
+## Bir deneme turu yapıldığını kaydeder.
+func note_bilge_turn(profile_id: String, day: int) -> void:
+	var p: Dictionary = _profile(profile_id)
+	if p.is_empty():
+		return
+	var rec: Variant = p.get("bilge_turns")
+	p["bilge_turns"] = BilgeTurn.noted(rec if rec is Dictionary else {}, day)
+	save.save()
+
 # --- Ada yapıları ---
 
 ## Dersin (sınıf, ders) bölümleri.
@@ -392,6 +414,8 @@ func store_decor(profile_id: String, key: String) -> void:
 func _stars_of(results: Array[RoundResult]) -> int:
 	var total_wrong: int = 0
 	for r: RoundResult in results:
+		if r.bilge:
+			continue
 		total_wrong += Stars.round_wrong(r.wrong, r.multi_step)
 	return Stars.compute(total_wrong)
 
