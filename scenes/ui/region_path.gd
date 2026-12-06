@@ -113,6 +113,10 @@ var _build_seg: String = ""
 var _building: bool = false
 var _build_slide_animated: bool = false
 var _plot_check_s: float = 0.0
+## Vurgulu durağın halesi (tek); ilk yerleşim bitene dek tutulan kaydırma değeri (-1 yok).
+var _glow_node: Control = null
+var _held_scroll: int = -1
+var _slide_tween: Tween = null
 
 func _ready() -> void:
 	app.session_timer.limit_reached.connect(_on_limit_reached)
@@ -139,17 +143,25 @@ func enter(a: Dictionary) -> void:
 	_prepare_segments()
 	_build()
 	app.audio.play_music("music." + _region)
-	# Yalnızca ilk bekleyen inşa oynar; diğerleri sonraki girişlere kalır.
-	var seg: String = _pending[0] if not _pending.is_empty() else ""
-	if seg != "" and _landmark_info(seg).is_empty():
-		seg = ""
+	# Yalnızca ilk (geçerli) bekleyen inşa oynar; diğerleri sonraki girişlere kalır.
+	var seg: String = _first_playable_build()
 	if seg != "":
 		_play_build(seg)
 		return
 	if _focus_x >= 0.0:
-		_center_on.call_deferred(_focus_x)
+		_jump_to(_focus_x)
 	_add_plot()
 	_start_entry_line()
+
+## İlk oynatılabilir bekleyen inşa. Yapı verisi ya da yeri olmayan bölüm gösterilmiş sayılır
+## (uyarıyla), yoksa sonraki bütün inşaları sonsuza dek bekletirdi.
+func _first_playable_build() -> String:
+	for seg: String in _pending:
+		if not _landmark_info(seg).is_empty() and _gap_center(seg) != null:
+			return seg
+		push_warning("region_path: %s bölümünün yapı verisi ya da yeri yok; inşa atlandı" % seg)
+		app.progress.mark_build_shown(app.profile_id, seg)
+	return ""
 
 ## Giriş yönergesi; inşa varsa inşadan sonra söylenir.
 func _start_entry_line() -> void:
@@ -253,7 +265,8 @@ func _build() -> void:
 		_states[id] = state
 		var c: Vector2 = _stop_center(i)
 		if id == _highlight:
-			content.add_child(_glow(c))
+			_glow_node = _glow(c)
+			content.add_child(_glow_node)
 		if _focus_x < 0.0 and (id == _highlight or (_highlight == "" and state == "open")):
 			_focus_x = c.x
 		var b: Button = _stop_button(state)
@@ -276,7 +289,7 @@ func _build() -> void:
 	_add_avatar(content)
 
 	_scroll.get_h_scroll_bar().value_changed.connect(func(_v: float) -> void: _update_arrows())
-	_scroll.get_h_scroll_bar().changed.connect(_update_arrows)
+	_scroll.get_h_scroll_bar().changed.connect(_on_scroll_bar_changed)
 	_arrow_left = _arrow_button(-1)
 	_arrow_right = _arrow_button(1)
 	add_child(_arrow_left)
@@ -443,12 +456,21 @@ func _update_arrows() -> void:
 	_arrow_left.visible = bar.value > 1.0
 	_arrow_right.visible = bar.value < max_scroll - 1.0
 
-func _center_on(x: float) -> void:
-	# ScrollContainer yerleşimi bir kare sonra hazır olur.
+## Kamerayı x'i ortalayacak yere hemen koyar. ScrollContainer yerleşimi (kaydırma sınırı)
+## ilk çizimden önce kurulur; o ana kadar değer `changed` ile yeniden uygulanır, böylece ilk
+## karede kamera 0'da görünmez.
+func _jump_to(x: float) -> void:
+	var to: int = int(x - CANVAS.x / 2.0)
+	_held_scroll = to
+	_scroll.scroll_horizontal = to
 	await get_tree().process_frame
-	if not is_inside_tree():
-		return
-	_scroll.scroll_horizontal = int(x - CANVAS.x / 2.0)
+	if is_inside_tree() and _held_scroll == to:
+		_held_scroll = -1
+
+func _on_scroll_bar_changed() -> void:
+	if _held_scroll >= 0:
+		_scroll.scroll_horizontal = _held_scroll
+	_update_arrows()
 
 func _stop_button(state: String) -> Button:
 	var b: Button = Button.new()
@@ -507,6 +529,7 @@ func _glow(center: Vector2) -> Control:
 	ring.position = center - ring.size / 2.0
 	ring.pivot_offset = ring.size / 2.0
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.set_meta("stop_glow", true)
 	ring.add_theme_stylebox_override("panel", ClayStyle.soft_box(GLOW_COLOR, int(size_px / 2.0)))
 	if not app.reduce_motion():
 		var tw: Tween = ring.create_tween().set_loops()
@@ -744,27 +767,28 @@ func _process(delta: float) -> void:
 		_plot = null
 
 ## Bekleyen inşayı oynatır: kamera aralığa kayar, "kuralım" satırı, dokunarak inşa.
+## respectful yapıda satır ve dokunuş yoktur: yapı kayma sürerken belirmeye başlar (~1 sn).
 func _play_build(seg: String) -> void:
 	var info: Dictionary = _landmark_info(seg)
-	var center: Variant = _gap_center(seg)
-	if center == null:
-		_start_entry_line()
-		return
+	var center: Vector2 = _gap_center(seg) as Vector2
 	_building = true
 	_build_seg = seg
 	var respectful: bool = bool(info.get("respectful", false))
-	_build_node = _new_plot("build", center as Vector2)
+	_build_node = _new_plot("build", center)
+	_build_node.connect("completed", _on_build_completed.bind(seg), CONNECT_ONE_SHOT)
 	_build_slide_animated = not app.reduce_motion() and app.anim_scale > 0.0
-	await _slide_to((center as Vector2).x, _focus_x)
+	if respectful:
+		_build_node.call("setup", str(info.get("image", "")), true, app.reduce_motion())
+		_slide_to(center.x, _focus_x)
+		return
+	await _slide_to(center.x, _focus_x)
 	if not is_inside_tree():
 		return
-	if not respectful:
-		_set_replay(BUILD_LINE)
-		await NarrationWait.say(self, app.narrator, BUILD_LINE)
-		if not is_inside_tree():
-			return
-	_build_node.connect("completed", _on_build_completed.bind(seg), CONNECT_ONE_SHOT)
-	_build_node.call("setup", str(info.get("image", "")), respectful, app.reduce_motion())
+	_set_replay(BUILD_LINE)
+	await NarrationWait.say(self, app.narrator, BUILD_LINE)
+	if not is_inside_tree():
+		return
+	_build_node.call("setup", str(info.get("image", "")), false, app.reduce_motion())
 
 ## İnşa bitti: kaydedilir, yapı oyuncak olarak kalır, Bilge adını söyler; sonra kamera
 ## sıradaki açık durağa döner, durak vurgulanır ve giriş yönergesi söylenir.
@@ -788,29 +812,36 @@ func _on_build_completed(seg: String) -> void:
 	_start_entry_line()
 	await _slide_to(_stop_center(open_i).x, -1.0)
 
-## Durağın arkasına yeni durak halesi koyar (zaten vurguluysa dokunmaz).
+## Durağın arkasına durak halesi koyar; önceki vurgunun halesi kalkar (ekranda tek hale).
 func _highlight_stop(id: String) -> void:
-	if _highlight == id:
+	if _highlight == id and _glow_node != null:
 		return
 	_highlight = id
+	if _glow_node != null and is_instance_valid(_glow_node):
+		_glow_node.queue_free()
 	var b: Button = _buttons[id] as Button
-	var glow: Control = _glow(_centers[id] as Vector2)
-	_content.add_child(glow)
-	_content.move_child(glow, b.get_index())
+	_glow_node = _glow(_centers[id] as Vector2)
+	_content.add_child(_glow_node)
+	_content.move_child(_glow_node, b.get_index())
 
 ## Kamerayı x'i ortalayacak şekilde kaydırır; hareket azaltılınca ya da anim_scale 0 iken doğrudan.
 ## from_x >= 0 ise kayma oradan başlar.
+## Yeni kayma öncekini keser.
 func _slide_to(x: float, from_x: float) -> void:
+	if _slide_tween != null and _slide_tween.is_valid():
+		_slide_tween.kill()
+	var secs: float = MotivationConfig.CAMERA_SLIDE_S * app.anim_scale
+	if app.reduce_motion() or secs <= 0.0:
+		_jump_to(x)
+		return
+	if from_x >= 0.0:
+		_jump_to(from_x)
+	# Kaydırma sınırı ilk yerleşimden sonra hazır olur.
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
-	var to: int = int(x - CANVAS.x / 2.0)
-	var secs: float = MotivationConfig.CAMERA_SLIDE_S * app.anim_scale
-	if app.reduce_motion() or secs <= 0.0:
-		_scroll.scroll_horizontal = to
-		return
-	if from_x >= 0.0:
-		_scroll.scroll_horizontal = int(from_x - CANVAS.x / 2.0)
+	_held_scroll = -1
 	var tw: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(_scroll, "scroll_horizontal", to, secs)
+	_slide_tween = tw
+	tw.tween_property(_scroll, "scroll_horizontal", int(x - CANVAS.x / 2.0), secs)
 	await tw.finished

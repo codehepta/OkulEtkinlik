@@ -243,8 +243,11 @@ func test_three_taps_complete_build() -> void:
 	assert_false(plot.is_complete())
 	await wait_seconds(TAP_WAIT)
 	plot.tap()
-	assert_true(plot.is_complete())
-	assert_true(done[0], "completed sinyali")
+	assert_true(plot.is_complete(), "son dokunuştan sonra dokunuş alınmaz")
+	assert_false(done[0], "son parça görünmeden completed gelmez")
+	assert_eq(_screen().landmark_toy(SEG_A), null, "yapı son parça bitmeden değişmez")
+	var ok_done: bool = await wait_until(func() -> bool: return done[0], 2.0)
+	assert_true(ok_done, "completed sinyali son parçadan sonra")
 	assert_eq(_fake.sfx.count("sfx.build_step"), 3, "her dokunuşta adım sesi")
 	assert_eq(_fake.sfx.count("sfx.build_done"), 1)
 	var ok: bool = await wait_until(func() -> bool: return _fake.said.has("vo.yapi.yapi_a"), 3.0)
@@ -378,9 +381,9 @@ func test_stops_locked_while_building() -> void:
 	assert_true(_screen().building())
 	_screen().tap_stop(U2N1)
 	assert_eq(_app.current_scene_name(), "region_path", "durak kilitli")
-	if _screen().review_button() != null:
-		_screen().tap_review()
-		assert_eq(_app.current_scene_name(), "region_path", "Tekrar Bulutu kilitli")
+	assert_not_null(_screen().review_button(), "vadesi gelen çıktı: bulut var")
+	_screen().tap_review()
+	assert_eq(_app.current_scene_name(), "region_path", "Tekrar Bulutu kilitli")
 	_screen().home_button().pressed.emit()
 	assert_eq(_app.current_scene_name(), "world_map", "ev düğmesi çalışır")
 	assert_false(_progress.landmarks_shown(id).has(SEG_A), "yarım inşa bekleyen kalır")
@@ -426,3 +429,123 @@ func test_soft_close_build_plays_next_entry() -> void:
 	_open_path()
 	assert_true(_screen().building())
 	assert_eq(_screen().building_segment(), SEG_A)
+
+func test_respectful_visible_within_1s_with_motion() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2, U2N1, U2N2])
+	_progress.mark_build_shown(id, SEG_A)
+	_progress.mark_build_shown(id, SEG_B)
+	_finish(id, [U2N3, U2N4])
+	_app.anim_scale = 1.0
+	var t0: int = Time.get_ticks_msec()
+	_open_path()
+	assert_true(_screen().build_slide_animated(), "kamera kayar")
+	var done: Array[bool] = _watch(_plot())
+	var ok: bool = await wait_until(func() -> bool: return done[0], 3.0)
+	assert_true(ok)
+	assert_lte(Time.get_ticks_msec() - t0, 1100, "kayma sürerken belirir, ~1 sn içinde tam görünür")
+
+func test_auto_complete_reveals_rest_quickly() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2])
+	_open_path()
+	_plot().set("time_scale", 0.3)
+	assert_true(await _wait_started())
+	var plot: Control = _plot()
+	var done: Array[bool] = _watch(plot)
+	var ok: bool = await wait_until(func() -> bool: return plot.is_complete(), 4.0)
+	assert_true(ok)
+	assert_false(done[0], "kalan parçalar hızla görünür, anında değil")
+	ok = await wait_until(func() -> bool: return done[0], 2.0)
+	assert_true(ok)
+
+func test_reduce_motion_completes_without_reveal_wait() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2])
+	_save.data["settings"]["reduce_motion"] = true
+	_open_path()
+	assert_true(await _wait_started())
+	var done: Array[bool] = _watch(_plot())
+	_plot().tap()
+	assert_true(done[0], "hareket azaltılınca bekleme yok")
+
+func _glows() -> int:
+	var n: int = 0
+	for c: Node in _screen().find_children("*", "Control", true, false):
+		if c.has_meta("stop_glow") and not c.is_queued_for_deletion():
+			n += 1
+	return n
+
+func test_highlight_after_build_has_single_glow() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2])
+	# Tamam durağı vurgulu açılır (ör. tekrar oynanan durak); inşadan sonra açık durak vurgulanır.
+	_app.goto("region_path", {"subject": "turkce", "highlight": U1N2})
+	assert_eq(_glows(), 1)
+	_plot().set("time_scale", 0.01)
+	var ok: bool = await wait_until(func() -> bool: return not _screen().building(), 3.0)
+	assert_true(ok)
+	assert_eq(_screen().highlighted(), U2N1)
+	assert_eq(_glows(), 1, "tek hale")
+
+func test_missing_landmark_data_does_not_block_builds() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2, U2N1, U2N2])
+	(_db.landmarks()["landmarks"] as Dictionary).erase("yapi_a")
+	_open_path()
+	assert_true(_progress.landmarks_shown(id).has(SEG_A), "verisi olmayan bölüm geçilir")
+	assert_eq(_screen().building_segment(), SEG_B, "sonraki geçerli inşa oynar")
+	_plot().set("time_scale", 0.01)
+	var ok: bool = await wait_until(func() -> bool: return not _screen().building(), 3.0)
+	assert_true(ok)
+	assert_eq(_progress.pending_builds(id, 1, "turkce").size(), 0)
+
+func test_missing_landmark_data_only_still_shows_plot() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2])
+	(_db.landmarks()["landmarks"] as Dictionary).erase("yapi_a")
+	_open_path()
+	assert_false(_screen().building())
+	assert_true(_progress.landmarks_shown(id).has(SEG_A))
+	assert_not_null(_plot(), "o anki bölümün alanı yine var")
+	var ok: bool = await wait_until(func() -> bool: return _fake.said.has("vo.genel.durak_sec"), 3.0)
+	assert_true(ok, "yönerge söylenir")
+
+func test_reduce_motion_scroll_set_before_first_draw() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2, U2N1, U2N2])
+	_progress.mark_build_shown(id, SEG_A)
+	_save.data["settings"]["reduce_motion"] = true
+	_open_path()
+	var scroll: ScrollContainer = _screen().find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	# Bu karenin ertelenmiş çağrıları (yerleşim dahil) bitince, ilk çizimden önce bakılır.
+	var seen: Array[int] = []
+	var look: Callable = func() -> void: seen.append(scroll.scroll_horizontal)
+	look.call_deferred()
+	await wait_process_frames(3)
+	assert_eq(seen.size(), 1)
+	assert_gt(seen[0], 0, "ilk çizimde kamera zaten inşa aralığında")
+	assert_eq(scroll.scroll_horizontal, seen[0], "sonra da yerinde")
+
+func test_scene_freed_during_landmark_line() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2])
+	_open_path()
+	assert_true(await _wait_started())
+	_fake.hold_lines = true
+	_plot().set("time_scale", 0.01)
+	var ok: bool = await wait_until(func() -> bool: return _fake.said.has("vo.yapi.yapi_a"), 3.0)
+	assert_true(ok, "yapı satırı sürüyor")
+	assert_true(_screen().building())
+	var said_before: int = _fake.said.size()
+	_screen().home_button().pressed.emit()
+	assert_eq(_app.current_scene_name(), "world_map")
+	await wait_process_frames(10)
+	var after: Array[String] = _fake.said.slice(said_before)
+	assert_false(after.has("vo.genel.durak_sec"), "patika yönergesi söylenmez")
+	assert_false(after.has("vo.yapi.dokun"))
+	assert_true(_progress.landmarks_shown(id).has(SEG_A), "inşa bitti, kaydedildi")
+	_fake.hold_lines = false
+	_open_path()
+	assert_false(_screen().building(), "yeniden oynamaz")
+	assert_not_null(_screen().landmark_toy(SEG_A))

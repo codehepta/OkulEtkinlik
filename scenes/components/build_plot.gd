@@ -16,6 +16,8 @@ const PLOT_LINE: String = "vo.yapi.alan"
 const HAMMER_WINDOW_S: float = 0.6
 ## Bir parçanın görünme süresi (hareket azaltılınca anında).
 const REVEAL_S: float = 0.2
+## Kendiliğinden tamamlanınca kalan parçaların hızlı görünme süresi.
+const AUTO_REVEAL_S: float = 0.5
 ## respectful yapının belirme süresi (1 sn'den kısa).
 const RESPECTFUL_APPEAR_S: float = 0.8
 const DUST_SECONDS: float = 0.5
@@ -142,7 +144,7 @@ func _process(delta: float) -> void:
 		return
 	_idle_s += delta
 	if _idle_s >= MotivationConfig.BUILD_AUTO_S * time_scale:
-		_reveal_to(1.0)
+		_reveal_to(1.0, AUTO_REVEAL_S)
 		_finish()
 
 ## Alan kipi: çekiç sesi (çalarken baştan başlamaz), küçük toz bulutu, ilk kez "alan" satırı.
@@ -157,18 +159,24 @@ func _tap_plot() -> void:
 	if app.progress.say_once(app.profile_id, PLOT_LINE):
 		app.narrator.say(PLOT_LINE)
 
+## Dokunuş alınmaz olur; son parça görünür görünmez kutlama sesi ve `completed`
+## (hareket azaltılınca beklemeden).
 func _finish() -> void:
 	_complete = true
+	if _tween != null and _tween.is_valid() and _tween.is_running():
+		await _tween.finished
+		if not is_inside_tree():
+			return
 	if not _respectful:
 		app.audio.play_sfx("sfx.build_done")
 	completed.emit()
 
 ## Görünen oranı hedefe taşır; hareket azaltılınca ya da süre 0 ise anında.
-func _reveal_to(f: float) -> void:
+func _reveal_to(f: float, base_secs: float = REVEAL_S) -> void:
 	_target = clampf(f, 0.0, 1.0)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	var secs: float = REVEAL_S * time_scale
+	var secs: float = base_secs * time_scale
 	if _reduce or secs <= 0.0 or not is_inside_tree():
 		_shown = _target
 		_apply_reveal()
