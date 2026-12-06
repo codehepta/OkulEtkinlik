@@ -1,0 +1,32 @@
+extends GutTest
+## Harita süsü yerleşim kuralı: deterministik, bölgede, kaçınılan alanlarla kesişmez.
+
+const ZONE: Rect2 = Rect2(100, 100, 600, 400)
+
+func test_deterministic() -> void:
+	var avoid: Array[Rect2] = [Rect2(300, 200, 200, 120)]
+	assert_eq(MapDecor.slots(8, ZONE, avoid), MapDecor.slots(8, ZONE, avoid))
+
+func test_inside_zone_and_size() -> void:
+	for r: Rect2 in MapDecor.slots(40, ZONE, [] as Array[Rect2]):
+		assert_true(ZONE.encloses(r))
+		assert_eq(r.size, Vector2(MapDecor.CELL, MapDecor.CELL))
+
+func test_avoids_rects_and_no_overlap_between_slots() -> void:
+	var avoid: Array[Rect2] = [Rect2(300, 200, 200, 120), Rect2(100, 100, 150, 150)]
+	var out: Array[Rect2] = MapDecor.slots(40, ZONE, avoid)
+	assert_gt(out.size(), 0)
+	for i: int in out.size():
+		for a: Rect2 in avoid:
+			assert_false(a.intersects(out[i]))
+		for j: int in range(i + 1, out.size()):
+			assert_false(out[i].intersects(out[j]))
+
+func test_count_limit_and_overflow_dropped() -> void:
+	assert_eq(MapDecor.slots(3, ZONE, [] as Array[Rect2]).size(), 3)
+	assert_eq(MapDecor.slots(0, ZONE, [] as Array[Rect2]).size(), 0)
+	var all: Array[Rect2] = MapDecor.slots(1000, ZONE, [] as Array[Rect2])
+	assert_lt(all.size(), 1000)
+
+func test_tiny_zone_gives_nothing() -> void:
+	assert_eq(MapDecor.slots(5, Rect2(0, 0, 80, 80), [] as Array[Rect2]).size(), 0)
