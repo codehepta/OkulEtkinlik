@@ -436,8 +436,10 @@ Otomatik denetimler her PR'da çalışır: dokunma hedefleri bütün ekranlarda 
 10. **Yumuşak kapanıştan dönüş:** 3. adımdaki yumuşak kapanıştan sonra "Bir büyüğünü çağır" ile veli kapısını aç ve Geri'ye bas: profil seçimine dönülür ve çocuk oynamaya devam edebilir. Bu beklenen davranıştır (yumuşak kapanış süreyi kilitlemez).
 
 ## Motivasyon M1b — veli tarafı (Emrah, cihazda)
-1. **İlk kurulum:** Yeni kurulumda ilk kurulum ekranı açılır; altyazı ve günlük süre için seçili seçenek yoktur. Evde etkinlik önerisi görünür.
-2. **Kapıda Geri:** Veli kapısında Geri'ye bas: kurulum atlanır, profil seçimine dönülür.
+1. **İlk kurulum:** Yeni kurulumda profil oluşturunca veli kapısından sonra ilk kurulum ekranı açılır. Hiçbir süre seçili başlamaz ("Bitti" kapalıdır); "Önerimiz" yazısı önerilen sürenin altındadır (1. sınıf için 15 dk, 2. ve 3. sınıf için 20 dk). Altyazı seçeneği mevcut ayardan başlar (yeni kurulumda kapalı). Bir süre seçince "Bitti" açılır ve oyuna geçilir.
+2. **Kapıda Geri:** Veli kapısında Geri'ye bas: kurulum atlanır ve harita açılır (bugünkü süre zaten dolmuşsa dinlenme ekranı açılır). Kurulum ancak bir sonraki yeni profilde yeniden sorulur.
+2a. **Eski kurulum:** Günlük süresi daha önce ayarlanmış bir kurulumda yeni profil oluştur: ilk kurulum sorulmaz, doğrudan oyuna geçilir. Panelden süre değiştirilmişse de kurulum bir daha sorulmaz.
 3. **İki çocuk, ayrı dakikalar:** İki profil oluştur, ikisinde de oyna. Veli panelinde Süre bölümünde kullanım satırının altında her çocuğun dakikası ayrı yazar ("Ece: 10 dk · Ali: 2 dk"). Tek profilde bu satır yoktur.
+   Not: güncelleme günü çocuk başı dakikalar toplamı tutmayabilir (güncellemeden önceki süre çocuklara bölünmedi). Profil, kapı, kurulum ve panel ekranlarındaki süre son seçilen çocuğa yazılır; sayaç bu ekranlarda durmaz (bilerek).
 4. **Bugün kartı:** Oturum sonu ekranından "Bir büyüğünü çağır" ile panele gir: Süre bölümünde en üstte "Bugün" kartı (bugün çalışılan dersler ve evde öneri) görünür, "Bugünlük süreyi aç" düğmesi kartın altında kalır. Başka bölüme geçip dönünce kart kalkar.
 5. **Fen Bilimleri adı:** Panelde ders düğmelerinde ve Bugün kartında "Fen Bilimleri" adı taşmadan, kesilmeden görünür.
