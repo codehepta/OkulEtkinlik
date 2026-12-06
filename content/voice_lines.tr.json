@@ -484,6 +484,22 @@
 		"text": "Birlikte bakalım.",
 		"speaker": "BILGE"
 	},
+	"vo.bilge.istek.bolge": {
+		"text": "Hadi buraya gidelim mi?",
+		"speaker": "BILGE"
+	},
+	"vo.bilge.istek.agac_evi": {
+		"text": "Ağaç Evi'ne bir bakalım mı?",
+		"speaker": "BILGE"
+	},
+	"vo.bilge.istek.yapi": {
+		"text": "Şuna bir dokunsak mı?",
+		"speaker": "BILGE"
+	},
+	"vo.bilge.istek.oldu": {
+		"text": "Ne güzel oldu!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.veli_cagir": {
 		"text": "Burası anne babalar için. Lütfen bir büyüğünü çağır.",
 		"speaker": "ANLATICI"

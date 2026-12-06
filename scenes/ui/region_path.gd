@@ -9,6 +9,7 @@ extends Control
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
 const LANDMARK_TOY: PackedScene = preload("res://scenes/components/landmark_toy.tscn")
 const BUILD_PLOT: PackedScene = preload("res://scenes/components/build_plot.tscn")
+const WISH_BALLOON: GDScript = preload("res://scenes/components/wish_balloon.gd")
 
 ## Bu sahnenin tekrar dinle için ayarladığı satır (çıkışta yalnızca bu temizlenir).
 var _replay_id: String = ""
@@ -117,6 +118,7 @@ var _plot_check_s: float = 0.0
 var _glow_node: Control = null
 var _held_scroll: int = -1
 var _slide_tween: Tween = null
+var _wish_view: Control = null
 
 func _ready() -> void:
 	app.session_timer.limit_reached.connect(_on_limit_reached)
@@ -685,14 +687,61 @@ func _avatar_key() -> String:
 			return str(p["avatar"])
 	return ""
 
-## Ana satırı söyler; patikada yapı varsa bitince "dokun" satırı profile bir kez söylenir.
+## Ana satırı söyler; patikada yapı varsa bitince "dokun" satırı profile bir kez söylenir,
+## ardından Bilge'nin istek balonu belirebilir (B2).
 func _say_entry_line(line: String) -> void:
 	if _landmarks.is_empty():
 		app.narrator.say(line)
 		return
 	await NarrationWait.say(self, app.narrator, line)
-	if is_inside_tree() and app.progress.say_once(app.profile_id, TOUCH_LINE):
-		app.narrator.say(TOUCH_LINE)
+	if not is_inside_tree():
+		return
+	if app.progress.say_once(app.profile_id, TOUCH_LINE):
+		await NarrationWait.say(self, app.narrator, TOUCH_LINE)
+		if not is_inside_tree():
+			return
+	_offer_wish()
+
+# --- B2: Bilge'nin küçük isteği ---
+
+## Kurulmuş ve dokunulabilen bir yapıya dokunmayı ister: oturumda bir kez, inşa sürmüyorken,
+## ön uyarı penceresinde ve süre dolmuşken değil.
+func _offer_wish() -> void:
+	if _wish_view != null or _building or _navigating:
+		return
+	var timer: Node = app.session_timer
+	if not BilgeWish.can_show(app.wish_shown, BreakAdvisor.near_end(timer.remaining_seconds()), timer.is_locked()):
+		return
+	var wish: Dictionary = BilgeWish.pick_path(timer.effective_day(), _wish_toys())
+	if wish.is_empty():
+		return
+	var seg: String = str(wish["target"])
+	app.wish_shown = true
+	_wish_view = WISH_BALLOON.new() as Control
+	_wish_view.set("app", app)
+	add_child(_wish_view)
+	# Sol alt kaydırma okunun sağında.
+	_wish_view.call("setup", wish, str(_landmark_info(seg).get("image", "")), ARROW_SIZE + ARROW_MARGIN * 2.0, ARROW_MARGIN)
+	(_landmarks[seg] as Control).connect("tapped", _on_wish_toy_tapped, CONNECT_ONE_SHOT)
+
+## Patikada kurulmuş, dokunma tepkisi olan yapılar (bölüm sırasıyla); saygılı yapılar istenmez.
+func _wish_toys() -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for s: Dictionary in _segments:
+		var seg: String = str(s["id"])
+		var info: Dictionary = _landmark_info(seg)
+		var steps: Variant = info.get("toy", [])
+		if _landmarks.has(seg) and not bool(info.get("respectful", false)) and steps is Array and not (steps as Array).is_empty():
+			out.append(seg)
+	return out
+
+func _on_wish_toy_tapped() -> void:
+	if _wish_view != null:
+		_wish_view.call("fulfill")
+
+## Balon ve Bilge (bu girişte istek yoksa null).
+func wish_view() -> Control:
+	return _wish_view
 
 ## Patikada görünen yapıların bölüm kimlikleri.
 func landmark_ids() -> PackedStringArray:
