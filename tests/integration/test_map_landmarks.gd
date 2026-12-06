@@ -130,10 +130,10 @@ func test_decor_ignores_input_and_does_not_animate() -> void:
 	for c: Node in d.find_children("*", "Control", true, false):
 		assert_eq((c as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(d.find_children("*", "Label", true, false).size(), 0, "yer tutucuda yazı yok")
-	var before: Vector2 = d.position
-	await wait_seconds(0.4)
-	assert_eq(d.position, before)
-	assert_eq(get_tree().get_processed_tweens().size(), 0, "süslerde tween yok")
+	# Süs düğümlerinde hareket yok: konum, boyut, ölçek, dönüş ve renk süre geçince değişmez.
+	var before: Array = [d.position, d.size, d.scale, d.rotation, d.modulate]
+	await wait_seconds(0.5)
+	assert_eq([d.position, d.size, d.scale, d.rotation, d.modulate], before)
 
 func test_tap_on_zone_over_decor_still_opens_region() -> void:
 	var id: String = _login(1)
@@ -154,3 +154,55 @@ func test_other_profile_gets_own_decor() -> void:
 	_app.select_profile(b)
 	var map: Control = _open(Vector2(1920, 1080))
 	assert_eq((map.call("decor_nodes") as Array).size(), 0)
+
+## landmarks.json'daki bir dersin bütün bölüm kimlikleri (her sınıf).
+func _all_segments(subject: String) -> Array[String]:
+	var out: Array[String] = []
+	var units: Dictionary = _db.landmarks()["units"]
+	for unit_id: String in units:
+		if unit_id.split(".")[1] != subject:
+			continue
+		for i: int in (units[unit_id] as Array).size():
+			out.append("%s#%d" % [unit_id, i + 1])
+	return out
+
+func _unique_keys(subject: String) -> int:
+	var seg: Dictionary = UnitRules.segment_landmarks(_db.landmarks())
+	var set: Dictionary = {}
+	for s: String in _all_segments(subject):
+		set[seg[s]] = true
+	return set.size()
+
+## 4. sınıf ekranı (4:3) için ölçülmüş alt sınır: ders -> en az gösterilen süs.
+const MIN_4_3: Dictionary = {"matematik": 13, "turkce": 12, "hayat_bilgisi": 6, "fen": 8}
+
+func _shown_counts(size: Vector2) -> Dictionary:
+	var map: Control = _open(size)
+	await wait_process_frames(2)
+	var res: Dictionary = {}
+	for subject: String in map.call("visible_subjects"):
+		var zone: Rect2 = _zone_rect(map, subject)
+		var badge: Rect2 = (map.call("region_button", subject) as Control).get_rect()
+		var nodes: Array = map.call("decor_nodes_of", subject)
+		for d: Control in nodes:
+			assert_true(zone.encloses(d.get_rect()), "%s bölgede" % subject)
+			assert_false(badge.intersects(d.get_rect()))
+		res[subject] = nodes.size()
+	return res
+
+func test_full_sets_fit_on_wide_screens_and_measure_4_3() -> void:
+	var id: String = _login(3)
+	var totals: Dictionary = {}
+	for subject: String in ["matematik", "turkce", "hayat_bilgisi", "fen"]:
+		totals[subject] = _unique_keys(subject)
+		for seg: String in _all_segments(subject):
+			_progress.mark_build_shown(id, seg)
+	gut.p("toplam yapı: %s" % str(totals))
+	for size: Vector2 in [Vector2(1920, 1080), Vector2(2400, 1080)]:
+		var counts: Dictionary = await _shown_counts(size)
+		for subject: String in totals:
+			assert_eq(counts[subject], totals[subject], "%s tamamı görünür (%s)" % [subject, size])
+	var c43: Dictionary = await _shown_counts(Vector2(1440, 1080))
+	gut.p("4:3 gösterilen: %s" % str(c43))
+	for subject: String in totals:
+		assert_gte(c43[subject], int(MIN_4_3[subject]), "%s 4:3" % subject)

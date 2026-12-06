@@ -301,7 +301,6 @@ func _place_decor() -> void:
 	var view: Vector2 = size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
 	var avoid: Array[Rect2] = [
 		_tree_button.get_rect().grow(8.0),
-		_tree_zone.get_rect(),
 		# Tekrar dinle (sol üst), albüm ve avatar (sağ üst), istek balonu ve Bilge (sol alt).
 		Rect2(0.0, 0.0, 176.0, 176.0),
 		Rect2(view.x - 320.0, 0.0, 320.0, 176.0),
@@ -314,7 +313,7 @@ func _place_decor() -> void:
 		var zone: Button = _zones[subject] as Button
 		var local: Array[Rect2] = avoid.duplicate()
 		local.append((_buttons[subject] as Button).get_rect().grow(8.0))
-		var slots: Array[Rect2] = MapDecor.slots(keys.size(), zone.get_rect(), local)
+		var slots: Array[Rect2] = MapDecor.slots(keys.size(), zone.get_rect(), local, island_rect().size.x / ISLAND_SIZE.x)
 		var made: Array[Control] = []
 		for i: int in slots.size():
 			var d: Control = _decor_piece(str(keys[i]))
