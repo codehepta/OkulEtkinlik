@@ -144,3 +144,108 @@ func test_content_db_landmarks_reads_and_caches() -> void:
 	assert_true((db.landmarks()["landmarks"] as Dictionary).has("yapi_a"))
 	db.landmarks_path = "res://tests/fixtures/yok.json"
 	assert_true((db.landmarks()["landmarks"] as Dictionary).has("yapi_a"), "önbellekten gelir")
+
+# --- Ek parça kuralları ---
+
+const SEG_LM: Dictionary = {
+	"g1.turkce.u05#1": "kitaplik", "g2.turkce.u04#1": "kitaplik", "g3.turkce.u04#1": "kitaplik",
+	"g2.turkce.u04#2": "okul",
+}
+
+func test_grade_of_segment() -> void:
+	assert_eq(UnitRules.grade_of_segment("g2.turkce.u04#1"), 2)
+	assert_eq(UnitRules.grade_of_segment("g3.fen.u01#2"), 3)
+	assert_eq(UnitRules.grade_of_segment("bozuk"), 1)
+	assert_eq(UnitRules.grade_of_segment("gx.turkce.u01#1"), 1)
+	assert_eq(UnitRules.grade_of_segment(""), 1)
+
+func test_landmark_levels_sorted_unique() -> void:
+	var built: PackedStringArray = PackedStringArray(["g3.turkce.u04#1", "g1.turkce.u05#1", "g2.turkce.u04#2"])
+	assert_eq(UnitRules.landmark_levels("kitaplik", built, SEG_LM), [1, 3] as Array[int])
+	assert_eq(UnitRules.landmark_levels("okul", built, SEG_LM), [2] as Array[int])
+	assert_eq(UnitRules.landmark_levels("yok", built, SEG_LM), [] as Array[int])
+
+func test_addon_grades_first_is_base() -> void:
+	assert_eq(UnitRules.addon_grades([1, 2] as Array[int]), [2] as Array[int])
+	assert_eq(UnitRules.addon_grades([2, 3] as Array[int]), [3] as Array[int])
+	assert_eq(UnitRules.addon_grades([1, 2, 3] as Array[int]), [2, 3] as Array[int])
+	assert_eq(UnitRules.addon_grades([3] as Array[int]), [] as Array[int])
+	assert_eq(UnitRules.addon_grades([] as Array[int]), [] as Array[int])
+
+func test_build_kind_addon_when_lower_grade_built() -> void:
+	var built: PackedStringArray = PackedStringArray(["g1.turkce.u05#1"])
+	assert_eq(UnitRules.build_kind("g2.turkce.u04#1", built, SEG_LM), "addon")
+
+func test_build_kind_base_when_only_this_grade() -> void:
+	var built: PackedStringArray = PackedStringArray(["g2.turkce.u04#1"])
+	assert_eq(UnitRules.build_kind("g2.turkce.u04#1", built, SEG_LM), "base", "kendisi kurulmuş sayılsa da temel")
+	built = PackedStringArray(["g2.turkce.u04#1", "g3.turkce.u04#1"])
+	assert_eq(UnitRules.build_kind("g3.turkce.u04#1", built, SEG_LM), "addon")
+	assert_eq(UnitRules.addon_grades(UnitRules.landmark_levels("kitaplik", built, SEG_LM)), [3] as Array[int])
+
+func test_build_kind_same_grade_other_landmark_is_base() -> void:
+	var built: PackedStringArray = PackedStringArray(["g2.turkce.u04#1"])
+	assert_eq(UnitRules.build_kind("g2.turkce.u04#2", built, SEG_LM), "base")
+
+func test_build_kind_unknown_segment_is_base() -> void:
+	assert_eq(UnitRules.build_kind("g9.x.u01#1", PackedStringArray(), SEG_LM), "base")
+
+func test_segment_landmarks_from_unit_map() -> void:
+	var data: Dictionary = {"units": {
+		"g1.turkce.u05": [{"until": "a", "landmark": "kitaplik"}, {"until": "b", "landmark": "okuma_banki"}],
+		"g2.turkce.u04": [{"until": "c", "landmark": "kitaplik"}],
+		"g2.turkce.u09": "bozuk",
+	}}
+	assert_eq(UnitRules.segment_landmarks(data), {
+		"g1.turkce.u05#1": "kitaplik", "g1.turkce.u05#2": "okuma_banki", "g2.turkce.u04#1": "kitaplik"})
+	assert_eq(UnitRules.segment_landmarks({}), {})
+
+# --- Sessiz tohumlama ---
+
+func _done_set(ids: Array) -> Callable:
+	return func(id: String) -> bool: return ids.has(id)
+
+func test_silent_seed_unknown_done_is_shown() -> void:
+	var r: Dictionary = UnitRules.silent_seed(PackedStringArray(["a#1", "b#1"]), ["a#1"], [], _done_set(["a#1", "b#1"]))
+	assert_eq(r["shown"], ["b#1"], "yalnız bilinmeyen + bitmiş sessiz")
+	assert_eq(r["known"], ["a#1", "b#1"])
+
+func test_silent_seed_known_later_done_not_shown() -> void:
+	var r: Dictionary = UnitRules.silent_seed(PackedStringArray(["a#1", "b#1"]), ["a#1", "b#1"], [], _done_set(["a#1"]))
+	assert_eq(r["shown"], [], "bilinen bölüm sonradan bitti: inşa oynar")
+
+func test_silent_seed_null_known_marks_all_done() -> void:
+	var r: Dictionary = UnitRules.silent_seed(PackedStringArray(["a#1", "b#1", "c#1"]), null, ["z#1"], _done_set(["a#1", "c#1"]))
+	assert_eq(r["shown"], ["z#1", "a#1", "c#1"])
+	assert_eq(r["known"], ["a#1", "b#1", "c#1"])
+
+func test_silent_seed_no_duplicates_and_inputs_untouched() -> void:
+	var known: Array = ["a#1"]
+	var shown: Array = ["b#1"]
+	var r: Dictionary = UnitRules.silent_seed(PackedStringArray(["a#1", "b#1"]), known, shown, _done_set(["a#1", "b#1"]))
+	assert_eq(r["shown"], ["b#1"], "zaten gösterilen tekrarlanmaz")
+	assert_eq(known, ["a#1"])
+	assert_eq(shown, ["b#1"])
+
+# --- Doğrulayıcı: yinelenen ve paylaşılan yapı ---
+
+func test_duplicate_landmark_in_same_grade_subject_is_error() -> void:
+	_data["units"]["g1.turkce.u02"][0]["landmark"] = "yapi_a"
+	assert_gt(_errs(_data).size(), 0, "aynı sınıf+derste yinelenen yapı")
+
+func test_landmark_shared_across_subjects_is_error() -> void:
+	var u: Dictionary = _u2.duplicate(true)
+	u["id"] = "g1.matematik.u02"
+	var units: Dictionary = _unit_map()
+	units[u["id"]] = u
+	_data["units"]["g1.matematik.u02"] = [{"until": "g1.turkce.u02.n04", "landmark": "yapi_a"}]
+	var errs: Array[String] = ContentValidator.validate_landmarks(_data, units, _has_voice)
+	assert_gt(errs.size(), 0, "iki derste paylaşılan yapı")
+
+func test_same_landmark_in_different_grades_same_subject_is_ok() -> void:
+	var u: Dictionary = _u2.duplicate(true)
+	u["id"] = "g2.turkce.u02"
+	var units: Dictionary = _unit_map()
+	units[u["id"]] = u
+	_data["units"]["g2.turkce.u02"] = [{"until": "g1.turkce.u02.n04", "landmark": "yapi_a"}]
+	assert_eq(ContentValidator.validate_landmarks(_data, units, _has_voice), [] as Array[String])

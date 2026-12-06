@@ -1,0 +1,10 @@
+{
+	"landmarks": {
+		"yapi_a": {"image": "landmark.yapi_a", "voice": "vo.yapi.yapi_a", "toy": ["glow"], "respectful": false, "spin": ""},
+		"yapi_m": {"image": "landmark.yapi_m", "voice": "vo.yapi.yapi_m", "toy": ["glow"], "respectful": false, "spin": ""}
+	},
+	"units": {
+		"g1.turkce.u01": [{"until": "g1.turkce.u01.n02", "landmark": "yapi_a"}],
+		"g2.matematik.u01": [{"until": "g2.matematik.u01.n02", "landmark": "yapi_m"}]
+	}
+}

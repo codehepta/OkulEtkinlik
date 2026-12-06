@@ -161,6 +161,8 @@ func _run() -> void:
 	progress.create_profile("avatar.kedi", "Mehmetcan123", 2)
 	await _show("parent_panel", {})
 	await _shot("14j_parent_panel_four_profiles")
+	# --- Motivasyon M2b: ek parça (2. sınıf) ve haritada süsler (profil sınırı için en sonda) ---
+	await _m2b_shots()
 	print("ui_screenshots: %d görüntü -> %s" % [_shots, ProjectSettings.globalize_path(OUT_DIR)])
 	var missing: PackedStringArray = []
 	for k: String in root.get_node("AssetRegistry").missing_keys():
@@ -294,6 +296,46 @@ func _bilge_shots(pid: String) -> void:
 	progress.set_grade(pid, old_grade)
 	_app.select_profile(pid)
 	_app.wish_shown = false
+
+## Profilin `count` bölümünü bitirir ve yapılarını kurulmuş (gösterilmiş) sayar.
+func _finish_segments(pid: String, grade: int, subject: String, count: int) -> void:
+	var progress: Node = root.get_node("Progress")
+	var prof: Dictionary = _profile_of(pid)
+	var nodes: Dictionary = prof["nodes"]
+	var shown: Array = prof.get("landmarks_shown", []) if prof.get("landmarks_shown") is Array else []
+	var segs: Array[Dictionary] = progress.landmark_segments(grade, subject)
+	for i: int in mini(count, segs.size()):
+		for n: String in segs[i]["nodes"]:
+			nodes[n] = {"best_stars": 3, "plays": 1}
+		shown.append(str(segs[i]["id"]))
+	prof["landmarks_shown"] = shown
+
+## Motivasyon M2b: 2. sınıf Türkçe patikasında ek parçalı yapı ve birkaç yapılı harita.
+func _m2b_shots() -> void:
+	var progress: Node = root.get_node("Progress")
+	# Profil sınırı (4) için öncekiler silinir; bu kare en sonda alınır.
+	var ids: Array[String] = []
+	for p: Variant in root.get_node("SaveService").data["profiles"]:
+		ids.append(str((p as Dictionary)["id"]))
+	for id: String in ids:
+		progress.delete_profile(id)
+	# 21: 1. sınıfta kurulan çöp kutusu, 2. sınıfta aynı temanın ünitesi bitince ek parça (flama) alır.
+	var p2: String = progress.create_profile("avatar.kedi", "Zeynep", 2)
+	_finish_segments(p2, 1, "turkce", 2)
+	_finish_segments(p2, 2, "turkce", 1)
+	_app.select_profile(p2)
+	await _show("region_path", {"subject": "turkce"})
+	await _frames(60)
+	await _shot("21_region_path_addon")
+	# 22: 1. sınıf profili, üç dersten kurulmuş birkaç yapı haritada süs olarak.
+	var p1: String = progress.create_profile("avatar.tavsan", "Deniz", 1)
+	_finish_segments(p1, 1, "turkce", 6)
+	_finish_segments(p1, 1, "matematik", 6)
+	_finish_segments(p1, 1, "hayat_bilgisi", 4)
+	_app.select_profile(p1)
+	await _show("world_map", {})
+	await _frames(30)
+	await _shot("22_world_map_landmarks")
 
 func _profile_of(pid: String) -> Dictionary:
 	for p: Variant in root.get_node("SaveService").data["profiles"]:

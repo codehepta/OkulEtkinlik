@@ -34,6 +34,10 @@ const ZONE_RECT: Dictionary = {
 	"hayat_bilgisi": Rect2(0.11, 0.48, 0.38, 0.40),
 	"fen": Rect2(0.51, 0.48, 0.39, 0.40),
 }
+## Adanın yürünebilir üst yüzeyi (kum diski): görsel içinde 0–1 oranıyla elips merkezi ve yarıçapları.
+## Rozet ve ağaç evi bu yüzeyde durur; süsler yalnız bu elipsin içine konur (kıyı, kenar ve deniz dışarıda).
+const SURFACE_CENTER: Vector2 = Vector2(0.50, 0.50)
+const SURFACE_RADII: Vector2 = Vector2(0.40, 0.43)
 const TREE_ZONE: Rect2 = Rect2(0.41, 0.18, 0.18, 0.40)
 const TEXT_COLOR: Color = ClayStyle.INK
 const BADGE_FONT_SIZE: int = 36
@@ -54,6 +58,10 @@ var _avatar_button: Button = null
 var _island: Control = null
 var _busy: bool = false
 var _wish_view: Control = null
+## Tamamlanan yapıların küçük, dokunulamaz süsleri (ders -> yapı anahtarları, landmarks.json sırasıyla).
+var _decor_host: Control = null
+var _decor_keys: Dictionary = {}
+var _decor_nodes: Dictionary = {}
 
 func _ready() -> void:
 	_grade = app.current_grade()
@@ -92,6 +100,15 @@ func _ready() -> void:
 	_tree_button = _badge("agac_ev")
 	_tree_button.pressed.connect(tap_tree_house)
 	add_child(_tree_button)
+
+	# Süsler bölge alanlarının üstünde, rozetlerin altında; girdiyi hiç yakalamaz.
+	_decor_host = Control.new()
+	_decor_host.name = "Decor"
+	_decor_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_decor_host.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_decor_host)
+	move_child(_decor_host, _tree_zone.get_index() + 1)
+	rebuild_decor()
 
 	var replay: Button = (load("res://scenes/components/replay_voice_button.tscn") as PackedScene).instantiate() as Button
 	replay.position = Vector2(24, 24)
@@ -245,6 +262,120 @@ func _layout() -> void:
 		_place_badge(_buttons[subject] as Button, BADGE_ANCHOR[subject], r)
 	_place_zone(_tree_zone, TREE_ZONE, r)
 	_place_badge(_tree_button, TREE_ANCHOR, r)
+	_place_decor()
+
+## Profilin kurulmuş bölümlerinden ders başına yapı anahtarlarını çıkarır ve süsleri yeniden kurar.
+func rebuild_decor() -> void:
+	_decor_keys = _built_landmarks()
+	_place_decor()
+
+## ders -> yapı anahtarları (tekrarsız, landmarks.json sırasıyla). Yapı anahtarı tek derse aittir.
+func _built_landmarks() -> Dictionary:
+	var res: Dictionary = {}
+	var data: Dictionary = app.content.landmarks()
+	var seg_landmark: Dictionary = UnitRules.segment_landmarks(data)
+	var built_by: Dictionary = {}
+	for seg: String in app.progress.landmarks_shown(app.profile_id):
+		var parts: PackedStringArray = seg.split(".")
+		if parts.size() < 2 or not seg_landmark.has(seg):
+			continue
+		var subject: String = parts[1]
+		if not visible_subjects().has(subject):
+			continue
+		var set: Dictionary = built_by.get(subject, {})
+		set[str(seg_landmark[seg])] = true
+		built_by[subject] = set
+	var order: Array = (data.get("landmarks", {}) as Dictionary).keys()
+	for subject: String in built_by:
+		var keys: Array[String] = []
+		for k: Variant in order:
+			if (built_by[subject] as Dictionary).has(k):
+				keys.append(str(k))
+		res[subject] = keys
+	return res
+
+## Süsleri bölge alanlarına dizer; rozet, ağaç ev, köşe düğmeleri ve istek balonu alanı boş kalır.
+func _place_decor() -> void:
+	if _decor_host == null:
+		return
+	for c: Node in _decor_host.get_children():
+		_decor_host.remove_child(c)
+		c.free()
+	_decor_nodes.clear()
+	var view: Vector2 = size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	var avoid: Array[Rect2] = [
+		_tree_button.get_rect().grow(8.0),
+		_tree_zone.get_rect(),
+		# Tekrar dinle (sol üst), albüm ve avatar (sağ üst), istek balonu ve Bilge (sol alt).
+		Rect2(0.0, 0.0, 176.0, 176.0),
+		Rect2(view.x - 320.0, 0.0, 320.0, 176.0),
+		Rect2(0.0, view.y - 390.0, 240.0, 390.0),
+	]
+	# Bütün rozetler her dersin süsü için kaçınılan alandır (komşu bölgenin rozetinin üstüne de binmez).
+	for subject: String in visible_subjects():
+		avoid.append((_buttons[subject] as Button).get_rect().grow(8.0))
+	for subject: String in visible_subjects():
+		var keys: Array = _decor_keys.get(subject, [])
+		if keys.is_empty():
+			continue
+		var slots: Array[Rect2] = MapDecor.slots(keys.size(), decor_area(subject), avoid, island_rect().size.x / ISLAND_SIZE.x, surface_rect())
+		var made: Array[Control] = []
+		for i: int in slots.size():
+			var d: Control = _decor_piece(str(keys[i]))
+			d.position = slots[i].position
+			d.size = slots[i].size
+			_decor_host.add_child(d)
+			made.append(d)
+		_decor_nodes[subject] = made
+
+## Tek süs: yapı görseli, yoksa yazısız renkli kil yer tutucu. Girdiyi yakalamaz, oynamaz.
+func _decor_piece(key: String) -> Control:
+	var tex: Texture2D = AssetRegistry.texture("landmark.%s" % key)
+	var d: Control
+	if tex != null:
+		var tr: TextureRect = TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		d = tr
+	else:
+		var p: Panel = Panel.new()
+		p.add_theme_stylebox_override("panel", ClayStyle.panel_box(AssetPaths.placeholder_color("landmark.%s" % key), 20))
+		d = p
+	d.name = "Decor_%s" % key
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return d
+
+## Dersin süs alanı: adanın kendi çeyreği (Matematik sol üst, Türkçe sağ üst, Hayat Bilgisi sol alt,
+## Fen sağ alt). Yüzey elipsi ve kaçınılan alanlar bunu ayrıca daraltır.
+func decor_area(subject: String) -> Rect2:
+	var r: Rect2 = island_rect()
+	var right: bool = subject == "turkce" or subject == "fen"
+	var bottom: bool = subject == "hayat_bilgisi" or subject == "fen"
+	return Rect2(r.position + Vector2(0.5 if right else 0.0, 0.5 if bottom else 0.0) * r.size, r.size * 0.5)
+
+## Yürünebilir yüzey elipsinin ekrandaki sınır dikdörtgeni.
+func surface_rect() -> Rect2:
+	var r: Rect2 = island_rect()
+	var c: Vector2 = r.position + SURFACE_CENTER * r.size
+	var rad: Vector2 = SURFACE_RADII * r.size
+	return Rect2(c - rad, rad * 2.0)
+
+## Haritadaki süsler (ders sırasıyla).
+func decor_nodes() -> Array[Control]:
+	var out: Array[Control] = []
+	for subject: String in visible_subjects():
+		out.append_array(decor_nodes_of(subject))
+	return out
+
+func decor_nodes_of(subject: String) -> Array[Control]:
+	var out: Array[Control] = []
+	out.assign(_decor_nodes.get(subject, []))
+	return out
+
+## Dersin kurulmuş yapı anahtarları (yerleşemeyenler dahil).
+func decor_keys(subject: String) -> Array:
+	return _decor_keys.get(subject, [])
 
 func _place_zone(c: Control, z: Rect2, r: Rect2) -> void:
 	c.position = r.position + z.position * r.size

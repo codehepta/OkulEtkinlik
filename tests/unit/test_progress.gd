@@ -390,6 +390,32 @@ func test_landmarks_shown() -> void:
 	_p.mark_build_shown(id, "g1.turkce.u02#1")
 	assert_eq(_p.landmarks_shown(id), PackedStringArray(["g1.turkce.u01#1", "g1.turkce.u02#1"]))
 
+func _use_growth() -> void:
+	_db.landmarks_path = "res://tests/fixtures/landmark_growth/landmarks.json"
+	_db.load_all("res://tests/fixtures/landmark_growth")
+	assert_true(_db.errors.is_empty(), str(_db.errors))
+
+const G2M: Array = ["g2.matematik.u01.n01", "g2.matematik.u01.n02"]
+
+func test_growth_m2a_seeded_profile_new_done_segment_is_silent() -> void:
+	_use_growth()
+	var id: String = _p.create_profile("a", "n", 1)
+	# M2a kaydı: yalnız 1. sınıf Türkçe tohumlanmış, landmarks_known yok.
+	var prof: Dictionary = _save.data["profiles"][0]
+	prof["landmarks_shown"] = []
+	prof.erase("landmarks_known")
+	_finish(id, G2M)
+	assert_eq(_p.pending_builds(id, 2, "matematik"), PackedStringArray(), "içerik güncellemesiyle gelen bitmiş bölüm sessiz")
+	assert_true((prof["landmarks_shown"] as Array).has("g2.matematik.u01#1"))
+	assert_true((prof["landmarks_known"] as Array).has("g2.matematik.u01#1"))
+
+func test_growth_known_segment_finished_later_plays() -> void:
+	_use_growth()
+	var id: String = _p.create_profile("a", "n", 1)
+	assert_eq(_p.pending_builds(id, 2, "matematik"), PackedStringArray())
+	_finish(id, G2M)
+	assert_eq(_p.pending_builds(id, 2, "matematik"), PackedStringArray(["g2.matematik.u01#1"]))
+
 func test_say_once() -> void:
 	var id: String = _p.create_profile("a", "n", 1)
 	assert_true(_p.say_once(id, "vo.yapi.ilk"))

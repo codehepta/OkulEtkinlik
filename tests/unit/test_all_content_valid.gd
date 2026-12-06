@@ -37,7 +37,7 @@ func test_real_landmarks_valid() -> void:
 	var voice_lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/voice_lines.tr.json"))
 	var has_vo: Callable = func(k: String) -> bool: return voice_lines.has(k)
 	assert_eq(ContentValidator.validate_landmarks(data, units, has_vo), [] as Array[String])
-	assert_eq((data["landmarks"] as Dictionary).size(), 12)
+	assert_eq((data["landmarks"] as Dictionary).size(), 39, "12 M2a + 27 M2b yapısı")
 	for id: String in data["landmarks"]:
 		assert_true(Strings.has("label.landmark." + id), "etiket eksik: " + id)
 	for k: String in ["vo.yapi.insa", "vo.yapi.alan", "vo.yapi.dokun"]:

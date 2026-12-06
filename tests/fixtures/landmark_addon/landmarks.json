@@ -1,0 +1,13 @@
+{
+	"landmarks": {
+		"bayrak_diregi": {"image": "landmark.bayrak_diregi", "voice": "vo.yapi.bayrak_diregi", "toy": [], "respectful": true, "spin": ""},
+		"kitaplik": {"image": "landmark.kitaplik", "voice": "vo.yapi.kitaplik", "toy": ["glow", "dim"], "respectful": false, "spin": ""}
+	},
+	"units": {
+		"g1.turkce.u03": [{"until": "g1.turkce.u03.n02", "landmark": "bayrak_diregi"}],
+		"g1.turkce.u05": [{"until": "g1.turkce.u05.n02", "landmark": "kitaplik"}],
+		"g2.turkce.u02": [{"until": "g2.turkce.u02.n02", "landmark": "bayrak_diregi"}],
+		"g2.turkce.u04": [{"until": "g2.turkce.u04.n02", "landmark": "kitaplik"}],
+		"g3.turkce.u04": [{"until": "g3.turkce.u04.n02", "landmark": "kitaplik"}]
+	}
+}

@@ -179,10 +179,27 @@ static func validate_landmarks(data: Dictionary, units_by_id: Dictionary, has_vo
 		var voice: String = str((d as Dictionary).get("voice", ""))
 		if voice.is_empty() or not bool(has_voice.call(voice)):
 			errs.append(msg("err.landmarks.voice_missing", {"id": id, "voice": voice}))
+	# Yapı -> kullanıldığı "g<N>.<ders>" ve ders kümeleri.
+	var by_grade_subject: Dictionary = {}
+	var subjects_of: Dictionary = {}
 	for unit_id: String in map:
 		if not units_by_id.has(unit_id):
 			errs.append(msg("err.landmarks.unit_unknown", {"id": unit_id}))
 			continue
+		var parts: PackedStringArray = unit_id.split(".")
+		if parts.size() >= 2 and map[unit_id] is Array:
+			for e0: Variant in map[unit_id]:
+				if not (e0 is Dictionary):
+					continue
+				var lm0: String = str((e0 as Dictionary).get("landmark", ""))
+				var gs: String = "%s.%s" % [parts[0], parts[1]]
+				if not by_grade_subject.has(lm0):
+					by_grade_subject[lm0] = {}
+					subjects_of[lm0] = {}
+				if (by_grade_subject[lm0] as Dictionary).has(gs):
+					errs.append(msg("err.landmarks.duplicate_in_subject", {"id": unit_id, "landmark": lm0, "scope": gs}))
+				(by_grade_subject[lm0] as Dictionary)[gs] = true
+				(subjects_of[lm0] as Dictionary)[parts[1]] = true
 		var ids: PackedStringArray = PackedStringArray()
 		for n: Variant in (units_by_id[unit_id] as Dictionary).get("nodes", []):
 			if n is Dictionary:
@@ -212,4 +229,7 @@ static func validate_landmarks(data: Dictionary, units_by_id: Dictionary, has_vo
 		# Son konum geçersizse (until_missing zaten yazıldı) ikinci hata eklenmez.
 		if last >= 0 and last != ids.size() - 1:
 			errs.append(msg("err.landmarks.until_last", {"id": unit_id}))
+	for lm1: String in subjects_of:
+		if (subjects_of[lm1] as Dictionary).size() > 1:
+			errs.append(msg("err.landmarks.shared_across_subjects", {"landmark": lm1}))
 	return errs

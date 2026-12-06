@@ -326,21 +326,29 @@ func note_bilge_turn(profile_id: String, day: int) -> int:
 func landmark_segments(grade: int, subject: String) -> Array[Dictionary]:
 	return UnitRules.segments_for(content.units(grade, subject), content.landmarks())
 
-## İnşası henüz gösterilmemiş, bitmiş bölüm kimlikleri. landmarks_shown null ise önce o anda
-## bitmiş bütün bölümlerle tohumlanır (eski kayıtta inşa seli olmaz).
+## İnşası henüz gösterilmemiş, bitmiş bölüm kimlikleri. Önce katalog büyümesi sessizce tohumlanır:
+## `landmarks_known`da olmayan (yeni) bölümlerden o anda bitmiş olanlar gösterilmiş sayılır; böylece
+## eski kayıtta ve içerik güncellemesinde inşa seli olmaz. `landmarks_shown` null ise hiçbir bölüm
+## bilinmiyor sayılır (M2a tohumlaması aynı sonucu verir).
 func pending_builds(profile_id: String, grade: int, subject: String) -> PackedStringArray:
 	var p: Dictionary = _profile(profile_id)
 	if p.is_empty():
 		return PackedStringArray()
 	var done: Callable = done_checker(profile_id)
-	if not (p.get("landmarks_shown") is Array):
-		var seeded: Array = []
-		for g: int in [1, 2, 3]:
-			for subj: String in content.subjects_for_grade(g):
-				for s: Dictionary in landmark_segments(g, subj):
-					if UnitRules.is_done(s, done):
-						seeded.append(str(s["id"]))
-		p["landmarks_shown"] = seeded
+	var all_ids: PackedStringArray = PackedStringArray()
+	var finished: Dictionary = {}
+	for g: int in [1, 2, 3]:
+		for subj: String in content.subjects_for_grade(g):
+			for s: Dictionary in landmark_segments(g, subj):
+				all_ids.append(str(s["id"]))
+				finished[str(s["id"])] = UnitRules.is_done(s, done)
+	var seg_done: Callable = func(seg_id: String) -> bool: return bool(finished.get(seg_id, false))
+	var shown_v: Variant = p.get("landmarks_shown")
+	var known_v: Variant = p.get("landmarks_known")
+	var seeded: Dictionary = UnitRules.silent_seed(all_ids, known_v if shown_v is Array else null, shown_v if shown_v is Array else [], seg_done)
+	if not (shown_v is Array) or not (known_v is Array) or seeded["shown"] != shown_v or seeded["known"] != known_v:
+		p["landmarks_shown"] = seeded["shown"]
+		p["landmarks_known"] = seeded["known"]
 		save.save()
 	return UnitRules.pending_builds(landmark_segments(grade, subject), done, p["landmarks_shown"])
 
