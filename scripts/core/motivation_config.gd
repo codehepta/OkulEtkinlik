@@ -52,6 +52,9 @@ const LANDMARK_GAP_PX: int = 300
 const BUILD_TAPS: int = 3
 const BUILD_TAPS_REDUCED: int = 1
 
+## İnşada iki dokunuş arası en kısa süre (sn); daha hızlı dokunuş yok sayılır.
+const BUILD_TAP_GAP_S: float = 0.25
+
 ## Çocuk dokunmazsa inşa bu kadar sn sonra kendiliğinden biter.
 const BUILD_AUTO_S: float = 6.0
 

@@ -67,15 +67,19 @@ func node_state(profile_id: String, node_id: String) -> String:
 	var parts: PackedStringArray = node_id.split(".")
 	if p.is_empty() or parts.size() < 4 or content.node(node_id).is_empty():
 		return "locked"
-	if best_stars(profile_id, node_id) > 0:
+	if node_done(profile_id, node_id):
 		return "done"
 	var seq: Array[String] = _sequence(parts[0], parts[1])
 	var i: int = seq.find(node_id)
 	if i < 0:
 		return "locked"
-	if i == 0 or best_stars(profile_id, seq[i - 1]) > 0:
+	if i == 0 or node_done(profile_id, seq[i - 1]):
 		return "open"
 	return "locked"
+
+## Düğüm tamamlandı mı (en az bir yıldız).
+func node_done(profile_id: String, node_id: String) -> bool:
+	return best_stars(profile_id, node_id) > 0
 
 func best_stars(profile_id: String, node_id: String) -> int:
 	var nodes: Dictionary = _profile(profile_id).get("nodes", {})
@@ -158,7 +162,7 @@ func record_node(profile_id: String, node_id: String, results: Array[RoundResult
 	out["stars"] = stars
 	var unlocked_before: int = decor_unlocked(profile_id).size()
 	var unit: Dictionary = _unit_of(node_id)
-	var was_done: bool = unit.is_empty() or UnitRules.unit_done(unit, _done_for(profile_id))
+	var was_done: bool = unit.is_empty() or UnitRules.unit_done(unit, done_checker(profile_id))
 	var nodes: Dictionary = p["nodes"]
 	var entry: Dictionary = nodes.get(node_id, {"best_stars": 0, "plays": 0})
 	var first_time: bool = int(entry.get("plays", 0)) == 0
@@ -177,7 +181,7 @@ func record_node(profile_id: String, node_id: String, results: Array[RoundResult
 				p["sticker_days"] = {}
 			(p["sticker_days"] as Dictionary)[sticker] = clock.today()
 	# Ünitenin son düğümü ilk kez bitince bir süs açılır (yıldız eşiği yok).
-	var unit_done: bool = not was_done and UnitRules.unit_done(unit, _done_for(profile_id))
+	var unit_done: bool = not was_done and UnitRules.unit_done(unit, done_checker(profile_id))
 	out["unit_done"] = unit_done
 	if unit_done:
 		p["decor_count"] = mini(int(p.get("decor_count", 0)) + 1, decor_items().size())
@@ -306,7 +310,7 @@ func pending_builds(profile_id: String, grade: int, subject: String) -> PackedSt
 	var p: Dictionary = _profile(profile_id)
 	if p.is_empty():
 		return PackedStringArray()
-	var done: Callable = _done_for(profile_id)
+	var done: Callable = done_checker(profile_id)
 	if not (p.get("landmarks_shown") is Array):
 		var seeded: Array = []
 		for g: int in [1, 2, 3]:
@@ -435,7 +439,7 @@ func _review_nodes(profile_id: String, subject: String) -> Array[Dictionary]:
 		return res
 	for u: Dictionary in content.units(int(p.get("grade", 1)), subject):
 		for n: Dictionary in u["nodes"]:
-			if n.has("id") and best_stars(profile_id, str(n["id"])) > 0:
+			if n.has("id") and node_done(profile_id, str(n["id"])):
 				res.append(n)
 	return res
 
@@ -450,9 +454,9 @@ func _unit_of(node_id: String) -> Dictionary:
 			return u
 	return {}
 
-## node_id -> bool: düğümün yıldızı var mı (UnitRules için).
-func _done_for(profile_id: String) -> Callable:
-	return func(node_id: String) -> bool: return best_stars(profile_id, node_id) > 0
+## node_id -> bool: düğüm tamamlandı mı (UnitRules için; patika da kullanır).
+func done_checker(profile_id: String) -> Callable:
+	return func(node_id: String) -> bool: return node_done(profile_id, node_id)
 
 func _profiles() -> Array:
 	return save.data["profiles"]
