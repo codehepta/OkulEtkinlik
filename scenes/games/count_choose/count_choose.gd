@@ -21,6 +21,8 @@ const CHOICE_Y: float = 716.0
 const CHOICE_FONT_SIZE: int = 108
 const HINT_STEP_SECONDS: float = 0.9
 const MAX_VOICED_COUNT: int = 20
+## Hareket azaltılmışken Bilge'nin sayma adımı (zıplama yok, yalnızca ses ritmi).
+const BILGE_REDUCED_STEP_S: float = 0.25
 ## 10'dan çok nesne onluk + birlik olarak dizilir (MAT.1.1.2): üstte 10'luk sıra, altında kalanlar.
 const GROUP_SIZE: int = 10
 ## Onluk / birlik şeritleri: tepsi içinde iki ayrı açık kil şerit.
@@ -352,18 +354,46 @@ func _hint_diff() -> void:
 
 ## İpucu 1: nesneler sırayla zıplar, vo.sayi.<n> okunur.
 func _hint_count_aloud() -> void:
+	await _count_aloud(_items.size(), HINT_STEP_SECONDS, true)
+
+## `total` kadar sayım adımı: i. adımda (i, nesne sayısını aşarsa son nesne) zıplar ve vo.sayi.<i+1>
+## okunur. `stop_when_done` true ise tur bitince durur (ipucu); Bilge açıklaması bitmiş turda da sayar.
+func _count_aloud(total: int, step_s: float, stop_when_done: bool) -> void:
 	_hint_gen += 1
 	var gen: int = _hint_gen
-	for i: int in _items.size():
-		if gen != _hint_gen or _done:
+	for i: int in total:
+		if gen != _hint_gen or (stop_when_done and _done):
 			return
+		var item: Control = _items[mini(i, _items.size() - 1)]
 		if not _reduce_motion():
-			var tw: Tween = _items[i].create_tween()
-			tw.tween_property(_items[i], "scale", Vector2(1.25, 1.25), 0.2)
-			tw.tween_property(_items[i], "scale", Vector2.ONE, 0.2)
+			var tw: Tween = item.create_tween()
+			tw.tween_property(item, "scale", Vector2(1.25, 1.25), 0.2)
+			tw.tween_property(item, "scale", Vector2.ONE, 0.2)
 		if i + 1 <= MAX_VOICED_COUNT:
 			narrator.say("vo.sayi.%d" % (i + 1))
-		await _wait(HINT_STEP_SECONDS)
+		await _wait(step_s)
+
+# ================= Bilge kipi =================
+
+func supports_bilge() -> bool:
+	return _phase == ""
+
+## Bilge nesneleri yavaşça sayar ve tipik yanlış sayıya varır; o seçeneği işaretler. Cevap sayılmaz.
+func bilge_propose() -> void:
+	if _phase != "" or _choices.size() < 2:
+		return
+	var mistake: int = BilgeTurn.count_mistake(_count, _choices)
+	var step_s: float = BILGE_REDUCED_STEP_S if _reduce_motion() else MotivationConfig.BILGE_SLOW_STEP_S
+	await _count_aloud(mistake, step_s, false)
+	var idx: int = _choices.find(mistake)
+	if idx >= 0 and is_instance_valid(_tiles[idx]):
+		_bilge_mark(_tiles[idx])
+
+## Doğru cevaptan sonra bütün nesneler sırayla sayılır (`_done` iken de çalışır).
+func bilge_explain() -> void:
+	if _phase != "":
+		return
+	await _count_aloud(_items.size(), HINT_STEP_SECONDS, false)
 
 ## İpucu 2: doğru seçenek parlar ve otomatik seçilir.
 func _solve() -> void:

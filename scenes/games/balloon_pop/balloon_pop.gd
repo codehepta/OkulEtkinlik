@@ -213,6 +213,26 @@ func show_hint(level: int) -> void:
 	elif level >= 2:
 		_solve()
 
+# --- Bilge kipi ---
+
+func supports_bilge() -> bool:
+	return true
+
+## Bilge tipik işlem hatasının balonunu işaretler ve balon hafifçe sallanır; patlamaz, cevap sayılmaz.
+func bilge_propose() -> void:
+	var idx: int = _values.find(BilgeTurn.arith_mistake(_a, _op, _b, _answer, _values))
+	if idx < 0:
+		return
+	_bilge_mark(_balloons[idx])
+	_sway(_balloons[idx])
+	await _wait(0.3 if _reduce_motion() else MotivationConfig.BILGE_SLOW_STEP_S)
+
+## Toplama/çıkarma ve küçük sayılarda somut model gösterilir; diğerlerinde boş döner.
+func bilge_explain() -> void:
+	if MODEL_OPS.has(_op) and _a <= MODEL_MAX and _b <= MODEL_MAX:
+		_show_model()
+		await _wait(0.4)
+
 ## İpucu 1 (küçük sayılar): toplama → a daire + b kare; çıkarma → a daire, son b tanesi çizili.
 func _show_model() -> void:
 	if _model != null:
