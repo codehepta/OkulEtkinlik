@@ -29,3 +29,16 @@ func test_landmark_x_is_middle_of_gap() -> void:
 	var x: float = PathLayout.landmark_x(1, g[1])
 	var mid: float = (PathLayout.stop_x(1, g[1]) + PathLayout.stop_x(2, g[2])) / 2.0
 	assert_eq(x, mid)
+
+func test_path_y_is_sine_wave_around_base() -> void:
+	assert_eq(PathLayout.path_y(0.0), PathLayout.BASE_Y)
+	for f: float in [0.5, 1.0, 2.25, 7.0]:
+		assert_almost_eq(PathLayout.path_y(f), PathLayout.BASE_Y + sin(f * PathLayout.WAVE) * PathLayout.AMPLITUDE, 0.0001)
+		assert_between(PathLayout.path_y(f), PathLayout.BASE_Y - PathLayout.AMPLITUDE, PathLayout.BASE_Y + PathLayout.AMPLITUDE)
+
+func test_stop_center_uses_gaps_and_wave() -> void:
+	var g: PackedInt32Array = PathLayout.gaps_before(IDS, PackedStringArray(["b"]))
+	for i: int in IDS.size():
+		var c: Vector2 = PathLayout.stop_center(i, g)
+		assert_eq(c, Vector2(PathLayout.stop_x(i, g[i]), PathLayout.path_y(float(i))))
+	assert_eq(PathLayout.stop_center(2, g).x, 260.0 + 2 * 380.0 + float(MotivationConfig.LANDMARK_GAP_PX))

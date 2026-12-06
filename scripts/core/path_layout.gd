@@ -5,10 +5,22 @@ extends RefCounted
 
 const MARGIN: float = 260.0
 const SPACING: float = 380.0
+## Kıvrımlı patikanın dikey sinüsü: orta çizgi, genlik ve durak başına dalga adımı.
+const BASE_Y: float = 520.0
+const AMPLITUDE: float = 200.0
+const WAVE: float = 1.1
 
 ## i. durağın merkez x'i; gap_slots_before = ondan önce biten bölüm sayısı.
 static func stop_x(i: int, gap_slots_before: int) -> float:
 	return MARGIN + i * SPACING + gap_slots_before * float(MotivationConfig.LANDMARK_GAP_PX)
+
+## Patika eğrisinin y'si; f durak sırasıdır, kesirli olabilir (durak arası, yapı aralığı).
+static func path_y(f: float) -> float:
+	return BASE_Y + sin(f * WAVE) * AMPLITUDE
+
+## i. durağın merkezi; gaps = gaps_before sonucu.
+static func stop_center(i: int, gaps: PackedInt32Array) -> Vector2:
+	return Vector2(stop_x(i, gaps[i]), path_y(float(i)))
 
 ## Her durak için kendinden ÖNCE biten bölüm sayısı (bir durak kendi bölümünün sonuysa
 ## boşluk ondan sonraki durağa yansır).

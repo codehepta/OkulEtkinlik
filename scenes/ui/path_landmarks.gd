@@ -3,12 +3,14 @@ extends Node
 ## Eşlenmiş bölümleri ve durak önü boşluklarını hazırlar; ünite tabelalarını, kurulmuş yapıları
 ## (LandmarkToy), o anki bölümün yapım alanını (BuildPlot), bekleyen inşanın akışını ve çocuğun
 ## avatarını patika içeriğine (`content`) koyar; Bilge'nin isteğini (B2) kurulmuş bir yapıya bağlar.
-## region_path'e bağı yalnızca `setup`'ta verilenlerdir: patikanın y eğrisi, kamera (zıpla, kay)
-## ve tekrar dinle satırı. İnşa bitince `build_finished` yayılır; durak vurgusu, giriş yönergesi
-## ve kameranın durağa dönüşü region_path'tedir.
+## region_path'e bağı yalnızca `setup`'ta verilen kamera (zıpla, kay) ve iki sinyaldir: tekrar
+## dinle satırı `replay_line_requested`, inşa bitince `build_finished`; durak vurgusu, giriş
+## yönergesi ve kameranın durağa dönüşü region_path'tedir. Patika geometrisi PathLayout'tadır.
 
 ## İnşa bitti: yapı kuruldu, Bilge adını söyledi, `building()` artık false.
 signal build_finished
+## Tekrar dinle düğmesi bu satırı çalmalı (region_path ayarlar).
+signal replay_line_requested(id: String)
 
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
 const LANDMARK_TOY: PackedScene = preload("res://scenes/components/landmark_toy.tscn")
@@ -33,10 +35,8 @@ var content: Control = null
 var app: Node = null
 var _subject: String = ""
 var _ids: Array[String] = []
-var _path_y: Callable = Callable()
 var _jump_to: Callable = Callable()
 var _slide_to: Callable = Callable()
-var _set_replay: Callable = Callable()
 ## Tabela durağın solunda (durak kenarına bitişik); avatar solunda ve üstünde.
 var _signpost_offset: Vector2 = Vector2.ZERO
 var _avatar_offset: Vector2 = Vector2.ZERO
@@ -61,19 +61,15 @@ var _plot_check_s: float = 0.0
 ## Bilge'nin istek balonu (bu girişte istek yoksa null).
 var _wish_view: Control = null
 
-## region_path bağlar: durak kimlikleri (doldurulmuş, aynı dizi), durak boyu, patikanın y eğrisi
-## `path_y(f: float) -> float` (f durak sırası, kesirli olabilir), kamerayı x'i ortalayacak yere
-## hemen koyan `jump_to(x)`, oraya kaydıran ve await edilebilen `slide_to(x, from_x)`, tekrar
-## dinle satırını ayarlayan `set_replay(id)`.
-func setup(app_node: Node, subject: String, ids: Array[String], stop_size: float, path_y: Callable,
-		jump_to: Callable, slide_to: Callable, set_replay: Callable) -> void:
+## region_path bağlar: durak kimlikleri (doldurulmuş, aynı dizi), durak boyu, kamerayı x'i
+## ortalayacak yere hemen koyan `jump_to(x)` ve oraya kaydıran, await edilebilen `slide_to(x, from_x)`.
+func setup(app_node: Node, subject: String, ids: Array[String], stop_size: float,
+		jump_to: Callable, slide_to: Callable) -> void:
 	app = app_node
 	_subject = subject
 	_ids = ids
-	_path_y = path_y
 	_jump_to = jump_to
 	_slide_to = slide_to
-	_set_replay = set_replay
 	_signpost_offset = Vector2(-stop_size / 2.0 - SIGNPOST_SIZE, -SIGNPOST_SIZE / 2.0)
 	_avatar_offset = Vector2(-stop_size / 2.0 - AVATAR_SIZE, -stop_size / 2.0 - AVATAR_SIZE - 10.0)
 
@@ -93,7 +89,7 @@ func prepare_segments() -> void:
 
 ## i. durağın merkezi (patika içeriğinde); bölüm aralıkları x'e eklenir.
 func stop_center(i: int) -> Vector2:
-	return Vector2(PathLayout.stop_x(i, _gaps[i]), _path_y.call(float(i)))
+	return PathLayout.stop_center(i, _gaps)
 
 ## Durak eşlenmiş bir bölümün son durağı mı (ondan sonra yapı aralığı açılır).
 func ends_segment(node_id: String) -> bool:
@@ -122,7 +118,7 @@ func _gap_center(seg_id: String) -> Variant:
 	var end: int = _ids.find(nodes[nodes.size() - 1])
 	if end < 0:
 		return null
-	return Vector2(PathLayout.landmark_x(end, _gaps[end]), _path_y.call(end + 0.5))
+	return Vector2(PathLayout.landmark_x(end, _gaps[end]), PathLayout.path_y(end + 0.5))
 
 # --- Tabelalar, yapılar ve avatar ---
 
@@ -327,7 +323,7 @@ func play_build(seg: String, focus_x: float) -> void:
 	await _slide_to.call(center.x, focus_x)
 	if not is_inside_tree():
 		return
-	_set_replay.call(BUILD_LINE)
+	replay_line_requested.emit(BUILD_LINE)
 	await NarrationWait.say(self, app.narrator, BUILD_LINE)
 	if not is_inside_tree():
 		return
@@ -354,6 +350,10 @@ func _on_build_completed(seg: String) -> void:
 ## Balon ve Bilge (bu girişte istek yoksa null).
 func wish_view() -> Control:
 	return _wish_view
+
+## Patikada kurulmuş yapı var mı (girişte "dokun" satırı ve istek için).
+func has_landmarks() -> bool:
+	return not _landmarks.is_empty()
 
 ## Patikada görünen yapıların bölüm kimlikleri.
 func landmark_ids() -> PackedStringArray:

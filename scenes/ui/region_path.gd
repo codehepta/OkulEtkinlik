@@ -16,9 +16,9 @@ var _replay_id: String = ""
 const MARGIN: float = PathLayout.MARGIN
 const SPACING: float = PathLayout.SPACING
 const STOP_SIZE: float = 200.0
-const BASE_Y: float = 520.0
-const AMPLITUDE: float = 200.0
-const WAVE: float = 1.1
+## Patika eğrisi PathLayout'ta; istek balonu yerleşim testi bu ikisini buradan okur.
+const BASE_Y: float = PathLayout.BASE_Y
+const AMPLITUDE: float = PathLayout.AMPLITUDE
 const CANVAS: Vector2 = Vector2(1920, 1080)
 const STAR_SIZE: float = 68.0
 ## Yıldızlar durağın altında küçük bir yay çizer; durağın kendi genişliğinde kalır,
@@ -84,7 +84,7 @@ var _arrow_right: Button = null
 var _navigating: bool = false
 var _review_button: Button = null
 ## Bölümler, yapılar, tabelalar, avatar, yapım alanı ve inşa (yardımcı; _ready'de eklenir).
-var _landmarks: PathLandmarks = null
+var _path_landmarks: PathLandmarks = null
 ## Patika içeriği (kaydırılan katman) ve ilk odak x'i.
 var _content: Control = null
 var _focus_x: float = -1.0
@@ -95,10 +95,11 @@ var _slide_tween: Tween = null
 
 func _ready() -> void:
 	app.session_timer.limit_reached.connect(_on_limit_reached)
-	_landmarks = PathLandmarks.new()
-	_landmarks.name = "PathLandmarks"
-	_landmarks.build_finished.connect(_on_build_finished)
-	add_child(_landmarks)
+	_path_landmarks = PathLandmarks.new()
+	_path_landmarks.name = "PathLandmarks"
+	_path_landmarks.build_finished.connect(_on_build_finished)
+	_path_landmarks.replay_line_requested.connect(_set_replay)
+	add_child(_path_landmarks)
 
 func _exit_tree() -> void:
 	if app != null and app.narrator != null:
@@ -119,18 +120,18 @@ func enter(a: Dictionary) -> void:
 		return
 	var highlight: String = str(a.get("highlight", ""))
 	_highlight = highlight if _ids.has(highlight) else ""
-	_landmarks.setup(app, subject, _ids, STOP_SIZE, _path_y, _jump_to, _slide_to, _set_replay)
-	_landmarks.prepare_segments()
+	_path_landmarks.setup(app, subject, _ids, STOP_SIZE, _jump_to, _slide_to)
+	_path_landmarks.prepare_segments()
 	_build()
 	app.audio.play_music("music." + _region)
 	# Yalnızca ilk (geçerli) bekleyen inşa oynar; diğerleri sonraki girişlere kalır.
-	var seg: String = _landmarks.first_playable_build()
+	var seg: String = _path_landmarks.first_playable_build()
 	if seg != "":
-		_landmarks.play_build(seg, _focus_x)
+		_path_landmarks.play_build(seg, _focus_x)
 		return
 	if _focus_x >= 0.0:
 		_jump_to(_focus_x)
-	_landmarks.add_plot()
+	_path_landmarks.add_plot()
 	_start_entry_line()
 
 ## Giriş yönergesi; inşa varsa inşadan sonra söylenir.
@@ -178,7 +179,7 @@ func stop_marked(node_id: String) -> bool:
 
 ## Kilitliyse hafifçe sallanır; açık ya da tamamsa dersi başlatır.
 func tap_stop(node_id: String) -> void:
-	if _navigating or _landmarks.building() or not _states.has(node_id):
+	if _navigating or _path_landmarks.building() or not _states.has(node_id):
 		return
 	if _states[node_id] == "locked":
 		_shake(_buttons[node_id] as Button)
@@ -192,7 +193,7 @@ func review_button() -> Button:
 
 ## Tekrar Bulutu oturumunu başlatır.
 func tap_review() -> void:
-	if _navigating or _landmarks.building() or _review_button == null:
+	if _navigating or _path_landmarks.building() or _review_button == null:
 		return
 	_navigating = true
 	app.goto("lesson", {"review": subject})
@@ -200,13 +201,9 @@ func tap_review() -> void:
 func _on_limit_reached() -> void:
 	app.goto("session_end")
 
-## i. durağın merkezi; bölüm aralıklarını yardımcı bilir.
+## i. durağın merkezi; bölüm aralıklarını (gaps) yardımcı hazırlar.
 func _stop_center(i: int) -> Vector2:
-	return _landmarks.stop_center(i)
-
-## Patika eğrisinin y'si (f durak sırası, kesirli olabilir).
-func _path_y(f: float) -> float:
-	return BASE_Y + sin(f * WAVE) * AMPLITUDE
+	return _path_landmarks.stop_center(i)
 
 func _build() -> void:
 	var bg: Control = _image("region.%s.bg" % _region)
@@ -232,8 +229,8 @@ func _build() -> void:
 	content.add_child(_path_line(points, PATH_BODY, PATH_WIDTH, Vector2.ZERO))
 	content.add_child(_path_line(points, PATH_SHINE, PATH_SHINE_WIDTH, PATH_SHINE_OFFSET))
 
-	_landmarks.content = content
-	_landmarks.add_signposts()
+	_path_landmarks.content = content
+	_path_landmarks.add_signposts()
 	_focus_x = -1.0
 	for i: int in _ids.size():
 		var id: String = _ids[i]
@@ -265,8 +262,8 @@ func _build() -> void:
 	# patikanın başından bütün yolu süpürürdü.
 	if _focus_x < 0.0 and not _ids.is_empty():
 		_focus_x = _stop_center(_ids.size() - 1).x
-	_landmarks.add_landmarks()
-	_landmarks.add_avatar(_open_index(), _highlight)
+	_path_landmarks.add_landmarks()
+	_path_landmarks.add_avatar(_open_index(), _highlight)
 
 	_scroll.get_h_scroll_bar().value_changed.connect(func(_v: float) -> void: _update_arrows())
 	_scroll.get_h_scroll_bar().changed.connect(_on_scroll_bar_changed)
@@ -327,7 +324,7 @@ func _path_points() -> PackedVector2Array:
 		var x1: float = _stop_center(i + 1).x
 		for k: int in PER_STOP:
 			var f: float = float(k) / float(PER_STOP)
-			pts.append(Vector2(lerpf(x0, x1, f), _path_y(i + f)))
+			pts.append(Vector2(lerpf(x0, x1, f), PathLayout.path_y(i + f)))
 	pts.append(_stop_center(_ids.size() - 1))
 	return pts
 
@@ -335,7 +332,7 @@ func _path_points() -> PackedVector2Array:
 func _content_width() -> float:
 	var last: int = _ids.size() - 1
 	var w: float = _stop_center(last).x + MARGIN
-	if _landmarks.ends_segment(_ids[last]):
+	if _path_landmarks.ends_segment(_ids[last]):
 		w += float(MotivationConfig.LANDMARK_GAP_PX)
 	return w
 
@@ -543,7 +540,7 @@ func _open_index() -> int:
 ## Ana satırı söyler; patikada yapı varsa bitince "dokun" satırı profile bir kez söylenir,
 ## ardından Bilge'nin istek balonu belirebilir (B2).
 func _say_entry_line(line: String) -> void:
-	if _landmarks.landmark_ids().is_empty():
+	if not _path_landmarks.has_landmarks():
 		app.narrator.say(line)
 		return
 	await NarrationWait.say(self, app.narrator, line)
@@ -556,46 +553,46 @@ func _say_entry_line(line: String) -> void:
 	# B2: Bilge'nin isteği; sol alt kaydırma okunun sağında, balon Bilge'nin yanında: ikisi de
 	# durak, hale ve yapı bandının (en çok BASE_Y + AMPLITUDE + FOOTPRINT / 2) altında kalır.
 	if not _navigating:
-		_landmarks.offer_wish(self, ARROW_SIZE + ARROW_MARGIN * 2.0, ARROW_MARGIN)
+		_path_landmarks.offer_wish(self, ARROW_SIZE + ARROW_MARGIN * 2.0, ARROW_MARGIN)
 
 # --- Test ve ekran kancaları (yapı ve inşa kancaları yardımcıya iletilir) ---
 
 ## Balon ve Bilge (bu girişte istek yoksa null).
 func wish_view() -> Control:
-	return _landmarks.wish_view()
+	return _path_landmarks.wish_view()
 
 ## Patikada görünen yapıların bölüm kimlikleri.
 func landmark_ids() -> PackedStringArray:
-	return _landmarks.landmark_ids()
+	return _path_landmarks.landmark_ids()
 
 func landmark_toy(id: String) -> Control:
-	return _landmarks.landmark_toy(id)
+	return _path_landmarks.landmark_toy(id)
 
 func signpost_count() -> int:
-	return _landmarks.signpost_count()
+	return _path_landmarks.signpost_count()
 
 func avatar_view() -> Control:
-	return _landmarks.avatar_view()
+	return _path_landmarks.avatar_view()
 
 ## Avatarın durması gereken sol üst köşe (patika içeriğinde).
 func avatar_target() -> Vector2:
-	return _landmarks.avatar_target()
+	return _path_landmarks.avatar_target()
 
 ## Görünür yapım alanı ya da sürmekte olan inşa; yoksa null.
 func build_plot() -> Control:
-	return _landmarks.build_plot()
+	return _path_landmarks.build_plot()
 
 ## İnşa sürüyor mu (durak ve Tekrar Bulutu kilitli).
 func building() -> bool:
-	return _landmarks.building()
+	return _path_landmarks.building()
 
 ## Bu girişte oynayan inşanın bölüm kimliği ("" yoksa).
 func building_segment() -> String:
-	return _landmarks.building_segment()
+	return _path_landmarks.building_segment()
 
 ## İnşaya kamera yumuşak kaydı mı (hareket azaltılınca ya da anim_scale 0 iken false).
 func build_slide_animated() -> bool:
-	return _landmarks.build_slide_animated()
+	return _path_landmarks.build_slide_animated()
 
 func home_button() -> Button:
 	return get_node_or_null("HomeButton") as Button
@@ -609,7 +606,7 @@ func _on_build_finished() -> void:
 	var open_id: String = _ids[open_i]
 	if str(_states.get(open_id, "")) == "open":
 		_highlight_stop(open_id)
-	_landmarks.add_plot()
+	_path_landmarks.add_plot()
 	_start_entry_line()
 	await _slide_to(_stop_center(open_i).x, -1.0)
 
