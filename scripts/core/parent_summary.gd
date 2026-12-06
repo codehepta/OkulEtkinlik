@@ -71,3 +71,30 @@ static func usage(limit_min: int, used_seconds: int, unlocked_today: bool) -> Di
 	res["state"] = "limited"
 	res["left_min"] = ceili(left_s / 60.0)
 	return res
+
+## Çocuğun en küçük sınıfına göre önerilen günlük süre (dk). 1. sınıf ise 15, 2–3 ise 20;
+## liste boşsa 15.
+static func suggested_limit(grades: Array[int]) -> int:
+	if grades.is_empty():
+		return MotivationConfig.SUGGESTED_LIMIT_G1
+	var youngest: int = grades[0]
+	for g: int in grades:
+		youngest = mini(youngest, g)
+	if youngest == 1:
+		return MotivationConfig.SUGGESTED_LIMIT_G1
+	return MotivationConfig.SUGGESTED_LIMIT_G23
+
+## Evde önerisi seçimi: bugün oynanan derslerin ilkinin satırları (yoksa sonraki dersin,
+## hiçbirinde yoksa bütün satırlar) arasından day % aday_sayısı indeksli satır. Aynı gün
+## hep aynı öneri çıkar. rows boşsa {}.
+static func pick_home_activity(rows: Array[Dictionary], subjects_today: PackedStringArray, day: int) -> Dictionary:
+	if rows.is_empty():
+		return {}
+	var candidates: Array[Dictionary] = []
+	for s: String in subjects_today:
+		candidates = rows_of(rows, s)
+		if not candidates.is_empty():
+			break
+	if candidates.is_empty():
+		candidates = rows
+	return candidates[posmod(day, candidates.size())]
