@@ -84,6 +84,25 @@ static func landmark_levels(landmark: String, built: PackedStringArray, seg_land
 	res.sort()
 	return res
 
+## Bütün sınıfların bölüm kimliği -> yapı anahtarı eşlemesi (`landmarks.json` ünite listesinden;
+## kimlik `segments` ile aynı biçimdedir: `<ünite>#<sıra>`).
+static func segment_landmarks(data: Dictionary) -> Dictionary:
+	var res: Dictionary = {}
+	var map: Variant = data.get("units", {})
+	if not (map is Dictionary):
+		return res
+	for unit_id: String in map:
+		var entries: Variant = (map as Dictionary)[unit_id]
+		if not (entries is Array):
+			continue
+		var order: int = 0
+		for e: Variant in entries:
+			if not (e is Dictionary):
+				break
+			order += 1
+			res["%s#%d" % [unit_id, order]] = str((e as Dictionary).get("landmark", ""))
+	return res
+
 ## İlk (en küçük) sınıf temeldir; kalan sınıflar ek parçadır.
 static func addon_grades(levels: Array[int]) -> Array[int]:
 	var res: Array[int] = []

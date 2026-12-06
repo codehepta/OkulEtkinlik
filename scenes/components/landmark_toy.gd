@@ -15,6 +15,7 @@ const VISITOR_SECONDS: float = 0.8
 const VISITOR_STILL_SECONDS: float = 0.6
 const VISITOR_SIZE: float = 96.0
 const ASSET_IMAGE: PackedScene = preload("res://scenes/components/asset_image.tscn")
+const LANDMARK_ADDON: GDScript = preload("res://scenes/components/landmark_addon.gd")
 const LIT_COLOR: Color = Color(1.3, 1.25, 1.0)
 const ACCENT_COLOR: Color = Color(1.3, 1.3, 1.1)
 
@@ -38,6 +39,9 @@ var _image: Control = null
 var _spin_image: Control = null
 var _tween: Tween = null
 var _visitor_node: Control = null
+## Ek parça katmanları (sınıf sırasıyla) ve sınıfları.
+var _addons: Array[Control] = []
+var _addon_grades: Array[int] = []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -77,6 +81,26 @@ func setup(image_key: String, steps: Array, spin_key: String = "", visitors: Pac
 		_spin_image.resized.connect(_center_pivot)
 		add_child(_spin_image)
 		_center_pivot()
+
+## Ek parça katmanlarını kurar (sınıf sırasıyla); öncekiler kalkar. Katmanlar görselin çocuğudur:
+## yapıyla birlikte sallanır ve renklenir, dokunuş almaz.
+func set_addons(grades: Array[int], respectful: bool) -> void:
+	for a: Control in _addons:
+		if is_instance_valid(a):
+			a.queue_free()
+	_addons.clear()
+	_addon_grades = grades.duplicate()
+	if _image == null:
+		_image = $Image as Control
+	for g: int in grades:
+		var layer: Control = LANDMARK_ADDON.new() as Control
+		_image.add_child(layer)
+		layer.call("setup", g, respectful)
+		_addons.append(layer)
+
+## Yapıdaki ek parçaların sınıfları (temel hariç).
+func addon_grades() -> Array[int]:
+	return _addon_grades.duplicate()
 
 func step_index() -> int:
 	return _index

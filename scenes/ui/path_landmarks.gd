@@ -3,6 +3,8 @@ extends Node
 ## Eşlenmiş bölümleri ve durak önü boşluklarını hazırlar; ünite tabelalarını, kurulmuş yapıları
 ## (LandmarkToy), o anki bölümün yapım alanını (BuildPlot), bekleyen inşanın akışını ve çocuğun
 ## avatarını patika içeriğine (`content`) koyar; Bilge'nin isteğini (B2) kurulmuş bir yapıya bağlar.
+## Yapı, kurulmuş sınıflarına göre temel görsel + ek parça katmanlarıyla çizilir; daha küçük sınıfta
+## kurulmuş yapının bölümü bitince inşa "ek parça" akışıyla oynar (tek dokunuş, `vo.yapi.ek_parca`).
 ## region_path'e bağı yalnızca `setup`'ta verilen kamera (zıpla, kay) ve iki sinyaldir: tekrar
 ## dinle satırı `replay_line_requested`, inşa bitince `build_finished`; durak vurgusu, giriş
 ## yönergesi ve kameranın durağa dönüşü region_path'tedir. Patika geometrisi PathLayout'tadır.
@@ -25,6 +27,7 @@ const AVATAR_SIZE: float = 120.0
 const PLOT_SIZE: float = LANDMARK_SIZE
 const AVATAR_HOP_HEIGHT: float = 120.0
 const BUILD_LINE: String = "vo.yapi.insa"
+const ADDON_LINE: String = "vo.yapi.ek_parca"
 ## Ön uyarı denetiminin aralığı (sn): süre azalınca yapım alanı kaldırılır.
 const PLOT_CHECK_S: float = 1.0
 
@@ -45,6 +48,8 @@ var _avatar_offset: Vector2 = Vector2.ZERO
 var _segments: Array[Dictionary] = []
 var _segment_ends: PackedStringArray = PackedStringArray()
 var _gaps: PackedInt32Array = PackedInt32Array()
+## Bütün sınıfların bölüm kimliği -> yapı anahtarı (ek parça seviyeleri için).
+var _seg_landmark: Dictionary = {}
 ## Patikadaki yapılar (bölüm kimliği → LandmarkToy), tabela sayısı ve avatar.
 var _landmarks: Dictionary = {}
 var _signposts: int = 0
@@ -55,6 +60,8 @@ var _pending: PackedStringArray = PackedStringArray()
 var _plot: Control = null
 var _build_node: Control = null
 var _build_seg: String = ""
+## Sürmekte olan inşanın türü: "base" | "addon" (UnitRules.build_kind).
+var _build_kind: String = ""
 var _building: bool = false
 var _build_slide_animated: bool = false
 var _plot_check_s: float = 0.0
@@ -80,6 +87,7 @@ func setup(app_node: Node, subject: String, ids: Array[String], stop_size: float
 func prepare_segments() -> void:
 	_pending = app.progress.pending_builds(app.profile_id, app.current_grade(), _subject)
 	_segments = app.progress.landmark_segments(app.current_grade(), _subject)
+	_seg_landmark = UnitRules.segment_landmarks(app.content.landmarks())
 	_segment_ends = PackedStringArray()
 	for s: Dictionary in _segments:
 		var nodes: PackedStringArray = s["nodes"]
@@ -168,8 +176,25 @@ func _place_landmark(seg_id: String) -> Control:
 	content.add_child(toy)
 	var steps: Array = d.get("toy", []) if d.get("toy") is Array else []
 	toy.call("setup", str(d.get("image", "")), steps, str(d.get("spin", "")), PackedStringArray(Avatars.KEYS))
+	toy.call("set_addons", _addon_grades(seg_id), bool(d.get("respectful", false)))
 	_landmarks[seg_id] = toy
 	return toy
+
+## Bölümün yapısının ek parça sınıfları: yapının bütün sınıflarda kurulmuş bölümlerinden (temel
+## en küçük sınıf); böylece yapı her sınıfın patikasında aynı görünür.
+func _addon_grades(seg_id: String) -> Array[int]:
+	var lm: String = str(_seg_landmark.get(seg_id, ""))
+	var shown: PackedStringArray = app.progress.landmarks_shown(app.profile_id)
+	return UnitRules.addon_grades(UnitRules.landmark_levels(lm, shown, _seg_landmark))
+
+## Ek parçanın büyüyeceği yapı: patikada aynı yapı varsa o; yoksa bölümün aralığına temel yapı
+## animasyonsuz konur (ek parçası henüz yok).
+func _addon_target(seg: String) -> Control:
+	var lm: String = str(_seg_landmark.get(seg, ""))
+	for id: String in _landmarks:
+		if str(_seg_landmark.get(id, "")) == lm:
+			return _landmarks[id] as Control
+	return _place_landmark(seg)
 
 ## Çocuğun avatarı açık durağın (open_i) sol üstünde durur; açık durak bu girişte vurgulanan
 ## (yeni açılan) duraksa önceki duraktan oraya zıplar.
@@ -302,14 +327,21 @@ func first_playable_build() -> String:
 
 ## Bekleyen inşayı oynatır: kamera aralığa kayar (focus_x'ten; < 0 ise doğrudan aralığa konur),
 ## "kuralım" satırı, dokunarak inşa. respectful yapıda satır ve dokunuş yoktur: yapı kayma
-## sürerken belirmeye başlar (~1 sn).
+## sürerken belirmeye başlar (~1 sn). Ek parça inşasında ("addon") alan mevcut yapının üstüne
+## konur, "kuralım" satırı yoktur ve tek dokunuş yeter.
 func play_build(seg: String, focus_x: float) -> void:
 	var info: Dictionary = landmark_info(seg)
-	var center: Vector2 = _gap_center(seg) as Vector2
 	_building = true
 	_build_seg = seg
+	_build_kind = UnitRules.build_kind(seg, app.progress.landmarks_shown(app.profile_id), _seg_landmark)
+	var addon: bool = _build_kind == "addon"
+	var center: Vector2 = _gap_center(seg) as Vector2
+	if addon:
+		var target: Control = _addon_target(seg)
+		if target != null:
+			center = target.position + target.size / 2.0
 	var respectful: bool = bool(info.get("respectful", false))
-	_build_node = _new_plot("build", center)
+	_build_node = _new_plot("addon" if addon else "build", center)
 	_build_node.connect("completed", _on_build_completed.bind(seg), CONNECT_ONE_SHOT)
 	_build_slide_animated = not app.reduce_motion() and app.anim_scale > 0.0
 	# Odak yoksa kayma 0'dan başlamaz: kamera doğrudan aralığa konur.
@@ -317,33 +349,53 @@ func play_build(seg: String, focus_x: float) -> void:
 		_jump_to.call(center.x)
 		_build_slide_animated = false
 	if respectful:
-		_build_node.call("setup", str(info.get("image", "")), true, app.reduce_motion())
+		_start_build_node(info, true)
 		_slide_to.call(center.x, focus_x)
 		return
 	await _slide_to.call(center.x, focus_x)
 	if not is_inside_tree():
 		return
-	replay_line_requested.emit(BUILD_LINE)
-	await NarrationWait.say(self, app.narrator, BUILD_LINE)
-	if not is_inside_tree():
-		return
-	_build_node.call("setup", str(info.get("image", "")), false, app.reduce_motion())
+	if not addon:
+		replay_line_requested.emit(BUILD_LINE)
+		await NarrationWait.say(self, app.narrator, BUILD_LINE)
+		if not is_inside_tree():
+			return
+	_start_build_node(info, false)
 
-## İnşa bitti: kaydedilir, yapı oyuncak olarak kalır, Bilge adını söyler; sonra
-## `build_finished` (region_path durağa döner).
+func _start_build_node(info: Dictionary, respectful: bool) -> void:
+	if _build_kind == "addon":
+		_build_node.call("setup_addon", UnitRules.grade_of_segment(_build_seg), respectful, app.reduce_motion())
+	else:
+		_build_node.call("setup", str(info.get("image", "")), respectful, app.reduce_motion())
+
+## İnşa bitti: kaydedilir, yapı oyuncak olarak kalır, Bilge adını söyler (ek parçada temel yapı
+## yeniden konmaz; aynı yapının patikadaki katmanları yenilenir ve "yeni parça" satırı söylenir);
+## sonra `build_finished` (region_path durağa döner).
 func _on_build_completed(seg: String) -> void:
 	app.progress.mark_build_shown(app.profile_id, seg)
 	if _build_node != null:
 		_build_node.queue_free()
 	_build_node = null
-	_place_landmark(seg)
 	var voice: String = str(landmark_info(seg).get("voice", ""))
+	if _build_kind == "addon":
+		_refresh_addons(str(_seg_landmark.get(seg, "")))
+		voice = ADDON_LINE
+		replay_line_requested.emit(ADDON_LINE)
+	else:
+		_place_landmark(seg)
 	if voice != "":
 		await NarrationWait.say(self, app.narrator, voice)
 		if not is_inside_tree():
 			return
 	_building = false
 	build_finished.emit()
+
+## Patikadaki bu yapının (aynı anahtar) bütün oyuncaklarında ek parça katmanlarını yeniler.
+func _refresh_addons(lm: String) -> void:
+	for id: String in _landmarks:
+		if str(_seg_landmark.get(id, "")) == lm:
+			var respectful: bool = bool(landmark_info(id).get("respectful", false))
+			(_landmarks[id] as Control).call("set_addons", _addon_grades(id), respectful)
 
 # --- Test ve ekran kancaları (region_path aynı adlarla iletir) ---
 

@@ -6,6 +6,9 @@ extends Control
 ## İnşa kipi ("build"): her dokunuşta yapı aşağıdan yukarı bir parça daha görünür (kırpma).
 ## 0,25 sn'den hızlı dokunuş yok sayılır; dokunulmazsa BUILD_AUTO_S sonra kendiliğinden biter.
 ## respectful yapıda dokunuş beklenmez: yapı 1 sn içinde sessizce belirir, kutlama sesi yoktur.
+## Ek parça kipi ("addon"): alan mevcut yapının üstüne konur (kazık ve yığın görünmez); tek dokunuşla
+## ya da BUILD_AUTO_S sonra ek parça katmanı ortasından büyür (hareket azaltılınca anında), sonra
+## kutlama sesi. respectful yapıda ek parça (çiçekler) dokunuşsuz ve sessizce belirir.
 
 signal completed
 
@@ -18,6 +21,9 @@ const HAMMER_WINDOW_S: float = 0.6
 const REVEAL_S: float = 0.2
 ## Kendiliğinden tamamlanınca kalan parçaların hızlı görünme süresi.
 const AUTO_REVEAL_S: float = 0.5
+## Ek parçanın büyüme süresi (tek sefer; hareket azaltılınca anında).
+const ADDON_GROW_S: float = 0.35
+const LANDMARK_ADDON: GDScript = preload("res://scenes/components/landmark_addon.gd")
 ## respectful yapının belirme süresi (1 sn'den kısa).
 const RESPECTFUL_APPEAR_S: float = 0.8
 const DUST_SECONDS: float = 0.5
@@ -28,7 +34,7 @@ var app: Node = AppState
 ## Süre çarpanı (1 = normal): kendiliğinden tamamlanma ve belirme süreleri; testlerde kısaltılır.
 ## Hızlı dokunuş sınırı gerçek zamandır, çarpandan etkilenmez.
 var time_scale: float = 1.0
-## "plot" (yapım alanı) | "build" (inşa). setup'tan önce verilir.
+## "plot" (yapım alanı) | "build" (inşa) | "addon" (ek parça). setup'tan önce verilir.
 var mode: String = "plot"
 
 var _image_key: String = ""
@@ -48,6 +54,7 @@ var _dust: int = 0
 var _plot_image: Control = null
 var _clip: Control = null
 var _building: Control = null
+var _addon: Control = null
 var _tween: Tween = null
 
 func _ready() -> void:
@@ -59,6 +66,8 @@ func _ready() -> void:
 	_clip = $Clip as Control
 	_building = $Clip/Building as Control
 	_building.visible = false
+	# Ek parça mevcut yapının üstünde büyür: kazık ve yığın yapıyı örtmez.
+	_plot_image.visible = mode != "addon"
 	_apply_reveal()
 	gui_input.connect(_on_gui_input)
 
@@ -84,6 +93,20 @@ func setup(image_key: String, respectful: bool, reduce_motion: bool) -> void:
 		_building.visible = false
 	_apply_reveal()
 	_started = true
+
+## Ek parça inşasını başlatır: sınıfın ek parça katmanı (LandmarkAddon) tek dokunuşla büyür.
+func setup_addon(grade: int, respectful: bool, reduce_motion: bool) -> void:
+	mode = "addon"
+	_plot_image.visible = false
+	if _addon == null:
+		_addon = LANDMARK_ADDON.new() as Control
+		add_child(_addon)
+	_addon.call("setup", grade, respectful)
+	_addon.pivot_offset = Vector2(SIZE, SIZE) / 2.0
+	_addon.modulate.a = 0.0 if respectful and not reduce_motion else 1.0
+	setup("", respectful, reduce_motion)
+	_needed = 1
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if respectful else Control.MOUSE_FILTER_STOP
 
 ## Alan dokunuşa hazır mı (inşa kipinde setup'tan sonra).
 func started() -> bool:
@@ -117,8 +140,11 @@ func tap() -> void:
 	_last_tap_ms = now
 	_taps += 1
 	_idle_s = 0.0
-	app.audio.play_sfx("sfx.build_step")
-	_reveal_to(float(_taps) / float(_needed))
+	if mode == "addon":
+		_reveal_to(1.0, ADDON_GROW_S)
+	else:
+		app.audio.play_sfx("sfx.build_step")
+		_reveal_to(float(_taps) / float(_needed))
 	if _taps >= _needed:
 		_finish()
 
@@ -129,13 +155,13 @@ func _on_gui_input(event: InputEvent) -> void:
 		tap()
 
 func _process(delta: float) -> void:
-	if not _started or _complete or mode != "build":
+	if not _started or _complete or mode == "plot":
 		return
 	if _respectful:
 		_appear_s += delta
 		var dur: float = 0.0 if _reduce else RESPECTFUL_APPEAR_S * time_scale
 		var f: float = 1.0 if dur <= 0.0 else clampf(_appear_s / dur, 0.0, 1.0)
-		_building.modulate.a = f
+		(_addon if mode == "addon" else _building).modulate.a = f
 		_target = f
 		_shown = 1.0
 		_apply_reveal()
@@ -186,8 +212,12 @@ func _reveal_to(f: float, base_secs: float = REVEAL_S) -> void:
 		_shown = v
 		_apply_reveal(), _shown, _target, secs)
 
-## Kırpma kutusu alttan _shown kadar yükselir; yapı görseli altta sabit kalır.
+## Kırpma kutusu alttan _shown kadar yükselir; yapı görseli altta sabit kalır. Ek parça kipinde
+## katman _shown ölçeğinde (ortasından) büyür.
 func _apply_reveal() -> void:
+	if _addon != null:
+		_addon.visible = _shown > 0.0
+		_addon.scale = Vector2.ONE * maxf(_shown, 0.01)
 	if _clip == null:
 		return
 	var h: float = SIZE * _shown

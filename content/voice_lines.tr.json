@@ -15048,6 +15048,10 @@
 		"text": "Yaptıklarımıza dokunabilirsin.",
 		"speaker": "BILGE"
 	},
+	"vo.yapi.ek_parca": {
+		"text": "Yapımıza yeni bir parça eklendi!",
+		"speaker": "BILGE"
+	},
 	"vo.yapi.okul_cani": {
 		"text": "Okul çanı! Çan çalınca sesini uzaktan duyarız.",
 		"speaker": "BILGE"

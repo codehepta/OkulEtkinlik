@@ -190,6 +190,16 @@ func test_build_kind_same_grade_other_landmark_is_base() -> void:
 func test_build_kind_unknown_segment_is_base() -> void:
 	assert_eq(UnitRules.build_kind("g9.x.u01#1", PackedStringArray(), SEG_LM), "base")
 
+func test_segment_landmarks_from_unit_map() -> void:
+	var data: Dictionary = {"units": {
+		"g1.turkce.u05": [{"until": "a", "landmark": "kitaplik"}, {"until": "b", "landmark": "okuma_banki"}],
+		"g2.turkce.u04": [{"until": "c", "landmark": "kitaplik"}],
+		"g2.turkce.u09": "bozuk",
+	}}
+	assert_eq(UnitRules.segment_landmarks(data), {
+		"g1.turkce.u05#1": "kitaplik", "g1.turkce.u05#2": "okuma_banki", "g2.turkce.u04#1": "kitaplik"})
+	assert_eq(UnitRules.segment_landmarks({}), {})
+
 # --- Sessiz tohumlama ---
 
 func _done_set(ids: Array) -> Callable:
