@@ -56,6 +56,17 @@ func test_create_up_to_four_profiles() -> void:
 	assert_eq(_p.profiles().size(), 3)
 	assert_ne(_p.create_profile("a", "yeni", 1), "")
 
+func test_delete_profile_erases_its_minutes_but_not_total() -> void:
+	var a: String = _p.create_profile("a", "n1", 1)
+	var b: String = _p.create_profile("a", "n2", 1)
+	_save.data["usage"] = {"day": 100, "seconds": 900, "unlocked_day": -1,
+		"profiles": {a: 600, b: 300}}
+	_p.delete_profile(a)
+	var usage: Dictionary = _save.data["usage"]
+	assert_false((usage["profiles"] as Dictionary).has(a))
+	assert_eq(int(usage["profiles"][b]), 300)
+	assert_eq(int(usage["seconds"]), 900)
+
 func test_first_node_open_others_locked() -> void:
 	var id: String = _p.create_profile("a", "n", 1)
 	assert_eq(_p.node_state(id, N1), "open")

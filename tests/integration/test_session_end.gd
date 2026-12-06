@@ -212,3 +212,11 @@ func test_parent_button_stops_sequence() -> void:
 	await wait_process_frames(6)
 	assert_false(_fake.said.has("vo.oturum.anlat"))
 	assert_eq(_fake.said.filter(func(l: String) -> bool: return l.begins_with("vo.oturum.")).size(), 1, "kapıdan sonra oturum satırı yok")
+
+func test_session_end_opens_panel_today() -> void:
+	_app.goto("session_end", {})
+	await wait_process_frames(2)
+	_screen().open_parent_gate()
+	await wait_process_frames(2)
+	assert_eq(_app.current_scene_name(), "parent_gate")
+	assert_eq(_screen().args["next"]["args"], {"tab": "time", "today": true})

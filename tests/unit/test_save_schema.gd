@@ -25,3 +25,14 @@ func test_heard_entries_become_ints() -> void:
 	var e: Dictionary = SaveSchema.migrate(d)["profiles"][0]["heard"]["vo.genel.ipucu"]
 	assert_typeof(e["n"], TYPE_INT)
 	assert_typeof(e["day"], TYPE_INT)
+
+func test_old_usage_gets_empty_profiles() -> void:
+	var d: Dictionary = {"schema_version": 3, "usage": {"day": 5, "seconds": 7.0, "unlocked_day": -1}}
+	var m: Dictionary = SaveSchema.migrate(d)
+	assert_eq(m["usage"]["profiles"], {})
+	assert_eq(m["usage"]["seconds"], 7)
+
+func test_usage_profiles_become_ints() -> void:
+	var d: Dictionary = {"schema_version": 3, "usage": {"profiles": {"p1": 12.0}}}
+	var m: Dictionary = SaveSchema.migrate(d)
+	assert_typeof(m["usage"]["profiles"]["p1"], TYPE_INT)

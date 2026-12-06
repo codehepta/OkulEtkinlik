@@ -150,7 +150,7 @@ func test_migrate_v1_moves_usage_to_device() -> void:
 	]}
 	var m: Dictionary = SaveSchema.migrate(v1)
 	assert_eq(m["schema_version"], SaveSchema.VERSION)
-	assert_eq(m["usage"], {"day": 50, "seconds": 500, "unlocked_day": 50}, "en son günün saniyeleri toplanır")
+	assert_eq(m["usage"], {"day": 50, "seconds": 500, "unlocked_day": 50, "profiles": {}}, "en son günün saniyeleri toplanır")
 	for p: Dictionary in m["profiles"]:
 		assert_false(p.has("usage"), "profil kullanım kaydı kalkar")
 		assert_eq(p["decor"], {})

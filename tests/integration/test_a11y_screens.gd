@@ -107,6 +107,10 @@ func test_parent_screens() -> void:
 		await _audit("parent_panel", {"tab": tab})
 		assert_eq(_app.current_scene().current_tab(), tab)
 
+func test_first_setup_screen() -> void:
+	_login(1)
+	await _audit("first_setup")
+
 ## Düz yeşil zeminli ekranlar profil ekranlarıyla aynı bulanık ada zeminini kullanır.
 func test_profile_gate_and_result_share_island_backdrop() -> void:
 	var screens: Array = [

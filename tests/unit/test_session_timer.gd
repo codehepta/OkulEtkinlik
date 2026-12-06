@@ -47,6 +47,19 @@ func test_limit_reached_emits_once() -> void:
 	_t.tick(10.0)
 	assert_eq(_emitted, 1)
 
+func test_limit_reached_emits_again_after_limit_raised() -> void:
+	_set_limit(10)
+	_t.start()
+	_t.tick(601.0)
+	assert_eq(_emitted, 1)
+	_set_limit(15)
+	_t.tick(1.0)
+	assert_false(_t.is_locked())
+	assert_eq(_emitted, 1)
+	_t.tick(300.0)
+	assert_true(_t.is_locked())
+	assert_eq(_emitted, 2)
+
 func test_tick_ignored_when_not_started() -> void:
 	_set_limit(10)
 	_t.tick(1000.0)
@@ -181,3 +194,27 @@ func test_used_seconds_and_unlocked_today_for_parent_panel() -> void:
 	_t.clock.fixed_day = 101
 	assert_eq(_t.used_seconds(), 0, "yeni günde kullanım sıfırdır")
 	assert_false(_t.unlocked_today(), "açma yalnızca o güne geçerli")
+
+func test_seconds_counted_per_profile() -> void:
+	_t.start("p1")
+	_t.tick(90.0)
+	_t.stop()
+	_t.start("p2")
+	_t.tick(30.0)
+	assert_eq(_t.used_seconds_of("p1"), 90)
+	assert_eq(_t.used_seconds_of("p2"), 30)
+	assert_eq(_t.used_seconds(), 120)
+	assert_eq(_t.used_seconds_of("p9"), 0)
+
+func test_per_profile_seconds_reset_on_new_day() -> void:
+	_t.start("p1")
+	_t.tick(90.0)
+	_t.clock.fixed_day = 101
+	assert_eq(_t.used_seconds_of("p1"), 0)
+	assert_eq(_t.used_seconds(), 0)
+
+func test_start_without_profile_counts_total_only() -> void:
+	_t.start()
+	_t.tick(10.0)
+	assert_eq(_t.used_seconds(), 10)
+	assert_eq((_save.data["usage"]["profiles"] as Dictionary).size(), 0)

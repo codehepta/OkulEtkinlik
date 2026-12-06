@@ -26,6 +26,8 @@ static func default_settings() -> Dictionary:
 		"vol_sfx": 0.8,
 		"show_text_g1": false,
 		"reduce_motion": false,
+		## Veli ilk kurulumda günlük süreyi seçti mi (profil oluşturunca bir kez sorulur).
+		"limit_chosen": false,
 	}
 
 static func new_save() -> Dictionary:
@@ -37,9 +39,10 @@ static func new_save() -> Dictionary:
 		"profiles": [],
 	}
 
-## Cihaz başına günlük kullanım (bütün profillerin toplamı).
+## Cihaz başına günlük kullanım (bütün profillerin toplamı). "profiles": profil kimliği ->
+## o gün oynanan saniye (int); sınır yine cihaz toplamına uygulanır.
 static func new_usage() -> Dictionary:
-	return {"day": 0, "seconds": 0, "unlocked_day": -1}
+	return {"day": 0, "seconds": 0, "unlocked_day": -1, "profiles": {}}
 
 static func new_profile(id: String, avatar: String, nickname: String, grade: int) -> Dictionary:
 	return {
@@ -128,6 +131,9 @@ static func _fill_defaults(d: Dictionary) -> void:
 	var existing: Variant = d.get("settings")
 	if existing is Dictionary:
 		settings.merge(existing, true)
+		# Eski kayıt: sıfırdan büyük süre ancak velinin seçimi olabilir; ilk kurulum sorulmaz.
+		if not (existing as Dictionary).has("limit_chosen") and int(settings.get("daily_limit_min", 0)) > 0:
+			settings["limit_chosen"] = true
 	d["settings"] = settings
 	if not (d.get("profiles") is Array):
 		d["profiles"] = []
@@ -144,6 +150,11 @@ static func _normalize(d: Dictionary) -> void:
 	_to_int(d, _ROOT_INTS)
 	_to_int(d["settings"], _SETTINGS_INTS)
 	_to_int(d["usage"], _USAGE_INTS)
+	if d["usage"].get("profiles") is Dictionary:
+		var per: Dictionary = d["usage"]["profiles"]
+		for k: Variant in per.keys():
+			if per[k] is float:
+				per[k] = int(per[k])
 	for p: Dictionary in d["profiles"]:
 		_to_int(p, _PROFILE_INTS)
 		if p["nodes"] is Dictionary:

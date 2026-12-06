@@ -64,3 +64,28 @@ func test_usage_locked_when_limit_used() -> void:
 func test_usage_unlocked_today_overrides_lock() -> void:
 	var u: Dictionary = ParentSummary.usage(10, 9999, true)
 	assert_eq(u["state"], "unlocked")
+
+func test_suggested_limit_by_youngest_grade() -> void:
+	var g1: Array[int] = [1]
+	var g312: Array[int] = [3, 1, 2]
+	var g23: Array[int] = [2, 3]
+	var none: Array[int] = []
+	assert_eq(ParentSummary.suggested_limit(g1), 15)
+	assert_eq(ParentSummary.suggested_limit(g312), 15)
+	assert_eq(ParentSummary.suggested_limit(g23), 20)
+	assert_eq(ParentSummary.suggested_limit(none), 15)
+
+func test_pick_home_activity_prefers_subject_played_today() -> void:
+	var rows: Array[Dictionary] = [
+		{"code": "MAT.1", "subject": "matematik", "text": "m1"},
+		{"code": "T.1", "subject": "turkce", "text": "t1"},
+		{"code": "T.2", "subject": "turkce", "text": "t2"},
+	]
+	assert_eq(str(ParentSummary.pick_home_activity(rows, PackedStringArray(["turkce"]), 10)["text"]), "t1")
+	assert_eq(str(ParentSummary.pick_home_activity(rows, PackedStringArray(["turkce"]), 11)["text"]), "t2")
+	assert_eq(str(ParentSummary.pick_home_activity(rows, PackedStringArray(["fen", "matematik"]), 7)["text"]), "m1")
+
+func test_pick_home_activity_falls_back_and_handles_empty() -> void:
+	var rows: Array[Dictionary] = [{"code": "MAT.1", "subject": "matematik", "text": "m1"}]
+	assert_eq(str(ParentSummary.pick_home_activity(rows, PackedStringArray(), 3)["text"]), "m1")
+	assert_eq(ParentSummary.pick_home_activity([] as Array[Dictionary], PackedStringArray(["turkce"]), 3), {})

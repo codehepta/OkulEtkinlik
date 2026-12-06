@@ -28,6 +28,8 @@ func before_each() -> void:
 	_save = load("res://autoload/save_service.gd").new()
 	_save.set_base_dir(SAVE_DIR)
 	_save.load_or_create()
+	# Bu test oyun akışını sınar; ilk kurulum test_first_setup.gd'de.
+	_save.data["settings"]["limit_chosen"] = true
 	_db = load("res://autoload/content_db.gd").new()
 	_db.load_all("res://content")  # gerçek içerik + gerçek docs/curriculum/outcomes.json
 	_progress = load("res://autoload/progress.gd").new()

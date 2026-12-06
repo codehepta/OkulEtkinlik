@@ -35,3 +35,12 @@ const SECONDS_PER_ROUND_EST: int = 45
 
 ## Süre uyarısında turların tahmini süresine eklenen pay (sn) (R6).
 const WARN_MARGIN_S: int = 90
+
+## Veli panelinde önerilen günlük süre (dk): en küçük sınıf 1 ise.
+const SUGGESTED_LIMIT_G1: int = 15
+
+## Veli panelinde önerilen günlük süre (dk): en küçük sınıf 2 veya 3 ise.
+const SUGGESTED_LIMIT_G23: int = 20
+
+## Veli kurulumunda seçilebilen günlük süreler (dk); 0 = Sınırsız, en sonda.
+const SETUP_LIMITS: Array[int] = [10, 15, 20, 30, 0]

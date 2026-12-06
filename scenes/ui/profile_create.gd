@@ -58,6 +58,10 @@ func confirm() -> void:
 		app.goto("profile_select")
 		return
 	app.select_profile(id)
+	# Veli süreyi hiç seçmediyse kapıdan ilk kurulum ekranına; "Geri" haritaya döner.
+	if not bool(app.save.data["settings"].get("limit_chosen", false)):
+		app.goto("parent_gate", {"next": {"scene": "first_setup", "args": {}}, "back": "world_map"})
+		return
 	app.enter_after_profile()
 
 func _show_step(n: int) -> void:

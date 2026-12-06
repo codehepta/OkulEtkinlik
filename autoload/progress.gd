@@ -41,6 +41,11 @@ func delete_profile(id: String) -> void:
 	var i: int = _find(id)
 	if i >= 0:
 		_profiles().remove_at(i)
+		# Aynı kimlik yeniden kullanılırsa silinen çocuğun dakikaları devralınmasın. Cihaz
+		# toplamına (usage.seconds) dokunulmaz: silmek sınırı aşmanın yolu olmamalı.
+		var usage: Variant = save.data.get("usage")
+		if usage is Dictionary and (usage as Dictionary).get("profiles") is Dictionary:
+			((usage as Dictionary)["profiles"] as Dictionary).erase(id)
 		save.save()
 
 func profiles() -> Array[Dictionary]:

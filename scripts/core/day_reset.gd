@@ -13,6 +13,7 @@ static func apply(data: Dictionary, today: int) -> void:
 		if int(u.get("day", 0)) > today:
 			u["day"] = today
 			u["seconds"] = 0
+			u["profiles"] = {}
 		if int(u.get("unlocked_day", -1)) > today:
 			u["unlocked_day"] = -1
 	var profiles: Variant = data.get("profiles")
