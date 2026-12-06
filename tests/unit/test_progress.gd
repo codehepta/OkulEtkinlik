@@ -296,7 +296,11 @@ func test_existing_decor_placement_kept() -> void:
 	var m: Dictionary = SaveSchema.migrate(_save.data)
 	assert_eq(m["profiles"][0]["decor_count"], 1)
 	assert_eq(m["profiles"][0]["decor"], {"decor.test_a": [0.2, 0.3]})
-	assert_true(id != "")
+	_save.data = m
+	assert_true(_p.decor_unlocked(id).has("decor.test_a"), "önceden açılmış süs kilitlenmez")
+	assert_eq(_p.decor_layout(id), {"decor.test_a": Vector2(0.2, 0.3)})
+	_p.place_decor(id, "decor.test_a", Vector2(0.6, 0.4))
+	assert_eq(_p.decor_layout(id), {"decor.test_a": Vector2(0.6, 0.4)})
 
 ## Kayıtlı decor_count 0 ise yıldızdan yeniden hesaplanmaz.
 func test_stored_zero_decor_count_stays_zero() -> void:
@@ -320,8 +324,7 @@ func test_decor_new_keys_and_mark_seen() -> void:
 func _use_landmarks() -> void:
 	_db.landmarks_path = "res://tests/fixtures/landmarks.json"
 	_db.load_all("res://tests/fixtures/landmark_lesson")
-	# Fixture düğümleri tur içermez; yükleyici hata günlüğü yazar, düğümler yine de tutulur.
-	assert_push_error_count(_db.errors.size())
+	assert_true(_db.errors.is_empty(), str(_db.errors))
 
 func _finish(id: String, node_ids: Array) -> void:
 	for n: String in node_ids:
@@ -368,6 +371,9 @@ func test_say_once() -> void:
 	assert_false(_p.say_once(id, "vo.yapi.ilk"))
 	assert_true(_p.say_once(id, "vo.yapi.baska"))
 	assert_false(_p.say_once("yok", "vo.yapi.ilk"))
+	assert_false(_p.say_once(id, "vo.genel.ipucu"), "kısaltılabilir genel satır general_line'a aittir")
+	assert_false(_save.data["profiles"][0]["heard"].has("vo.genel.ipucu"))
+	assert_push_warning_count(1)
 	assert_eq(_p.general_line(id, "vo.genel.ipucu"), "vo.genel.ipucu", "genel satır sayacı etkilenmez")
 	assert_eq(_save.data["profiles"][0]["heard"]["vo.genel.ipucu"]["n"], 1)
 

@@ -336,6 +336,9 @@ func say_once(profile_id: String, line_id: String) -> bool:
 	var p: Dictionary = _profile(profile_id)
 	if p.is_empty():
 		return false
+	if MotivationConfig.SHORTENABLE.has(line_id):
+		push_warning("say_once: %s general_line sayacına aittir" % line_id)
+		return false
 	if not (p.get("heard") is Dictionary):
 		p["heard"] = {}
 	var heard: Dictionary = p["heard"]
