@@ -318,9 +318,7 @@ func _place_decor() -> void:
 		var keys: Array = _decor_keys.get(subject, [])
 		if keys.is_empty():
 			continue
-		var local: Array[Rect2] = avoid
-		var zone: Control = _zones[subject] as Control
-		var slots: Array[Rect2] = MapDecor.slots(keys.size(), decor_area(subject), local, island_rect().size.x / ISLAND_SIZE.x, surface_rect())
+		var slots: Array[Rect2] = MapDecor.slots(keys.size(), decor_area(subject), avoid, island_rect().size.x / ISLAND_SIZE.x, surface_rect())
 		var made: Array[Control] = []
 		for i: int in slots.size():
 			var d: Control = _decor_piece(str(keys[i]))

@@ -37,7 +37,7 @@ Ek notlar:
 | 11 | `vo.yapi.pazar_tezgahi` | `assets/audio/voice/yapi/pazar_tezgahi.wav` | BILGE | Pazar tezgâhı! Sepete meyve ekleyince meyveler çoğalır, çıkarınca azalır. | öğretmen gözden geçirmesi |
 | 12 | `vo.yapi.kumbara` | `assets/audio/voice/yapi/kumbara.wav` | BILGE | Kumbara! Paramızı içinde biriktirip saklarız. | öğretmen gözden geçirmesi |
 | 13 | `vo.yapi.mozaik_duvar` | `assets/audio/voice/yapi/mozaik_duvar.wav` | BILGE | Mozaik duvar! Kare, üçgen ve daire parçalarıyla süslenir. | öğretmen gözden geçirmesi |
-| 14 | `vo.yapi.grafik_panosu` | `assets/audio/voice/yapi/grafik_panosu.wav` | BILGE | Grafik panosu! Sütunlara bakınca hangisinin daha çok olduğunu görürüz. | öğretmen gözden geçirmesi |
+| 14 | `vo.yapi.grafik_panosu` | `assets/audio/voice/yapi/grafik_panosu.wav` | BILGE | Grafik panosu! Meyvelere bakınca hangisinin daha çok olduğunu görürüz. | öğretmen gözden geçirmesi |
 | 15 | `vo.yapi.oyuncak_kale` | `assets/audio/voice/yapi/oyuncak_kale.wav` | BILGE | Oyuncak kale! Küp, silindir ve koni parçalarından kurulur. | öğretmen gözden geçirmesi |
 | 16 | `vo.yapi.terazi` | `assets/audio/voice/yapi/terazi.wav` | BILGE | Terazi! İki kefesi eşit ağırlıkta olunca dengede durur. | öğretmen gözden geçirmesi |
 | 17 | `vo.yapi.bahce_semsiyesi` | `assets/audio/voice/yapi/bahce_semsiyesi.wav` | BILGE | Bahçe şemsiyesi! Dört eş dilimi var, her dilim bir çeyrektir. | öğretmen gözden geçirmesi |

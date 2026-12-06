@@ -187,8 +187,9 @@ func _addon_grades(seg_id: String) -> Array[int]:
 	var shown: PackedStringArray = app.progress.landmarks_shown(app.profile_id)
 	return UnitRules.addon_grades(UnitRules.landmark_levels(lm, shown, _seg_landmark))
 
-## Ek parçanın büyüyeceği yapı: patikada aynı yapı varsa o; yoksa bölümün aralığına temel yapı
-## animasyonsuz konur (ek parçası henüz yok).
+## Ek parçanın büyüyeceği yapı: patikada aynı yapıyı gösteren oyuncak varsa o; yoksa temel yapı
+## animasyonsuz konur. Aynı sınıf ve derste bir yapı iki kez geçemez (doğrulayıcı yasaklar); bu yüzden
+## ek parça inşasında temel yapı normalde her zaman yeni konur, ilk dal savunmacı koddur.
 func _addon_target(seg: String) -> Control:
 	var toys: Array[Control] = _toys_of(str(_seg_landmark.get(seg, "")))
 	return toys[0] if not toys.is_empty() else _place_landmark(seg)
@@ -326,7 +327,7 @@ func first_playable_build() -> String:
 	for seg: String in _pending:
 		if not landmark_info(seg).is_empty() and _gap_center(seg) != null:
 			return seg
-		push_warning("region_path: %s bölümünün yapı verisi ya da yeri yok; inşa atlandı" % seg)
+		push_warning("path_landmarks: %s bölümünün yapı verisi ya da yeri yok; inşa atlandı" % seg)
 		app.progress.mark_build_shown(app.profile_id, seg)
 	return ""
 
