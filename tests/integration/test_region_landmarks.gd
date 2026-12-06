@@ -132,11 +132,17 @@ func test_built_landmark_shown_only_when_done_and_shown() -> void:
 	assert_eq(Array(_screen().landmark_ids()), [SEG_A])
 	assert_not_null(_screen().landmark_toy(SEG_A))
 
-func test_not_done_but_marked_shown_is_not_drawn() -> void:
+## Kurulmuş yapı kaybolmaz: içerik güncellemesi bölüme bitmemiş bir durak eklese de
+## (burada: bölümün bir durağı bitmemiş) inşası gösterilmiş bölümün yapısı çizilir.
+func test_shown_landmark_stays_when_segment_gains_unfinished_node() -> void:
 	var id: String = _login()
-	_progress.mark_build_shown(id, SEG_B)
+	_progress.pending_builds(id, 1, "turkce")
+	_finish(id, [U1N1])
+	_progress.mark_build_shown(id, SEG_A)
 	_open_path()
-	assert_eq(_screen().landmark_ids().size(), 0)
+	assert_eq(Array(_screen().landmark_ids()), [SEG_A])
+	assert_null(_screen().build_plot(), "yapısı olan bölümde yapım alanı yok")
+	assert_false(_screen().building())
 
 func test_no_future_landmark_or_silhouette() -> void:
 	var id: String = _login()
@@ -220,3 +226,24 @@ func test_avatar_visible_in_every_subject() -> void:
 	_login()
 	_app.goto("region_path", {"subject": "matematik"})
 	assert_not_null(_screen().avatar_view())
+
+## Eski kayıt (landmarks_shown alanı yok) ve iki bitmiş bölüm: patikaya girince iki yapı da
+## hazır çizilir, inşa oynamaz, "dokun" satırı bir kez söylenir.
+func test_upgrade_profile_without_landmarks_shown() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2, U2N1, U2N2])
+	var prof: Dictionary = _save.data["profiles"][0]
+	prof.erase("landmarks_shown")
+	assert_null(prof.get("landmarks_shown"))
+	_open_path()
+	assert_false(_screen().building(), "inşa seli yok")
+	assert_eq(_screen().building_segment(), "")
+	var ids: Array = Array(_screen().landmark_ids())
+	ids.sort()
+	assert_eq(ids, [SEG_A, SEG_B])
+	assert_eq(Array(_progress.landmarks_shown(id)), [SEG_A, SEG_B], "tohumlandı")
+	var ok: bool = await wait_until(func() -> bool: return _fake.said.has("vo.yapi.dokun"), 3.0)
+	assert_true(ok)
+	await wait_process_frames(10)
+	assert_eq(_fake.said.count("vo.yapi.dokun"), 1)
+	assert_false(_fake.said.has("vo.yapi.insa"))

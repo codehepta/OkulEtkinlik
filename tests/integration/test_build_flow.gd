@@ -549,3 +549,26 @@ func test_scene_freed_during_landmark_line() -> void:
 	_open_path()
 	assert_false(_screen().building(), "yeniden oynamaz")
 	assert_not_null(_screen().landmark_toy(SEG_A))
+
+## Ders bitmiş (açık ya da vurgulu durak yok), son bölümün inşası bekliyor: kamera patikanın
+## başından (0) bütün yolu süpürmez; kayma aralığa bir ekran içinden başlar ya da hiç olmaz.
+func test_last_segment_build_does_not_sweep_from_start() -> void:
+	var id: String = _login()
+	_finish(id, [U1N1, U1N2, U2N1, U2N2])
+	_progress.mark_build_shown(id, SEG_A)
+	_progress.mark_build_shown(id, SEG_B)
+	_finish(id, [U2N3, U2N4])
+	_app.anim_scale = 1.0
+	_open_path()
+	assert_eq(_screen().building_segment(), SEG_C)
+	assert_eq(_screen().highlighted(), "")
+	var scroll: ScrollContainer = _screen().find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	var samples: Array[int] = []
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 1300:
+		await wait_process_frames(1)
+		samples.append(scroll.scroll_horizontal)
+	var final: int = scroll.scroll_horizontal
+	assert_gt(final, 0, "aralık patikanın sonunda")
+	var lowest: int = samples.min()
+	assert_gte(lowest, final - 960, "kayma aralığa yakın başlar, en çok yarım ekran (en düşük %d, son %d)" % [lowest, final])

@@ -285,6 +285,10 @@ func _build() -> void:
 			content.add_child(row)
 			_stars[id] = row
 		_centers[id] = c
+	# Vurgulu ya da açık durak yoksa (ders bitti) odak son duraktır; yoksa inşa kayması
+	# patikanın başından bütün yolu süpürürdü.
+	if _focus_x < 0.0 and not _ids.is_empty():
+		_focus_x = _stop_center(_ids.size() - 1).x
 	_add_landmarks(content)
 	_add_avatar(content)
 
@@ -583,14 +587,15 @@ func _add_signposts(content: Control) -> void:
 		content.add_child(sign_node)
 		_signposts += 1
 
-## Biten ve inşası gösterilmiş bölümlerin yapılarını aralığa koyar. Yapılar durgundur;
-## bitmemiş bölüm için hiçbir şey (silüet bile) çizilmez.
+## İnşası gösterilmiş bölümlerin yapılarını aralığa koyar (landmarks_shown yalnızca bitmiş
+## bölümlerle dolar). Yapılar durgundur; inşası gösterilmemiş bölüm için hiçbir şey (silüet
+## bile) çizilmez.
 func _add_landmarks(content: Control) -> void:
 	var shown: PackedStringArray = app.progress.landmarks_shown(app.profile_id)
-	var done: Callable = app.progress.done_checker(app.profile_id)
 	for s: Dictionary in _segments:
 		var seg_id: String = str(s["id"])
-		if not shown.has(seg_id) or not UnitRules.is_done(s, done):
+		# Kurulmuş yapı kaybolmaz: içerik güncellemesi bölüme bitmemiş durak eklese de çizilir.
+		if not shown.has(seg_id):
 			continue
 		_place_landmark(content, seg_id)
 
@@ -777,6 +782,10 @@ func _play_build(seg: String) -> void:
 	_build_node = _new_plot("build", center)
 	_build_node.connect("completed", _on_build_completed.bind(seg), CONNECT_ONE_SHOT)
 	_build_slide_animated = not app.reduce_motion() and app.anim_scale > 0.0
+	# Odak yoksa kayma 0'dan başlamaz: kamera doğrudan aralığa konur.
+	if _focus_x < 0.0:
+		_jump_to(center.x)
+		_build_slide_animated = false
 	if respectful:
 		_build_node.call("setup", str(info.get("image", "")), true, app.reduce_motion())
 		_slide_to(center.x, _focus_x)
