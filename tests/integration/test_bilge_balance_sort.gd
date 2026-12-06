@@ -270,9 +270,11 @@ func test_sort_correct_drop_answers_true_and_waits_runner() -> void:
 	assert_eq(_results.size(), 1)
 	assert_eq(_results[0].attempts, 1)
 
-## Sabitlenen davranış: Bilge'nin öğesi başka bir yanlış kutuya bırakılırsa normal yanlıştır ve
-## mevcut geri sekmede olduğu gibi sürüklemenin başladığı yere, Bilge'nin kutusuna geri seker.
-## Oradan yine sürüklenebilir; doğru kutuya bırakılınca tur biter.
+## Sabitlenen davranış: Bilge'nin öğesi Bilge'nin kendi kutusuna bırakılırsa (dokunup bırakmak da
+## öğe o kutunun içinde durduğu için böyle sonuçlanır) kutu dışına bırakmak gibidir: geri döner,
+## cevap sayılmaz. Başka bir yanlış kutuya bırakılırsa normal yanlıştır ve mevcut geri sekmede
+## olduğu gibi sürüklemenin başladığı yere, Bilge'nin kutusuna geri seker. Oradan yine
+## sürüklenebilir; doğru kutuya bırakılınca tur biter.
 func test_sort_other_wrong_bin_bounces_back_to_bilge_bin() -> void:
 	var g: MiniGame = _make("sort_bins", _three_bins(), 3)
 	await g.bilge_propose()
@@ -282,8 +284,12 @@ func test_sort_other_wrong_bin_bounces_back_to_bilge_bin() -> void:
 	var other: int = (right + 2) % 3
 	var view: Control = (g.call("item_views") as Array[Control])[item]
 	var home: Vector2 = view.position
+	g.call("_debug_drop", item, bilge_bin)
+	assert_eq(_answers.size(), 0, "Bilge'nin kutusuna geri bırakmak cevap sayılmaz")
+	assert_eq(g.wrong_count, 0)
+	assert_eq(view.position, home)
 	g.call("_debug_drop", item, other)
-	assert_eq(_answers, [false] as Array[bool])
+	assert_eq(_answers, [false] as Array[bool], "başka yanlış kutu normal yanlıştır")
 	assert_eq(g.wrong_count, 1)
 	assert_eq(_open(g), [item] as Array[int])
 	assert_eq(view.position, home, "Bilge'nin kutusuna geri seker")
@@ -296,6 +302,51 @@ func test_sort_other_wrong_bin_bounces_back_to_bilge_bin() -> void:
 	g.call("_debug_drop", item, right)
 	assert_eq(_answers, [false, true] as Array[bool])
 	assert_eq(_open(g), [] as Array[int])
+
+## Dokunup bırakmak: bırakma noktası öğenin durduğu Bilge kutusudur; cevap sayılmaz (2 kutuda
+## "başka yanlış kutu" yoktur, Bilge'nin kutusu tek yanlış kutudur).
+func test_sort_tap_or_drop_on_bilge_bin_is_not_an_answer() -> void:
+	var g: MiniGame = _make("sort_bins", _odd_even(4), 3)
+	await g.bilge_propose()
+	var item: int = _open(g)[0]
+	var bilge_bin: int = _view_bin(g, item)
+	assert_eq(bilge_bin, (_bin_of(g, item) + 1) % 2)
+	var view: Control = (g.call("item_views") as Array[Control])[item]
+	var home: Vector2 = view.position
+	for k: int in 3:
+		g.call("_debug_drop", item, bilge_bin)
+	assert_eq(_answers.size(), 0)
+	assert_eq(g.attempts, 0)
+	assert_eq(g.wrong_count, 0)
+	assert_eq(_open(g), [item] as Array[int])
+	assert_eq(view.position, home)
+	assert_true(_marked(view))
+	g.call("_debug_drop", item, _bin_of(g, item))
+	assert_eq(_answers, [true] as Array[bool])
+
+## Kutudaki küçük öğe parlarken zıplamaz ve büyümez (ipucu 1 ve Bilge açıklaması, hareket açık).
+func test_sort_glow_keeps_thumb_scale_and_position() -> void:
+	_set_reduce(false)
+	var g: MiniGame = _make("sort_bins", _odd_even(4), 3)
+	await g.bilge_propose()
+	await wait_seconds(0.4)
+	var item: int = _open(g)[0]
+	var view: Control = (g.call("item_views") as Array[Control])[item]
+	var k: float = view.scale.x
+	assert_lt(k, 1.0, "öğe kutuda küçük")
+	var pos: Vector2 = view.global_position
+	g.show_hint(1)
+	await wait_seconds(0.6)
+	assert_gt(view.modulate.r, 1.0, "ipucu 1: öğe parlar")
+	assert_lte(view.scale.x, k * 1.1)
+	assert_almost_eq(view.global_position, pos, Vector2(1, 1), "ipucu 1: öğe zıplamaz")
+	g.call("_debug_drop", item, _bin_of(g, item))
+	await wait_seconds(1.1)
+	pos = view.global_position
+	await g.bilge_explain()
+	await wait_seconds(0.2)
+	assert_lte(view.scale.x, k * 1.1, "açıklama: öğe büyümez")
+	assert_almost_eq(view.global_position, pos, Vector2(1, 1), "açıklama: öğe zıplamaz")
 
 func test_sort_hint_targets_bilge_item() -> void:
 	var g: MiniGame = _make("sort_bins", _odd_even(4), 3)

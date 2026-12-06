@@ -53,6 +53,8 @@ var _drag_offset: Vector2 = Vector2.ZERO
 ## Bilge'nin yanlış kutuya koyduğu öğe (-1: yok). Mantıkta yerleşmemiştir; evi Bilge'nin kutusudur.
 var _bilge_item: int = -1
 var _bilge_mark_view: Control = null
+## Bilge'nin öğeyi koyduğu yanlış kutu (-1: yok).
+var _bilge_bin: int = -1
 
 func setup(params: Dictionary, difficulty_value: int, context: RoundContext) -> void:
 	_init_round(difficulty_value, context)
@@ -206,7 +208,9 @@ func _tap_bin(bin: int) -> void:
 func _drop(item: int, bin: int) -> void:
 	if not _can_input() or item < 0 or item >= _item_views.size() or _placed[item]:
 		return
-	if bin < 0 or bin >= _bin_views.size():
+	# Kutu dışı ya da Bilge'nin öğesi yine Bilge'nin kutusuna (dokunup bırakma dahil): yalnızca
+	# geri döner, cevap sayılmaz.
+	if bin < 0 or bin >= _bin_views.size() or (item == _bilge_item and bin == _bilge_bin):
 		_return_home(item)
 		return
 	if bin == _target[item]:
@@ -251,6 +255,16 @@ func _shrink_to(v: Control, pos: Vector2, animate: bool) -> void:
 	else:
 		v.position = pos
 		v.scale = Vector2(k, k)
+
+## Öğe parlaması: tepsideki tam boy öğe `_glow` ile; kutudaki küçük öğe yalnızca aydınlanır
+## (`_glow` ölçeği mutlak 1.08'e ve pivotu ortaya çeker, küçük öğe zıplayıp büyürdü).
+func _glow_item(item: int) -> void:
+	var v: Control = _item_views[item]
+	if v.scale.x >= 1.0:
+		_glow(v)
+		return
+	var tw: Tween = v.create_tween()
+	tw.tween_property(v, "modulate", Color(1.25, 1.25, 0.9), 0.4)
 
 ## Yanlış kutu ya da kutu dışı: öğe sürüklemenin başladığı yere geri seker. Bilge'nin öğesinin
 ## evi Bilge'nin kutusudur; oraya küçük boyutuyla döner.
@@ -314,7 +328,7 @@ func show_hint(level: int) -> void:
 	if next < 0:
 		return
 	if level == 1:
-		_glow(_item_views[next])
+		_glow_item(next)
 		_glow(_bin_views[_target[next]])
 	elif level >= 2:
 		_auto_complete()
@@ -376,6 +390,7 @@ func bilge_propose() -> void:
 		await _wait(step_s)
 	var v: Control = _item_views[plan.x]
 	_bilge_item = plan.x
+	_bilge_bin = plan.y
 	_item_home[plan.x] = _slot_pos(plan.y, (_contents[plan.y] as Array).size())
 	_shrink_to(v, _item_home[plan.x], true)
 	v.move_to_front()
@@ -388,7 +403,7 @@ func bilge_explain() -> void:
 	if _bilge_item < 0:
 		return
 	var bin: int = _target[_bilge_item]
-	_glow(_item_views[_bilge_item])
+	_glow_item(_bilge_item)
 	_glow(_bin_views[bin])
 	var voice: String = Token.voice_of((_bins[bin] as Dictionary)["label"] as Dictionary)
 	if voice != "":
