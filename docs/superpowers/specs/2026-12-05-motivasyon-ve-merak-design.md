@@ -139,7 +139,7 @@ Hiçbir özellik oturumu uzatmak için tasarlanmaz. Yalnızca oturumu uzattığ�
 - **Uygunluk (durağa bağlı):** Turun Bilge turu olabilmesi için şunların hepsi gerekir:
   - durakta yardımlı tur yok;
   - son iki tur ilk denemede doğru;
-  - çıktının ustalık tahmini ≥ 0,9 ve n ≥ 4 (§3.4'teki +1 kuralıyla aynı dil);
+  - çıktının ustalık tahmini ≥ 0,9 ve n ≥ 3 (§3.4'teki +1 kuralıyla aynı: zorluk artışı da en az 3 tur ister; S14 kararı, 2026-12-06);
   - durakta en az 4 tur var.
 
   Yeniden sorulan (`retry`) tur hiçbir zaman Bilge turu olmaz.
@@ -157,6 +157,14 @@ Hiçbir özellik oturumu uzatmak için tasarlanmaz. Yalnızca oturumu uzattığ�
 - **Bilge'nin asla yanılmadığı yerler:** İpucu, giriş ve çözüm.
 - **Görsel:** Mevcut pozlar kullanılır (`thinking`, `surprised`, `cheer`). Tahta kodla çizilir.
 - **Dayanak:** Protégé etkisi (Chase ve ark. 2009) 5. ve 8. sınıfta bulundu. 6–9 yaşa taşınması bir varsayımdır ve pilotta gözlemle sınanır.
+
+**Uygulama notu (M3, 2026-12-06).** B1 ve B2 şu kararlarla uygulandı:
+- **Bilge turu durağın "son uygun" turudur.** "Son turda" ifadesi, durağın indeksi ≥ 2 olan son uygun turu diye uygulandı. Gerekçe, içerik sayımı (2. ve 3. sınıf Matematik ve Fen Bilimleri, en az 4 turlu 80 durak: 30'u 2., 50'si 3. sınıf): son turu uygun olan 11 durak var (2. sınıfta 4, 3. sınıfta 7) ve bunlardan seçilenler 2. sınıfta 0, 3. sınıfta 4'tür; kesin "son tur" kuralı 2. sınıfta pilotu hiç çalıştırmazdı. İndeksi ≥ 2 olan bir uygun turu bulunan durak 16'dır (2. sınıfta 7, 3. sınıfta 9); seçilenler `fnv1a(durak kimliği) % 3 == 0` ile 7 tanedir: 2. sınıfta 2, 3. sınıfta 5. Kapsam dışı: tahmin kipindeki turlar ve yeniden sorulan turlar. Gözlemde "mutlaka son tur olsun" istenirse tek satırlık değişiklik (`bilge_index`) yeter.
+- **`sort_bins` süzgeci.** Yalnızca Fen Bilimleri'nin madde hâli (katı, sıvı, gaz) kutuları Bilge turu olabilir; diğer sınıflama turlarında Bilge yanılmaz.
+- **Yanlış düzeltme.** Bilge turunda çocuğun ilk yanlışında "Birlikte bakalım." ve ilk ipucu gelir; `sfx.wrong` ve "tekrar dene" çalmaz. İkinci yanlışta çözüm gösterilir, tur yeniden sıraya girmez. "Birlikte bakalım." satırının ardından `vo.genel.cozum` ("Gel, birlikte bakalım…") çalar; sözcükler tekrar eder, öğretmen gözden geçirmesine bırakıldı (105. parti). `RoundResult.bilge` yıldız sayımına girmez. Teşekkür satırı günlük sayıya göre `hay_aksi.1..3` arasında döner (rastgelelik yok). Günde en çok 2 kez.
+- **Seçilen duraklar ve ulaşım (düzeltme, 2026-12-06).** Seçilen 7 durağın hepsi Matematik'tir. Fen Bilimleri `sort_bins` yolu şu an ulaşılamazdır: madde hâli sınıflaması olan tek durak `g3.fen.u04.n01`'in `fnv1a % 3` değeri 2'dir, seçilmez. İlk taslaktaki n ≥ 4 eşiğiyle ünite sırasıyla ilk oynayışta (tekrar oturumu olmadan) 7 durağın yalnızca 4'ü uygundu ve dördü de 3. sınıftaydı. S14 kararıyla (B) eşik n ≥ 3 oldu: ilk oynayışta 5 durak uygundur, biri 2. sınıfta (`g2.matematik.u03.n03`), dördü 3. sınıfta (`g3.matematik.u01.n06`, `u03.n02`, `u03.n04`, `u03.n08`). Kalan iki durak (biri 2. sınıfta `g2.matematik.u03.n09`) yalnızca yeniden oynayışta uygun olur.
+- **Ayar cihaz geneldir.** `settings.bilge_turns_enabled` profile değil cihaza bağlıdır (spec "veli panelinde aç/kapa" diyor, çocuk başına ayrım istemiyor); "Ses ve ekran" sekmesinde yalnızca en az bir profil 2. ya da 3. sınıfsa görünür. Çocuk başına istenirse alan profile taşınır.
+- **B2 hedefleri.** Balon yalnızca haritada ve ders patikasında, oturum başına en çok bir kez (`AppState.wish_shown`) görünür. Bilge figürü yalnızca balonla birlikte belirir (boşta sessiz bir figür yok). Haritada hedefler bölgeler ve Ağaç Evi'dir. Patikada hedef yalnızca kurulmuş, saygı gerektirmeyen (bayrak direği değil) yapı oyuncağıdır; gelecekteki yapı hiçbir zaman gösterilmez. Teşekkür ("Ne güzel oldu!") yalnızca patikada yapı oyuncağına dokunulunca çalar, ardından Bilge çekilir. Balonda ve tahtada yazı yoktur; çocuk dokunmadıkça Bilge konuşmaz.
 
 **B2 — Bilge'nin küçük istekleri** [PSY-M-01, OYN-02, VEL-05, UX-07]
 - Haritada ve patikada Bilge ara sıra sözsüz bir düşünce balonuyla **hemen yapılabilecek** bir şey ister. Örnekler:
@@ -386,3 +394,4 @@ Aşağıdaki satırlar ilk denemedeki doğru içindir. Bütün satırlar öğret
 | S11 | Bilge turu hangi sınıflarda olsun? | Yalnızca 2. ve 3. sınıfta. |
 | **S12** (yeni) | Ön uyarıdan sonra, uyarılan durak bitince ne olsun? | **A (önerilen):** Uyarılan durak son durak olur. Bilge "Bugünlük burada duralım" der ve dinlenme ekranı açılır. Kalan dakikalar sayaçta kalır, sınır uzamaz; başka bir profil ya da sonraki oturum bu süreyi kullanabilir.<br>**B:** Çocuk yeni bir durağa başlayabilir. Süre o durağın ortasında dolabilir. |
 | **S13** (yeni) | Uzun ünitelerde ikinci bir yapı olsun mu? | 8 ve daha fazla duraklı ünitelerde (1. sınıf Türkçe ve Matematik, 2. ve 3. sınıf Matematik), içerikteki konu sınırında ikinci ve ayrı bir yapı olsun. Yapı tahta tahta büyümesin. |
+| **S14** (yeni, M3) | Bilge deneme turu pilotunun erişimi dar kalıyor: ilk oynayışta yalnızca 4 durak (hepsi 3. sınıf Matematik) uygun. Böyle kabul edelim mi, yoksa genişletelim mi? | **A:** Olduğu gibi kalsın.<br>**B:** Ustalık eşiğini n ≥ 3'e indir.<br>**C:** Seçimi her üçüncü yerine her ikinci uygun durağa çıkar (mod 2).<br>**Karar (sahip, 2026-12-06): B.** Eşik zorluk artışının en az tur sayısıyla (3) aynı oldu; ⅓ seçim kuralı korundu. |

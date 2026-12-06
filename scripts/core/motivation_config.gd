@@ -67,3 +67,30 @@ const TOY_MIN_TARGET: int = 128
 
 ## Yapı efektlerinde saniyede en çok yanıp sönme (ışık hassasiyeti sınırı).
 const MAX_FLASH_HZ: int = 3
+
+## Bilge'nin deneme turu: yalnızca bu sınıflarda ve derslerde (ders kodu içerik kimliğindeki gibi).
+const BILGE_GRADES: Array[int] = [2, 3]
+const BILGE_SUBJECTS: PackedStringArray = ["matematik", "fen"]
+
+## Bilge'nin deneme turu yapabildiği şablonlar (Matematik); Fen Bilimleri'nde yalnızca madde hâli
+## kutularıyla sort_bins.
+const BILGE_TEMPLATES: PackedStringArray = ["count_choose", "balloon_pop", "balance"]
+const BILGE_MATTER_BINS: PackedStringArray = ["fen.txt.kati", "fen.txt.sivi", "fen.txt.gaz"]
+
+## Duraktaki en az tur sayısı ve Bilge turunun en küçük sırası (0'dan).
+const BILGE_MIN_ROUNDS: int = 4
+const BILGE_MIN_INDEX: int = 2
+
+## Bilge turu için her çıktı kaydında en az ustalık tahmini ve oynanan tur sayısı.
+## n eşiği zorluk artışının en az tur sayısıyla aynıdır (AdaptiveConfig.MIN_ROUNDS_UP = 3; S14, B).
+const BILGE_MASTERY_AT: float = 0.9
+const BILGE_MASTERY_N: int = 3
+
+## Durakların kimlik özetine göre her MOD'dan biri seçilir (rastgelelik yok).
+const BILGE_SELECT_MOD: int = 3
+
+## Günde en çok bu kadar deneme turu.
+const BILGE_DAILY_MAX: int = 2
+
+## Bilge'nin adım adım çözümünde adımlar arası bekleme (sn).
+const BILGE_SLOW_STEP_S: float = 0.7

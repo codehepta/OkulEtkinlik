@@ -18,6 +18,7 @@ const _SETTINGS_INTS: Array[String] = ["daily_limit_min"]
 const _PROFILE_INTS: Array[String] = ["grade", "created_day", "decor_count", "decor_seen"]
 const _NODE_INTS: Array[String] = ["best_stars", "plays"]
 const _OUTCOME_INTS: Array[String] = ["box", "due", "last_day", "n", "adj"]
+const _BILGE_INTS: Array[String] = ["day", "count"]
 const _HEARD_INTS: Array[String] = ["n", "day"]
 const _USAGE_INTS: Array[String] = ["day", "seconds", "unlocked_day"]
 
@@ -31,6 +32,8 @@ static func default_settings() -> Dictionary:
 		"reduce_motion": false,
 		## Veli ilk kurulumda günlük süreyi seçti mi (profil oluşturunca bir kez sorulur).
 		"limit_chosen": false,
+		## Bilge'nin deneme turu açık mı (veli kapatabilir).
+		"bilge_turns_enabled": true,
 	}
 
 static func new_save() -> Dictionary:
@@ -69,6 +72,8 @@ static func new_profile(id: String, avatar: String, nickname: String, grade: int
 		"decor_seen": 0,
 		## İnşası gösterilmiş bölüm kimlikleri; null = henüz tohumlanmadı.
 		"landmarks_shown": null,
+		## Bilge'nin deneme turu günlük sayacı (BilgeTurn).
+		"bilge_turns": {"day": -1, "count": 0},
 	}
 
 ## Veriyi güncel sürüme taşır. Gelecek sürüm (> VERSION) olduğu gibi döner.
@@ -153,6 +158,8 @@ static func _fill_defaults(d: Dictionary) -> void:
 			var had_count: bool = (p as Dictionary).has("decor_count")
 			var had_seen: bool = (p as Dictionary).has("decor_seen")
 			base.merge(p, true)
+			if not (base["bilge_turns"] is Dictionary):
+				base["bilge_turns"] = {"day": -1, "count": 0}
 			# Yalnızca anahtar yoksa hesaplanır; kayıtlı 0 olduğu gibi kalır.
 			if not had_count:
 				base["decor_count"] = TreeHouseRules.unlocked_count(_total_stars(base), TreeHouseRules.LEGACY_CATALOG)
@@ -182,6 +189,7 @@ static func _normalize(d: Dictionary) -> void:
 				per[k] = int(per[k])
 	for p: Dictionary in d["profiles"]:
 		_to_int(p, _PROFILE_INTS)
+		_to_int(p["bilge_turns"], _BILGE_INTS)
 		if p["nodes"] is Dictionary:
 			for n: Variant in p["nodes"].values():
 				if n is Dictionary:

@@ -19,6 +19,9 @@ const POP_SECONDS: float = 0.1
 ## Doğru sesinin perdesi tur sırasına göre döner (R11); seriyle yükselmez.
 const CORRECT_PITCHES: Array[float] = [1.0, 1.06, 0.95]
 const CHECK_MARK_SIZE: float = 96.0
+## Bilge işareti: öğenin üstüne gelen halka ve tüy.
+const BILGE_MARK_DROP: float = 140.0
+const BILGE_MARK_BOUNCE: float = 14.0
 
 ## Girdi kilitliyken şablon dokunmaları yok saymalıdır.
 var input_locked: bool = false
@@ -39,9 +42,14 @@ var helped: bool = false
 ## bitmesine kadar bekletir (R3).
 var last_praise_id: String = ""
 
+## Bilge kipi: Bilge hatalı bir cevap önerir, çocuk düzeltir. Runner `setup`'tan ÖNCE atar.
+## Açıkken tur biterken övgü söylenmez ve `finished` kendiliğinden yayılmaz (bilge_finish).
+var bilge_mode: bool = false
+
 var _done: bool = false
 var _busy: bool = false
 var _lock_gen: int = 0
+var _bilge_finished: bool = false
 ## Son söylenen övgü satırı (art arda aynısı gelmesin diye turlar arası paylaşılır).
 static var _last_praise: String = ""
 
@@ -59,6 +67,31 @@ static func validate_params(_p: Dictionary) -> Array[String]:
 ## 1. sınıf). Varsayılan: uyaran yok, hemen döner. Çağıran her zaman `await` eder.
 func replay_stimulus() -> void:
 	pass
+
+## Bu şablon Bilge kipini destekler mi? `setup`'tan sonra çağrılır. Varsayılan: hayır.
+func supports_bilge() -> bool:
+	return false
+
+## Bilge'nin hatalı cevabını şablonun içinde yavaşça gösterir (`await` edilir). Cevap sayılmaz:
+## `answered` yaymaz, sayaçları değiştirmez, yanlış sesi çalmaz. Varsayılan: boş.
+func bilge_propose() -> void:
+	pass
+
+## Doğru cevaptan sonra (`_done` iken de) ipucu-1 görselini oynatır (`await` edilir). Varsayılan: boş.
+func bilge_explain() -> void:
+	pass
+
+## Tur doğru cevapla bitti mi? (Bilge kipinde `answered(true)` çok adımlı şablonlarda ara
+## adımlarda da gelir; runner turun bittiğini bununla ayırır.)
+func is_done() -> bool:
+	return _done
+
+## Bilge kipinde turu bitirir; `finished` tur başına yalnızca bir kez yayılır.
+func bilge_finish() -> void:
+	if _bilge_finished:
+		return
+	_bilge_finished = true
+	finished.emit(_make_result())
 
 ## Sürükleme ya da izleme başladığında şablonlar çağırır.
 func _notify_input_started() -> void:
@@ -93,6 +126,7 @@ func _init_round(difficulty_value: int, context: RoundContext) -> void:
 	helped = false
 	_done = false
 	_busy = false
+	_bilge_finished = false
 	input_locked = false
 
 ## Dokunma kabul edilebilir mi?
@@ -172,6 +206,48 @@ func _mark_correct(c: Control) -> void:
 	if p.is_inside_tree():
 		get_tree().create_timer(p.lifetime + 0.1).timeout.connect(p.queue_free)
 
+## Bilge'nin seçtiği öğenin üstüne kodla çizilmiş, yazısız bir işaret koyar (Bilge renginde halka
+## ve küçük tüy). Hareket azaltılmamışsa BILGE_SLOW_STEP_S sürede yukarıdan süzülüp oturur ve
+## hafifçe zıplar; azaltılmışsa anında belirir. Dokunmayı yutmaz, öğeyle birlikte silinir.
+func _bilge_mark(c: Control) -> Control:
+	if c == null or not is_instance_valid(c):
+		return null
+	var mark: Control = Control.new()
+	mark.name = "BilgeMark"
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.size = Vector2(maxf(c.size.x, 96.0), maxf(c.size.y, 96.0))
+	mark.draw.connect(_draw_bilge_mark.bind(mark))
+	c.add_child(mark)
+	mark.queue_redraw()
+	if _reduce_motion():
+		return mark
+	mark.position = Vector2(0.0, -BILGE_MARK_DROP)
+	mark.modulate.a = 0.0
+	var tw: Tween = mark.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(mark, "modulate:a", 1.0, MotivationConfig.BILGE_SLOW_STEP_S * 0.4)
+	tw.tween_property(mark, "position:y", 0.0, MotivationConfig.BILGE_SLOW_STEP_S) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# Süzülme + solma paralel; zıplama bunlardan sonra, kendi aralarında sırayla.
+	tw.chain().set_parallel(false)
+	tw.tween_property(mark, "position:y", -BILGE_MARK_BOUNCE, 0.12) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mark, "position:y", 0.0, 0.18) \
+		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	return mark
+
+func _draw_bilge_mark(mark: Control) -> void:
+	var center: Vector2 = mark.size / 2.0
+	var radius: float = minf(mark.size.x, mark.size.y) / 2.0 - 4.0
+	mark.draw_arc(center, radius, 0.0, TAU, 48, Color(ClayStyle.TEAL, 0.95), 8.0, true)
+	# Sağ üstte küçük tüy: iki yaprak biçimli çokgen ve gövde çizgisi.
+	var base: Vector2 = center + Vector2(radius * 0.7, -radius * 0.7)
+	var feather: PackedVector2Array = PackedVector2Array([
+		base, base + Vector2(10.0, -26.0), base + Vector2(34.0, -44.0),
+		base + Vector2(30.0, -16.0), base + Vector2(14.0, -2.0)])
+	mark.draw_colored_polygon(feather, ClayStyle.TEAL)
+	mark.draw_line(base, base + Vector2(30.0, -40.0), ClayStyle.IVORY, 3.0, true)
+
 ## Bir cevabı işler: sayaçlar, sinyal, kilit ve (tur bittiyse) övgü + finished.
 func _submit_answer(correct: bool, round_done: bool = true) -> void:
 	if _done:
@@ -189,7 +265,10 @@ func _submit_answer(correct: bool, round_done: bool = true) -> void:
 	if correct:
 		# Perde tur sırasına bağlıdır, seri uzadıkça yükselmez (baskı yok).
 		audio.play_sfx("sfx.correct", CORRECT_PITCHES[ctx.round_index % CORRECT_PITCHES.size()])
-	if finishing:
+	if finishing and bilge_mode:
+		# Bilge kipinde övgü söylenmez; tur bilge_finish ile biter.
+		last_praise_id = ""
+	elif finishing:
 		var key: String = PraisePicker.praise_key(ctx.template_id, _praise_mode(), ctx.subject)
 		var line: String = PraisePicker.pick(key, wrong_count, helped, ctx.round_index, _last_praise, ctx.rng)
 		if line != "":
@@ -200,9 +279,9 @@ func _submit_answer(correct: bool, round_done: bool = true) -> void:
 	if not correct:
 		seconds = REDUCED_LOCK_SECONDS if _reduce_motion() else WRONG_LOCK_SECONDS
 	await _wait(seconds)
-	if finishing:
+	if finishing and not bilge_mode:
 		finished.emit(_make_result())
-	elif gen == _lock_gen:
+	elif not finishing and gen == _lock_gen:
 		input_locked = false
 
 func _make_result() -> RoundResult:

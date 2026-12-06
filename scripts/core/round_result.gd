@@ -9,3 +9,5 @@ var outcomes: PackedStringArray = PackedStringArray()
 ## Tur birden çok adımlı mı (her doğru adım answered(true) yayar)? Yıldız hesabında
 ## tur başına en çok 1 yanlış sayılır.
 var multi_step: bool = false
+## Bilge'nin deneme turu mu? Yanlışları yıldızdan düşmez; ustalığa normal işlenir.
+var bilge: bool = false

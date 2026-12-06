@@ -1,0 +1,26 @@
+{
+	"id": "g2.matematik.u03",
+	"grade": 2,
+	"subject": "matematik",
+	"title_key": "fx.unit.u03",
+	"source": { "program": "TEST", "doc": "test.pdf", "page": 1 },
+	"nodes": [
+		{
+			"id": "g2.matematik.u03.n03",
+			"outcomes": ["TEST.1"],
+			"title_key": "fx.node.n03",
+			"intro_voice": "fx.vo.n03.intro",
+			"sticker": "st.matematik.elma",
+			"rounds": [
+				{ "template": "count_choose", "difficulty": 1, "voice": "fx.vo.bilge.r1",
+				  "params": { "item": "item.meyve.elma", "count": 2, "choices": [1, 2, 3] } },
+				{ "template": "count_choose", "difficulty": 1, "voice": "fx.vo.bilge.r2",
+				  "params": { "item": "item.meyve.elma", "count": 3, "choices": [2, 3, 4] } },
+				{ "template": "count_choose", "difficulty": 1, "voice": "fx.vo.bilge.r3",
+				  "params": { "item": "item.meyve.elma", "count": 2, "choices": [1, 2, 3] } },
+				{ "template": "count_choose", "difficulty": 1, "voice": "fx.vo.bilge.r4",
+				  "params": { "item": "item.meyve.elma", "count": 3, "choices": [2, 3, 4] } }
+			]
+		}
+	]
+}

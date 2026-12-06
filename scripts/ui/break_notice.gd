@@ -5,10 +5,15 @@ extends RefCounted
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
 const LINE: String = "vo.mola.birazdan"
 
-static func intro(host: Node, app: Node, intro_id: String) -> void:
+## wait_intro: ön uyarı yoksa giriş satırının bitmesi de beklenir (ardından iş yapan çağıran için,
+## ör. Bilge'nin istek balonu); en çok wait_timeout saniye.
+static func intro(host: Node, app: Node, intro_id: String, wait_intro: bool = false, wait_timeout: float = 6.0) -> void:
 	var timer: Node = app.session_timer
 	if not timer.near_end_due():
-		app.narrator.say(intro_id)
+		if wait_intro:
+			await NarrationWait.say(host, app.narrator, intro_id, wait_timeout)
+		else:
+			app.narrator.say(intro_id)
 		return
 	await NarrationWait.say(host, app.narrator, intro_id)
 	if not is_instance_valid(host) or not host.is_inside_tree() or not timer.near_end_due():

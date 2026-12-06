@@ -40,6 +40,9 @@ var anim_scale: float = 1.0
 ## Ekranların ekleneceği düğüm; boşsa get_tree().root.
 var scene_root: Node = null
 
+## B2: Bilge'nin istek balonu bu oturumda gösterildi mi? Profil seçilince yeni oturum başlar.
+var wish_shown: bool = false
+
 ## Son başarısız goto'nun nedeni (dosya henüz yoksa); hata günlüğünü kirletmez.
 var last_error: String = ""
 
@@ -132,6 +135,7 @@ func current_grade() -> int:
 func select_profile(id: String) -> void:
 	session_timer.stop()
 	profile_id = id
+	wish_shown = false
 	active_grade = 0
 	for p: Dictionary in progress.profiles():
 		if str(p["id"]) == id:

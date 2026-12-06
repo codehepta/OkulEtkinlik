@@ -6,6 +6,12 @@ extends Control
 
 const BreakNotice: GDScript = preload("res://scripts/ui/break_notice.gd")
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
+const WISH_BALLOON: GDScript = preload("res://scenes/components/wish_balloon.gd")
+const INTRO_LINE: String = "vo.genel.harita_giris"
+## Balon giriş satırı bitince belirir; satır bitişi gelmezse en çok bu kadar beklenir.
+const WISH_INTRO_TIMEOUT_S: float = 15.0
+const WISH_MARGIN: float = 24.0
+const TREE_ICON: String = "region.agac_ev.icon"
 
 const SUBJECTS: Array[String] = ["matematik", "turkce", "hayat_bilgisi", "fen"]
 ## map.island görselinin piksel boyutu; rozet konumları bu orana göre hesaplanır.
@@ -47,6 +53,7 @@ var _album_button: Button = null
 var _avatar_button: Button = null
 var _island: Control = null
 var _busy: bool = false
+var _wish_view: Control = null
 
 func _ready() -> void:
 	_grade = app.current_grade()
@@ -108,11 +115,58 @@ func _ready() -> void:
 
 	app.session_timer.limit_reached.connect(_on_limit_reached)
 	app.audio.play_music("music.menu")
-	BreakNotice.intro(self, app, "vo.genel.harita_giris")
+	_intro_then_wish()
 
 func _exit_tree() -> void:
 	if app != null and app.session_timer.limit_reached.is_connected(_on_limit_reached):
 		app.session_timer.limit_reached.disconnect(_on_limit_reached)
+
+# --- B2: Bilge'nin küçük isteği ---
+
+## Giriş satırı (ve gerekirse ön uyarı); balon bu oturumda gösterilebilecekse satır bitince belirir.
+func _intro_then_wish() -> void:
+	if not _wish_allowed():
+		BreakNotice.intro(self, app, INTRO_LINE)
+		return
+	await BreakNotice.intro(self, app, INTRO_LINE, true, WISH_INTRO_TIMEOUT_S)
+	if is_inside_tree() and not _busy and _wish_allowed():
+		_show_wish(BilgeWish.pick_map(app.session_timer.effective_day(), _wish_regions()))
+
+func _wish_allowed() -> bool:
+	var timer: Node = app.session_timer
+	return BilgeWish.can_show(app.wish_shown, BreakAdvisor.near_end(timer.remaining_seconds()), timer.is_locked())
+
+## Profilin sınıfında içeriği olan, haritada görünen ders bölgeleri.
+func _wish_regions() -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for subject: String in visible_subjects():
+		if not app.content.units(_grade, subject).is_empty():
+			out.append(subject)
+	return out
+
+func _show_wish(wish: Dictionary) -> void:
+	if wish.is_empty():
+		return
+	var key: String = TREE_ICON
+	if str(wish["kind"]) == "region":
+		key = "region.%s.icon" % str(app.content.SUBJECT_REGION[str(wish["target"])])
+	app.wish_shown = true
+	_wish_view = WISH_BALLOON.new() as Control
+	_wish_view.set("app", app)
+	add_child(_wish_view)
+	_wish_view.call("setup", wish, key, WISH_MARGIN, WISH_MARGIN)
+
+## Balon ve Bilge (bu girişte istek yoksa null).
+func wish_view() -> Control:
+	return _wish_view
+
+## Çocuk istenen yere gitti: balon teşekkürsüz kalkar.
+func _wish_done(kind: String, target: String) -> void:
+	if _wish_view == null:
+		return
+	var w: Dictionary = _wish_view.call("wish")
+	if str(w.get("kind", "")) == kind and str(w.get("target", "")) == target:
+		_wish_view.call("remove_balloon")
 
 ## Altyazı balonu üstte, kartların arasındaki şeritte.
 func subtitle_placement() -> String:
@@ -153,6 +207,7 @@ func tap_region(subject: String) -> void:
 	if _busy or region_hidden(subject):
 		return
 	_busy = true
+	_wish_done("region", subject)
 	var region: String = app.content.SUBJECT_REGION[subject]
 	await NarrationWait.say(self, app.narrator, "vo.bolge.%s" % region)
 	if is_inside_tree():
@@ -163,6 +218,7 @@ func tap_tree_house() -> void:
 	if _busy:
 		return
 	_busy = true
+	_wish_done("tree_house", "")
 	await NarrationWait.say(self, app.narrator, "vo.bolge.agac_ev")
 	if is_inside_tree():
 		app.goto("tree_house")
