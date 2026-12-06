@@ -80,12 +80,12 @@ Yerel üretilen görsellerin kaynağı (model, tohum, prompt): `docs/assets/imag
 | 099 | Görsel düzeltmeleri 3: ikinci içerik denetiminin görsel bulguları (65 öğe; 5'i Blender) | Yüksek | ✅ Tamam (Z-Image, Blender; 22 görseli Emrah Gemini ile üretti; 2026-10-19) |
 | 100 | Görsel düzeltmeleri 4: üçüncü içerik denetiminin görsel bulguları (53 öğe; 9'u Blender) | Yüksek | ✅ Tamam (Z-Image, ERNIE, Blender; 1 görseli Emrah Gemini ile üretti; 2026-10-28) |
 | 101 | Motivasyon M1 seslendirmesi: övgü, yıldız, çıkartma, mola, oturum sonu (77 satır) + kısaltılmış 2 giriş + Harf Vadisi müzik notu | Orta | ⏳ Bekliyor (sahip onayı) |
-| 102 | Motivasyon M2a: ada yapıları pilotu görselleri (12 yapı, rüzgârgülü kanatları, yapım alanı, tabela; 15 sprite) | Orta | ⏳ Bekliyor (sahip onayı) |
-| 103 | Motivasyon M2a: Ağaç Evi ikinci süs grubu (18 yeni süs) | Düşük | ⏳ Bekliyor (sahip onayı) |
+| 102 | Motivasyon M2a: ada yapıları pilotu görselleri (12 yapı, rüzgârgülü kanatları, yapım alanı, tabela; 15 sprite) | Orta | ✅ Tamam (ERNIE kil + gerçekçi adaylar, Emrah seçti; 2026-12-07) |
+| 103 | Motivasyon M2a: Ağaç Evi ikinci süs grubu (18 yeni süs) | Düşük | ✅ Tamam (ERNIE kil + gerçekçi adaylar, Emrah seçti; 2026-12-07) |
 | 104 | Motivasyon M2a: ada yapıları seslendirmesi (15 `vo.yapi.*` + `vo.genel.agac_ev_sakin`, 16 satır; 12'si öğretmen gözden geçirmesi bekler) | Orta | ⏳ Bekliyor (sahip onayı) |
 | 105 | Motivasyon M3: Bilge'nin deneme turları ve istekleri seslendirmesi (6 `vo.bilge.deneme.*` + 4 `vo.bilge.istek.*`, 10 satır; 2'si öğretmen gözden geçirmesi bekler) | Orta | ⏳ Bekliyor (sahip onayı) |
 | 106 | Motivasyon M2a: ses efektleri (inşa sesleri + 12 oyuncak sesi, 15 efekt; CC0 ya da kodla üretilmiş) | Düşük | ✅ Tamam (earshot + Kenney CC0; dinleme kontrollü, Emrah seçti; 2026-12-06) |
-| 107 | Motivasyon M2b: ada yapıları, bütün bölgeler (27 yapı sprite'ı; Hayat Bilgisi 6, Matematik 13, Fen Bilimleri 8; ek parçalar kodla çizilir) | Orta | ⏳ Bekliyor (sahip onayı) |
+| 107 | Motivasyon M2b: ada yapıları, bütün bölgeler (27 yapı sprite'ı; Hayat Bilgisi 6, Matematik 13, Fen Bilimleri 8; ek parçalar kodla çizilir) | Orta | ✅ Tamam (ERNIE; ilk yardım çantası Abacus/Gemini; Emrah seçti; 2026-12-07) |
 | 108 | Motivasyon M2b: ada yapıları seslendirmesi 2 (27 `vo.yapi.*` + `vo.yapi.ek_parca`, 28 satır; 27'si öğretmen gözden geçirmesi bekler) | Orta | ⏳ Bekliyor (sahip onayı) |
 | 109 | Motivasyon M2b: ses efektleri 2 (`sfx.toy_coin`, `sfx.toy_sand`; CC0 ya da kodla üretilmiş) | Düşük | ✅ Tamam (earshot + Freesound CC0 kum kaydı; Emrah seçti; 2026-12-06) |
 
