@@ -301,6 +301,7 @@ func _place_decor() -> void:
 	var view: Vector2 = size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
 	var avoid: Array[Rect2] = [
 		_tree_button.get_rect().grow(8.0),
+		_tree_zone.get_rect(),
 		# Tekrar dinle (sol üst), albüm ve avatar (sağ üst), istek balonu ve Bilge (sol alt).
 		Rect2(0.0, 0.0, 176.0, 176.0),
 		Rect2(view.x - 320.0, 0.0, 320.0, 176.0),

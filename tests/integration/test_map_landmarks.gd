@@ -71,6 +71,12 @@ func _open(size: Vector2) -> Control:
 	_app.goto("world_map")
 	return _app.current_scene() as Control
 
+## Ağaç Evi görselinin kapladığı alan (TREE_ZONE, ada dikdörtgenine göre).
+func _tree_rect(map: Control) -> Rect2:
+	var r: Rect2 = map.call("island_rect")
+	var z: Rect2 = map.get("TREE_ZONE")
+	return Rect2(r.position + z.position * r.size, z.size * r.size)
+
 func _zone_rect(map: Control, subject: String) -> Rect2:
 	return (map.call("region_zone", subject) as Control).get_rect()
 
@@ -115,6 +121,7 @@ func test_decor_inside_zone_and_clear_of_buttons_on_all_aspects() -> void:
 		for d: Control in map.call("decor_nodes"):
 			var r: Rect2 = d.get_rect()
 			assert_false((map.call("tree_button") as Control).get_rect().intersects(r), "ağaç ev düğmesiyle kesişmez")
+			assert_false(_tree_rect(map).intersects(r), "ağaç ev görselinin üstüne binmez (%s)" % size)
 			assert_false(Rect2(0, size.y - 390.0, 240, 390).intersects(r), "istek balonu alanında yok")
 			assert_false(Rect2(0, 0, 176, 176).intersects(r), "tekrar dinle düğmesiyle kesişmez")
 			assert_false(Rect2(size.x - 320.0, 0, 320, 176).intersects(r), "köşe düğmeleriyle kesişmez")
@@ -187,6 +194,7 @@ func _shown_counts(size: Vector2) -> Dictionary:
 		for d: Control in nodes:
 			assert_true(zone.encloses(d.get_rect()), "%s bölgede" % subject)
 			assert_false(badge.intersects(d.get_rect()))
+			assert_false(_tree_rect(map).intersects(d.get_rect()), "%s süsü ağaç evin üstünde değil" % subject)
 		res[subject] = nodes.size()
 	return res
 
