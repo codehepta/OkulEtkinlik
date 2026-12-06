@@ -1,0 +1,139 @@
+class_name BilgeTurn
+## Bilge'nin deneme turu: saf kurallar. Rastgelelik yok; seçim düğüm kimliğinin özetine bağlıdır.
+## Şablonun kip ayrıntısı (ör. tahmin kipi) burada değil, şablonun supports_bilge()'unda elenir.
+
+## UTF-8 baytları üzerinde 32 bit FNV-1a.
+static func fnv1a(s: String) -> int:
+	var h: int = 0x811c9dc5
+	for b: int in s.to_utf8_buffer():
+		h = ((h ^ b) * 0x01000193) & 0xffffffff
+	return h
+
+## Bu durakta Bilge'nin deneme turu seçilmiş mi?
+static func selected(node_id: String) -> bool:
+	return fnv1a(node_id) % MotivationConfig.BILGE_SELECT_MOD == 0
+
+## Şablon, ders ve parametreler Bilge'ye uygun mu? (Kip ayrıntısı burada bakılmaz.)
+static func template_ok(template_id: String, subject: String, params: Dictionary) -> bool:
+	if subject == "matematik":
+		return MotivationConfig.BILGE_TEMPLATES.has(template_id)
+	if subject == "fen" and template_id == "sort_bins":
+		var bins: Variant = params.get("bins", null)
+		if not (bins is Array) or (bins as Array).is_empty():
+			return false
+		for b: Variant in (bins as Array):
+			if not (b is Dictionary):
+				return false
+			# İçerikte değer kutunun `label` alanında durur; düz biçim de kabul edilir.
+			var d: Dictionary = b as Dictionary
+			var label: Variant = d.get("label", d)
+			var v: String = str((label as Dictionary).get("value", "")) if label is Dictionary else ""
+			if not MotivationConfig.BILGE_MATTER_BINS.has(v):
+				return false
+		return true
+	return false
+
+## Bilge turunun özgün tur sırası (son uygun tur) ya da -1.
+static func bilge_index(node_id: String, rounds: Array) -> int:
+	var parts: PackedStringArray = node_id.split(".")
+	if parts.size() < 2 or not parts[0].begins_with("g") or not parts[0].substr(1).is_valid_int():
+		return -1
+	if not MotivationConfig.BILGE_GRADES.has(int(parts[0].substr(1))):
+		return -1
+	var subject: String = parts[1]
+	if not MotivationConfig.BILGE_SUBJECTS.has(subject):
+		return -1
+	if rounds.size() < MotivationConfig.BILGE_MIN_ROUNDS or not selected(node_id):
+		return -1
+	for i: int in range(rounds.size() - 1, MotivationConfig.BILGE_MIN_INDEX - 1, -1):
+		var r: Variant = rounds[i]
+		if not (r is Dictionary):
+			continue
+		var rd: Dictionary = r as Dictionary
+		var params: Variant = rd.get("params", {})
+		if template_ok(str(rd.get("template", "")), subject, params as Dictionary if params is Dictionary else {}):
+			return i
+	return -1
+
+## Çocuk bu durakta rahat gidiyor mu? prev: bu turdan önceki sonuçlar.
+static func round_ready(prev: Array[RoundResult], records: Array[Dictionary]) -> bool:
+	if prev.size() < 2 or records.is_empty():
+		return false
+	for r: RoundResult in prev:
+		if r.helped or r.wrong >= 2:
+			return false
+	if prev[prev.size() - 1].wrong != 0 or prev[prev.size() - 2].wrong != 0:
+		return false
+	for rec: Dictionary in records:
+		var n: int = int(rec.get("n", 0))
+		if n < MotivationConfig.BILGE_MASTERY_N:
+			return false
+		if Mastery.estimate(float(rec.get("mastery", 0.0)), n) < MotivationConfig.BILGE_MASTERY_AT:
+			return false
+	return true
+
+## Günlük sınırın altında mıyız? rec: {day, count}.
+static func under_daily_cap(rec: Dictionary, day: int) -> bool:
+	if int(rec.get("day", -1)) != day:
+		return true
+	return int(rec.get("count", 0)) < MotivationConfig.BILGE_DAILY_MAX
+
+## Bir deneme turu yapıldığını işler; yeni kayıt döner, girdiyi değiştirmez.
+static func noted(rec: Dictionary, day: int) -> Dictionary:
+	if int(rec.get("day", -1)) == day:
+		return {"day": day, "count": int(rec.get("count", 0)) + 1}
+	return {"day": day, "count": 1}
+
+## Verilen değerlerden doğruya en yakın yanlış seçenek (eşitlikte küçük olan); yoksa answer + 1.
+static func _closest_wrong(answer: int, choices: Array[int]) -> int:
+	var best: int = answer + 1
+	var best_d: int = -1
+	for c: int in choices:
+		if c == answer:
+			continue
+		var d: int = absi(c - answer)
+		if best_d < 0 or d < best_d or (d == best_d and c < best):
+			best = c
+			best_d = d
+	return best
+
+## answer-1, answer+1, sonra en yakın yanlış seçenek.
+static func near_mistake(answer: int, choices: Array[int]) -> int:
+	if choices.has(answer - 1):
+		return answer - 1
+	if choices.has(answer + 1):
+		return answer + 1
+	return _closest_wrong(answer, choices)
+
+## Sayarken bir eksik/fazla say; yoksa en yakın yanlış seçenek.
+static func count_mistake(count: int, choices: Array[int]) -> int:
+	return near_mistake(count, choices)
+
+## Tipik işlem hatası: eldeyi unutmak, onluk bozmayı unutmak, bir grup eksik çarpmak.
+static func arith_mistake(a: int, op: String, b: int, answer: int, choices: Array[int]) -> int:
+	var cand: int = answer
+	match op:
+		"+":
+			if a % 10 + b % 10 >= 10:
+				cand = answer - 10
+		"-":
+			if a % 10 < b % 10:
+				cand = (a / 10 - b / 10) * 10 + absi(a % 10 - b % 10)
+		"×":
+			cand = (b - 1) * a
+	if cand != answer and choices.has(cand):
+		return cand
+	return near_mistake(answer, choices)
+
+## Karşılaştırma işaretini ters (ya da eşitte ">") söyler.
+static func relation_mistake(correct: String) -> String:
+	if correct == "<":
+		return ">"
+	if correct == ">":
+		return "<"
+	return ">"
+
+## Tepsideki son öğeyi bir sonraki kutuya koyar: x = öğe sırası, y = yanlış kutu.
+static func bin_mistake(targets: Array[int], bin_count: int) -> Vector2i:
+	var last: int = targets.size() - 1
+	return Vector2i(last, (targets[last] + 1) % bin_count)
