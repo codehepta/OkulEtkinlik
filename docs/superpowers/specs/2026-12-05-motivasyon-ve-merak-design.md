@@ -68,7 +68,7 @@ Hiçbir özellik oturumu uzatmak için tasarlanmaz. Yalnızca oturumu uzattığ�
   - **Altyazı.** "İşitme desteği için altyazıyı her zaman göster" seçeneği sorulur.
 - **Veli paneli.** Her çocuğun bugünkü dakikası ayrı görünür. Sınır yine cihaz başınadır.
 - **Oturum sonu.** "Bir büyüğünü çağır" düğmesi velinin önüne önce "Bugün ne yaptı" satırını ve bir Evde önerisini getirir. "Bugünlük süreyi aç" daha aşağıda durur.
-- **Deneme turları ayarı.** Veli panelinde Bilge'nin deneme turları için bir aç/kapa seçeneği bulunur. Varsayılan açıktır ve yalnızca 2. ve 3. sınıfta görünür [VEL].
+- **Deneme turları ayarı.** Veli panelinde Bilge'nin deneme turları için bir aç/kapa seçeneği bulunur. Varsayılan açıktır ve yalnızca 2. ve 3. sınıfta görünür [VEL]. (Uygulama notu, 2026-12-06: bu ayar M3'te, Bilge turuyla birlikte eklenir; M1b'de ayarlayacağı bir özellik yok.)
 
 ### Katman 2 — Ada canlanıyor: ünite sonu anı (gün ölçeği)
 
