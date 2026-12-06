@@ -81,6 +81,11 @@ var _status: String = ""
 var _status_tab: String = ""
 var _status_label: Label = null
 var _usage_label: Label = null
+## Oturum sonundan gelindiyse Süre'nin üstünde "Bugün" kartı; kart o çocuk (giriş anındaki
+## app.profile_id) içindir. Bölüm değişince bayrak kalkar.
+var _today: bool = false
+var _today_pid: String = ""
+var _today_card: Control = null
 var _unlock: Button = null
 var _warning_strip: PanelContainer = null
 var _child_selector: Control = null
@@ -104,6 +109,10 @@ func enter(a: Dictionary) -> void:
 	args = a
 	if a.has("tab"):
 		select_tab(str(a["tab"]))
+	if bool(a.get("today", false)) and _tab == "time":
+		_today = true
+		_today_pid = app.profile_id
+		_rebuild()
 
 # --- Sorgular (testler ve arayüz) ---
 
@@ -160,6 +169,39 @@ func usage_text() -> String:
 		app.session_timer.used_seconds(), app.session_timer.unlocked_today())
 	return Strings.t("parent.usage_%s" % str(u["state"]), {"played": u["played_min"], "left": u["left_min"]})
 
+## Süre bölümünde "Bugün" kartı görünüyor mu (yalnızca oturum sonundan gelişte)?
+func today_card_visible() -> bool:
+	return _today_card != null and _today_card.is_visible_in_tree()
+
+## Kartın ilk satırı: oturum sonundaki çocuğun bugün çalıştığı dersler.
+func today_text() -> String:
+	var name: String = _profile_name(_find_profile(_today_pid))
+	var subjects: PackedStringArray = app.progress.subjects_on_day(_today_pid, app.progress.clock.today())
+	if subjects.is_empty():
+		return Strings.t("parent.today_none", {"name": name})
+	var names: PackedStringArray = PackedStringArray()
+	for s: String in subjects:
+		names.append(_subject_name(s))
+	return Strings.t("parent.today_subjects", {"name": name, "subjects": _join_names(names)})
+
+## Kartın evde önerisi; "" = öneri yok.
+func today_home_text() -> String:
+	var day: int = app.progress.clock.today()
+	var pick: Dictionary = ParentSummary.pick_home_activity(_home_rows_for(_today_pid),
+		app.progress.subjects_on_day(_today_pid, day), day)
+	return str(pick.get("text", ""))
+
+## Süre kartında çocuk başı dakika; yalnızca 2+ profilde, aksi halde "".
+func child_minutes_text() -> String:
+	var list: Array[Dictionary] = app.progress.profiles()
+	if list.size() < 2:
+		return ""
+	var parts: PackedStringArray = PackedStringArray()
+	for p: Dictionary in list:
+		parts.append(Strings.t("parent.usage_by_child", {"name": _profile_name(p),
+			"min": app.session_timer.used_seconds_of(str(p["id"])) / 60}))
+	return " · ".join(parts)
+
 ## Seçili profilin çıktı satırları: code, subject, text, mastery, last_day, last_played.
 func outcome_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
@@ -182,7 +224,10 @@ func outcome_rows() -> Array[Dictionary]:
 
 ## Seçili profilin sınıfına ait evde etkinlik önerileri: code, subject, outcome, text.
 func home_activity_rows() -> Array[Dictionary]:
-	var grade: int = int(_find_profile(_pid).get("grade", 0))
+	return _home_rows_for(_pid)
+
+func _home_rows_for(pid: String) -> Array[Dictionary]:
+	var grade: int = int(_find_profile(pid).get("grade", 0))
 	var outcomes: Dictionary = {}
 	var texts: Dictionary = HomeActivities.load_texts(home_activities_path)
 	for code: String in texts:
@@ -197,6 +242,7 @@ func select_tab(id: String) -> void:
 	for t: Array in TABS:
 		if str(t[0]) == id:
 			_tab = id
+			_today = false
 			_rebuild()
 			return
 	push_warning("Veli paneli: bilinmeyen bölüm: %s" % id)
@@ -381,6 +427,13 @@ func _refresh_usage() -> void:
 	if _unlock != null:
 		_unlock.visible = int(_settings().get("daily_limit_min", 0)) > 0
 
+## "A", "A ve B", "A, B ve C".
+func _join_names(names: PackedStringArray) -> String:
+	if names.size() <= 1:
+		return "".join(names)
+	var head: PackedStringArray = names.slice(0, names.size() - 1)
+	return "%s %s %s" % [", ".join(head), Strings.t("parent.and"), names[names.size() - 1]]
+
 func _grade() -> int:
 	return int(_find_profile(_pid).get("grade", 0))
 
@@ -408,6 +461,7 @@ func _rebuild() -> void:
 		c.free()
 	_status_label = null
 	_usage_label = null
+	_today_card = null
 	_unlock = null
 	_child_selector = null
 	_shared_note = null
@@ -685,7 +739,31 @@ func _build_privacy(c: VBoxContainer) -> void:
 	box.add_child(_wrap_label(Strings.t("parent.privacy_full_text"), FONT_SMALL, SOFT_COLOR))
 	box.add_child(_wrap_label(Strings.t("parent.privacy_url"), FONT_SMALL, SOFT_COLOR))
 
-func _build_time(c: VBoxContainer) -> void:
+func _build_time(section: VBoxContainer) -> void:
+	# Bugün kartıyla bölüm 1080p'de taşabilir: içerik kendi kaydırma kutusunda kayar, sayfa kaymaz.
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.name = "TimeScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	section.add_child(scroll)
+	var pad: MarginContainer = MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_right", 36)
+	scroll.add_child(pad)
+	var c: VBoxContainer = VBoxContainer.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.add_theme_constant_override("separation", 20)
+	pad.add_child(c)
+	if _today:
+		var today_box: VBoxContainer = _card(c)
+		_today_card = today_box.get_parent() as Control
+		_today_card.name = "TodayCard"
+		today_box.add_child(_heading(Strings.t("parent.today_title")))
+		today_box.add_child(_wrap_label(today_text(), FONT_BODY))
+		var home: String = today_home_text()
+		if home != "":
+			today_box.add_child(_wrap_label(Strings.t("parent.today_home"), FONT_SMALL, SOFT_COLOR))
+			today_box.add_child(_wrap_label(home, FONT_BODY))
 	var limit_card: VBoxContainer = _card(c)
 	limit_card.add_child(_heading(Strings.t("parent.daily_limit")))
 	var row: HBoxContainer = HBoxContainer.new()
@@ -713,6 +791,11 @@ func _build_time(c: VBoxContainer) -> void:
 	_unlock.pressed.connect(unlock_today)
 	usage_row.add_child(_unlock)
 	limit_card.add_child(usage_row)
+	var by_child: String = child_minutes_text()
+	if by_child != "":
+		var by_child_label: Label = _wrap_label(by_child, FONT_SMALL, SOFT_COLOR)
+		by_child_label.name = "ChildMinutes"
+		limit_card.add_child(by_child_label)
 	_refresh_usage()
 
 	var reset_card: VBoxContainer = _card(c)

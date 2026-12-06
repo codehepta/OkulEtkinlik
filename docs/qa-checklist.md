@@ -434,3 +434,10 @@ Otomatik denetimler her PR'da çalışır: dokunma hedefleri bütün ekranlarda 
 8. **Sayma turunda onay işareti:** Bir `count_choose` turunda (ör. 1. sınıf Matematik, sayma) doğru sayıya dokun. Yeşil onay işareti seçilen sayının üstünü örtmez; sayı okunur kalır.
 9. **Ev düğmesinin yeri:** Her ders ekranında (bütün şablonlar) sağ üstteki ev düğmesi en yakın cevap hedefinden (seçenek, sürükleme kartı, yuva) en az 24 px uzakta durur. Cevap verirken yanlışlıkla kolayca basılmaz.
 10. **Yumuşak kapanıştan dönüş:** 3. adımdaki yumuşak kapanıştan sonra "Bir büyüğünü çağır" ile veli kapısını aç ve Geri'ye bas: profil seçimine dönülür ve çocuk oynamaya devam edebilir. Bu beklenen davranıştır (yumuşak kapanış süreyi kilitlemez).
+
+## Motivasyon M1b — veli tarafı (Emrah, cihazda)
+1. **İlk kurulum:** Yeni kurulumda ilk kurulum ekranı açılır; altyazı ve günlük süre için seçili seçenek yoktur. Evde etkinlik önerisi görünür.
+2. **Kapıda Geri:** Veli kapısında Geri'ye bas: kurulum atlanır, profil seçimine dönülür.
+3. **İki çocuk, ayrı dakikalar:** İki profil oluştur, ikisinde de oyna. Veli panelinde Süre bölümünde kullanım satırının altında her çocuğun dakikası ayrı yazar ("Ece: 10 dk · Ali: 2 dk"). Tek profilde bu satır yoktur.
+4. **Bugün kartı:** Oturum sonu ekranından "Bir büyüğünü çağır" ile panele gir: Süre bölümünde en üstte "Bugün" kartı (bugün çalışılan dersler ve evde öneri) görünür, "Bugünlük süreyi aç" düğmesi kartın altında kalır. Başka bölüme geçip dönünce kart kalkar.
+5. **Fen Bilimleri adı:** Panelde ders düğmelerinde ve Bugün kartında "Fen Bilimleri" adı taşmadan, kesilmeden görünür.

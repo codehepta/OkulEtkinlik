@@ -493,7 +493,7 @@ func test_session_end_entry_opens_time_section() -> void:
 	_login(1)
 	_app.goto("session_end")
 	_screen().parent_button().pressed.emit()
-	assert_eq(_screen().args["next"]["args"], {"tab": "time"})
+	assert_eq(_screen().args["next"]["args"], {"tab": "time", "today": true})
 	_screen().set_question(ParentGateQuiz.make(12, 5))
 	_type(_screen(), "60")
 	_screen().submit()
@@ -631,3 +631,113 @@ func test_panel_lists_home_activities_for_profile_grade() -> void:
 	assert_eq(rows[0]["text"], "Evde test önerisi.")
 	_progress.set_grade(_app.profile_id, 2)
 	assert_eq(panel.home_activity_rows().size(), 0, "başka sınıfın önerisi gösterilmez")
+
+# --- Bugün kartı ve çocuk başı dakika (M1b) ---
+
+func _login_named(nick: String, grade: int) -> String:
+	var id: String = _progress.create_profile("avatar.kedi", nick, grade)
+	_app.select_profile(id)
+	return id
+
+func _play_today(id: String, codes: Array[String]) -> void:
+	for p: Dictionary in _save.data["profiles"]:
+		if str(p["id"]) == id:
+			for code: String in codes:
+				p["outcomes"][code] = {"mastery": 0.5, "box": 2, "due": 3, "last_day": 20000}
+
+func _open_today_panel() -> Node:
+	var panel: Node = _open_panel()
+	panel.home_activities_path = "res://tests/fixtures/home_activities.json"
+	panel.enter({"tab": "time", "today": true})
+	return panel
+
+func test_session_end_opens_panel_today() -> void:
+	_login(1)
+	_app.goto("session_end")
+	_screen().parent_button().pressed.emit()
+	assert_eq(_screen().args["next"]["args"], {"tab": "time", "today": true})
+
+func test_today_card_names_subjects() -> void:
+	var id: String = _login_named("Ece", 1)
+	_play_today(id, ["MAT.1.1.1", "T.1.1.1"])
+	var panel: Node = _open_today_panel()
+	assert_true(panel.today_card_visible())
+	assert_eq(panel.today_text(), "Ece bugün Matematik ve Türkçe çalıştı.")
+	assert_ne(panel.today_home_text(), "")
+
+func test_today_card_three_subjects_comma_and() -> void:
+	var id: String = _login_named("Ece", 1)
+	_play_today(id, ["MAT.1.1.1", "T.1.1.1", "FB.1.1.1"])
+	var panel: Node = _open_today_panel()
+	assert_eq(panel.today_text(), "Ece bugün Matematik, Türkçe ve Fen Bilimleri çalıştı.")
+
+func test_today_card_without_play() -> void:
+	_login_named("Ece", 1)
+	var panel: Node = _open_today_panel()
+	assert_true(panel.today_card_visible())
+	assert_eq(panel.today_text(), Strings.t("parent.today_none", {"name": "Ece"}))
+
+func test_today_card_only_from_session_end() -> void:
+	_login_named("Ece", 1)
+	var panel: Node = _open_panel()
+	panel.enter({"tab": "time"})
+	assert_false(panel.today_card_visible())
+	panel.enter({"tab": "time", "today": true})
+	assert_true(panel.today_card_visible())
+	panel.select_tab("sound")
+	panel.select_tab("time")
+	assert_false(panel.today_card_visible())
+
+func test_today_card_keeps_session_end_child_after_switch() -> void:
+	var a: String = _login_named("Ece", 1)
+	_play_today(a, ["MAT.1.1.1"])
+	var b: String = _progress.create_profile("avatar.kedi", "Ali", 1)
+	var panel: Node = _open_today_panel()
+	panel.select_profile_tab(b)
+	panel.select_tab("time")
+	panel.enter({"tab": "time", "today": true})
+	assert_eq(panel.today_text(), "Ece bugün Matematik çalıştı.")
+
+func test_unlock_stays_below_today_card() -> void:
+	_login_named("Ece", 1)
+	_save.data["settings"]["daily_limit_min"] = 10
+	var panel: Node = _open_today_panel()
+	await wait_process_frames(3)
+	var card: Control = panel.find_child("TodayCard", true, false) as Control
+	assert_not_null(card)
+	assert_not_null(panel.unlock_button())
+	assert_true(panel.unlock_button().is_visible_in_tree())
+	assert_gt(panel.unlock_button().get_global_rect().position.y, card.get_global_rect().end.y)
+
+func test_today_card_buttons_inside_viewport() -> void:
+	var id: String = _login_named("Ece", 1)
+	_play_today(id, ["MAT.1.1.1", "T.1.1.1", "HB.1.1.1", "FB.1.1.1"])
+	for n: String in ["Ayşegülcan12", "Mehmetcan123"]:
+		_progress.create_profile("avatar.kedi", n, 3)
+	_save.data["settings"]["daily_limit_min"] = 10
+	var panel: Node = _open_today_panel()
+	await wait_process_frames(3)
+	var vp: Rect2 = (panel as Control).get_viewport_rect()
+	for n: Node in (panel as Control).find_children("*", "BaseButton", true, false):
+		var c: Control = n as Control
+		if c.is_visible_in_tree():
+			assert_true(vp.grow(1.0).encloses(c.get_global_rect()), "%s ekran dışında" % c.get_path())
+
+func test_child_minutes_listed_for_two_profiles() -> void:
+	_login_named("Ece", 1)
+	var b: String = _progress.create_profile("avatar.kedi", "Ali", 2)
+	_save.data["usage"] = {"day": _timer.effective_day(), "seconds": 725, "unlocked_day": -1,
+		"profiles": {"p1": 600, "p2": 125}}
+	assert_eq(b, "p2")
+	var panel: Node = _open_panel()
+	panel.select_tab("time")
+	assert_eq(panel.child_minutes_text(), "Ece: 10 dk · Ali: 2 dk")
+
+func test_child_minutes_empty_for_single_profile() -> void:
+	_login_named("Ece", 1)
+	var panel: Node = _open_panel()
+	panel.select_tab("time")
+	assert_eq(panel.child_minutes_text(), "")
+
+func test_fen_subject_full_name() -> void:
+	assert_eq(Strings.t("subject.fen"), "Fen Bilimleri")
