@@ -279,11 +279,6 @@ func decor_unlocked(profile_id: String) -> PackedStringArray:
 	var n: int = clampi(int(_profile(profile_id).get("decor_count", 0)), 0, items.size())
 	return items.slice(0, n)
 
-## GEÇİCİ: Task 6'da Ağaç Evi arayüzü yeni kurala geçene kadar tree_house.gd bunu çağırır.
-## Yıldız eşiği kaldırıldı; hep -1 döner (sayaç ve kilit yuvası görünmez).
-func next_decor_threshold(_profile_id: String) -> int:
-	return -1
-
 ## Açık olup Ağaç Evi'nde henüz görülmemiş süsler ("yeni" parıltısı için).
 func decor_new_keys(profile_id: String) -> PackedStringArray:
 	var seen: int = maxi(int(_profile(profile_id).get("decor_seen", 0)), 0)

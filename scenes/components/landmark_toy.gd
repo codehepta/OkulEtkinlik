@@ -22,6 +22,9 @@ var app: Node = AppState
 var audio: Node = AudioDirector
 ## Süre çarpanı (1 = normal); testlerde kısaltılır.
 var time_scale: float = 1.0
+## false ise dokunuşu bileşen kendisi dinlemez; sahip (ör. Ağaç Evi: dokun/sürükle ayrımı)
+## tap() çağırır.
+var auto_tap: bool = true
 
 var _steps: Array = []
 var _index: int = 0
@@ -94,6 +97,8 @@ func tap() -> void:
 	tapped.emit()
 
 func _on_gui_input(event: InputEvent) -> void:
+	if not auto_tap:
+		return
 	# Dokunma + taklit fare çift sayılmasın: projenin ortak yardımcısı.
 	if MiniGame.is_press(event):
 		accept_event()

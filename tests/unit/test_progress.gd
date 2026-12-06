@@ -235,7 +235,6 @@ func test_decor_unlocks_when_unit_done() -> void:
 	_p.decor_path = "res://tests/fixtures/tree_house.json"
 	var id: String = _p.create_profile("a", "n", 1)
 	assert_eq(_p.decor_unlocked(id), PackedStringArray())
-	assert_eq(_p.next_decor_threshold(id), -1, "geçici: Task 6'ya kadar hep -1")
 	var r1: Dictionary = _p.record_node(id, N1, _res([_rr(0)]))
 	assert_false(r1["unit_done"])
 	assert_eq(r1["new_decor"], "", "ünite bitmedi")

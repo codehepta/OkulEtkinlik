@@ -30,3 +30,30 @@ func test_clamp_pos() -> void:
 
 func test_legacy_catalog_size() -> void:
 	assert_eq(TreeHouseRules.LEGACY_CATALOG, 12)
+
+func test_real_catalog_has_30_decor_with_valid_toys() -> void:
+	var items: PackedStringArray = TreeHouseRules.load_items()
+	assert_eq(items.size(), 30)
+	assert_eq(items[0], "decor.mantar_lamba")
+	assert_eq(items[11], "decor.yildiz_fener")
+	assert_eq(items[12], "decor.ucurtma")
+	assert_eq(items[29], "decor.gemi_maketi")
+	for k: String in items:
+		var toy: Array = TreeHouseRules.item_toy(k)
+		assert_between(toy.size(), 1, 3, k)
+		for step: Variant in toy:
+			assert_true(ToySteps.valid(str(step)), "%s: %s" % [k, str(step)])
+		assert_true(Strings.has("label." + k), "etiket eksik: " + k)
+	assert_eq(TreeHouseRules.item_toy("decor.mantar_lamba"), ["glow", "dim"])
+	assert_eq(TreeHouseRules.item_toy("decor.ksilofon"), ["sound:sfx.toy_xylophone", "wobble"])
+
+func test_new_format_reads_keys_and_toys() -> void:
+	var path: String = "res://tests/fixtures/tree_house.json"
+	assert_eq(TreeHouseRules.load_items(path), PackedStringArray(["decor.test_a", "decor.test_b", "decor.test_c"]))
+	assert_eq(TreeHouseRules.item_toy("decor.test_a", path), ["glow", "dim"])
+	assert_eq(TreeHouseRules.item_toy("decor.yok", path), [])
+
+func test_legacy_flat_format_still_readable() -> void:
+	var path: String = "res://tests/fixtures/tree_house_legacy.json"
+	assert_eq(TreeHouseRules.load_items(path), PackedStringArray(["decor.test_a", "decor.test_b", "decor.test_c"]))
+	assert_eq(TreeHouseRules.item_toy("decor.test_a", path), [])

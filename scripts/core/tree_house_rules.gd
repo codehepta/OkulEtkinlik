@@ -31,12 +31,50 @@ static func unlocked_count(stars: int, item_count: int) -> int:
 	return n
 
 ## content/tree_house.json içindeki süs anahtarları, açılma sırasıyla.
+## Biçim: {"items": [{"key": "decor.x", "toy": [adım...]}, ...]}; eski düz dize listesi de okunur.
 static func load_items(path: String = DEFAULT_PATH) -> PackedStringArray:
+	var res: PackedStringArray = PackedStringArray()
+	var entries: Variant = _read_entries(path)
+	if entries == null:
+		push_error("Ağaç evi kataloğu okunamadı: " + path)
+		return res
+	for e: Variant in entries as Array:
+		var k: String = _entry_key(e)
+		if k != "":
+			res.append(k)
+	return res
+
+## Süsün oyuncak adımları (dokununca oynar); eski düz biçimde ya da bilinmeyen süste [].
+static func item_toy(key: String, path: String = DEFAULT_PATH) -> Array:
+	return load_toys(path).get(key, [])
+
+## Bütün süslerin oyuncak adımları: {anahtar: [adım...]}.
+static func load_toys(path: String = DEFAULT_PATH) -> Dictionary:
+	var res: Dictionary = {}
+	var entries: Variant = _read_entries(path)
+	if entries == null:
+		return res
+	for e: Variant in entries as Array:
+		var k: String = _entry_key(e)
+		if k != "":
+			var toy: Array = []
+			if e is Dictionary and (e as Dictionary).get("toy") is Array:
+				toy = ((e as Dictionary)["toy"] as Array).duplicate()
+			res[k] = toy
+	return res
+
+static func _read_entries(path: String) -> Variant:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is Dictionary and (parsed as Dictionary).get("items") is Array:
-		return PackedStringArray((parsed as Dictionary)["items"])
-	push_error("Ağaç evi kataloğu okunamadı: " + path)
-	return PackedStringArray()
+		return (parsed as Dictionary)["items"]
+	return null
+
+static func _entry_key(e: Variant) -> String:
+	if e is String:
+		return e
+	if e is Dictionary:
+		return str((e as Dictionary).get("key", ""))
+	return ""
 
 ## v2 -> v3: eski odadaki dikey oran, süs başvuru ekranında aynı yerde kalacak biçimde
 ## yeni odaya çevrilir.

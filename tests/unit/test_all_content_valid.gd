@@ -42,3 +42,14 @@ func test_real_landmarks_valid() -> void:
 		assert_true(Strings.has("label.landmark." + id), "etiket eksik: " + id)
 	for k: String in ["vo.yapi.insa", "vo.yapi.alan", "vo.yapi.dokun"]:
 		assert_true(voice_lines.has(k), k)
+
+## Ağaç Evi kataloğu: 30 süs, her süsün 1–3 geçerli oyuncak adımı ve Türkçe etiketi var.
+func test_real_tree_house_catalog_valid() -> void:
+	var items: PackedStringArray = TreeHouseRules.load_items()
+	assert_eq(items.size(), 30)
+	for k: String in items:
+		var toy: Array = TreeHouseRules.item_toy(k)
+		assert_between(toy.size(), 1, 3, k)
+		for step: Variant in toy:
+			assert_true(ToySteps.valid(str(step)), "%s: %s" % [k, str(step)])
+		assert_true(Strings.has("label." + k), "etiket eksik: " + k)

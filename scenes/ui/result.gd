@@ -1,5 +1,5 @@
 extends Control
-## Ders sonucu: yıldızlar tek tek gelir, yeni çıkartma ve ağaç evi süsü varsa görünür;
+## Ders sonucu: yıldızlar tek tek gelir, yeni çıkartma varsa görünür (yeni süs Ağaç Evi'nde "yeni" rozetiyle gelir);
 ## "Devam" ve "Tekrar oyna". Tekrar Bulutu sonucunda "Tekrar oyna" yoktur.
 ## Süre son turda dolduysa (time_up, partial değil) sıra oynar, sonra oturum sonuna geçilir;
 ## süre durak ortasında dolduysa (partial) doğrudan oturum sonuna gidilir; en az bir tur
@@ -23,7 +23,6 @@ var _continue: Button = null
 var _replay: Button = null
 var _burst: Control = null
 var _sticker: Control = null
-var _decor: Control = null
 var _done: bool = false
 var _limit_hit: bool = false
 var _skipped: bool = false
@@ -73,10 +72,6 @@ func replay_button() -> Button:
 func is_sequence_done() -> bool:
 	return _done
 
-## Gösterilen yeni ağaç evi süsü ("" = yok).
-func shown_decor() -> String:
-	return str(_decor.get("key")) if _decor != null and _decor.visible else ""
-
 ## Son gösterilen çıkartma satırı (1–5); art arda aynı satır seçilmez.
 static var _last_sticker_line: int = 0
 const STICKER_LINES: int = 5
@@ -107,15 +102,6 @@ func _run() -> void:
 			return
 	if sticker != "":
 		await _say("vo.genel.cikartma_%d" % pick_sticker_line())
-		if not is_inside_tree():
-			return
-	var decor: String = str(args.get("new_decor", ""))
-	if decor != "":
-		_decor.set("key", decor)
-		_decor.visible = true
-		app.audio.play_sfx("sfx.sticker")
-		_pop_in(_decor)
-		await _say("vo.genel.hediye")
 		if not is_inside_tree():
 			return
 	_done = true
@@ -160,7 +146,7 @@ func speed_up() -> void:
 	for tw: Tween in _tweens:
 		tw.kill()
 	_tweens.clear()
-	for c: Control in [_sticker, _decor]:
+	for c: Control in [_sticker]:
 		if c != null:
 			c.scale = Vector2.ONE
 
@@ -196,7 +182,6 @@ func _build() -> void:
 	reward_row.custom_minimum_size = Vector2(0, STICKER_SIZE.y)
 	col.add_child(reward_row)
 	_sticker = _reward_image(reward_row)
-	_decor = _reward_image(reward_row)
 
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
