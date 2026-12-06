@@ -3,14 +3,9 @@ extends RefCounted
 ## Ünite bölümü kuralları: bir ünitenin düğümleri `landmarks.json` içindeki `until`
 ## düğümlerinde bölümlere ayrılır; her bölüm bitince bir yapı kurulur. Saf mantık.
 
-## Oyuncak adım türleri (`sound:<sfx anahtarı>` ayrıca geçerlidir).
-const STEP_KINDS: PackedStringArray = ["glow", "dim", "wobble", "swing", "spin", "sparkle", "visitor"]
-const SOUND_PREFIX: String = "sound:"
-
+## Oyuncak adımı geçerli mi? Tek kaynak: ToySteps.
 static func is_valid_step(step: String) -> bool:
-	if STEP_KINDS.has(step):
-		return true
-	return step.begins_with(SOUND_PREFIX) and step.length() > SOUND_PREFIX.length()
+	return ToySteps.valid(step)
 
 ## Eşlenmiş ünitenin bölümleri: [{id, landmark, nodes}]; eşlenmemişse [].
 static func segments(unit: Dictionary, data: Dictionary) -> Array[Dictionary]:
