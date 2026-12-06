@@ -426,7 +426,7 @@ func _set_status(text: String, tab: String) -> void:
 func _refresh_usage() -> void:
 	if _usage_label != null:
 		_usage_label.text = usage_text()
-	if _child_minutes_label != null:
+	if is_instance_valid(_child_minutes_label):
 		_child_minutes_label.text = child_minutes_text()
 	# Sınır yokken açılacak bir süre de yok: düğme yalnız sınır seçiliyken görünür.
 	if _unlock != null:
@@ -466,6 +466,7 @@ func _rebuild() -> void:
 		c.free()
 	_status_label = null
 	_usage_label = null
+	_child_minutes_label = null
 	_today_card = null
 	_unlock = null
 	_child_selector = null

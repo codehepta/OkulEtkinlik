@@ -753,6 +753,19 @@ func test_child_minutes_label_refreshes_after_reset_day() -> void:
 	assert_eq(label.text, panel.child_minutes_text())
 	assert_ne(label.text, "Ece: 10 dk · Ali: 2 dk")
 
+func test_child_minutes_label_survives_rebuild_after_profile_deleted() -> void:
+	_login_named("Ece", 1)
+	var b: String = _progress.create_profile("avatar.kedi", "Ali", 2)
+	var panel: Node = _open_panel()
+	panel.select_tab("time")
+	assert_not_null(panel.find_child("ChildMinutes", true, false))
+	_progress.delete_profile(b)
+	panel.select_tab("profile")
+	panel.select_tab("time")
+	panel.reset_day()
+	assert_eq(panel.child_minutes_text(), "")
+	assert_null(panel.find_child("ChildMinutes", true, false))
+
 func test_child_minutes_empty_for_single_profile() -> void:
 	_login_named("Ece", 1)
 	var panel: Node = _open_panel()
