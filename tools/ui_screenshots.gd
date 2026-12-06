@@ -100,6 +100,10 @@ func _run() -> void:
 	await _frames(10)
 	await _shot("14i_parent_panel_warning_progress")
 	root.get_node("SaveService").last_load_status = "loaded"
+	# İlk kurulum ekranı (iki profil: öneri 15 dk) ve oturum sonundan gelen "Bugün" kartı.
+	await _show("first_setup", {})
+	await _shot("16_first_setup")
+	await _today_card_shot(pid)
 	await _show("session_end", {})
 	await _shot("15_session_end")
 
@@ -206,6 +210,25 @@ func _fake_outcomes(pid: String) -> void:
 		var outs: Dictionary = (p as Dictionary)["outcomes"]
 		for i: int in mini(codes.size(), 8):
 			outs[codes[i]] = {"mastery": 0.25 + 0.09 * i, "box": 2, "due": today + 1, "last_day": today - i}
+
+## Süre bölümü, oturum sonundan gelişle: bugün iki ders (MAT. ve T. kodu) ve iki çocuğun dakikaları.
+func _today_card_shot(pid: String) -> void:
+	var today: int = int(root.get_node("Progress").clock.today())
+	var data: Dictionary = root.get_node("SaveService").data
+	for p: Variant in data["profiles"]:
+		if str((p as Dictionary)["id"]) != pid:
+			continue
+		for code: String in ["MAT.1.1.1", "T.D.1.1"]:
+			(p as Dictionary)["outcomes"][code] = {"mastery": 0.5, "box": 2, "due": today + 1, "last_day": today}
+	var per: Dictionary = {}
+	var minutes: int = 12
+	for p: Dictionary in root.get_node("Progress").profiles():
+		per[str(p["id"])] = minutes * 60
+		minutes -= 5
+	data["usage"] = {"day": int(root.get_node("SessionTimer").effective_day()), "seconds": 1020,
+		"unlocked_day": -1, "profiles": per}
+	await _show("parent_panel", {"tab": "time", "today": true})
+	await _shot("14k_parent_panel_today")
 
 ## Ders şablonlarının ara durumları. Yanlış cevaplar runner'ın gerçek geri bildirim akışından geçer.
 func _lesson_extras() -> void:
