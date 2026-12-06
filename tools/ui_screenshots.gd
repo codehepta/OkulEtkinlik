@@ -185,18 +185,19 @@ func _tree_house_shots(pid: String) -> void:
 	await _show("tree_house", {})
 	await _shot("71_tree_house_placed")
 
-## 1. sınıf Türkçe: ilk iki bölüm bitmiş, yapıları kurulmuş (yapım alanı üçüncü bölümde, avatar
-## açık durakta); sonra bir bölüm daha bitirilip inşası ortada (2 dokunuştan biri) yakalanır.
+## 1. sınıf Türkçe: ilk üç bölüm bitmiş, yapıları kurulmuş (üçüncüsü saygılı bayrak direği;
+## yapım alanı dördüncü bölümde, avatar açık durakta); sonra dördüncü bölüm (posta kutusu,
+## dokunarak kurulan) bitirilip inşası ortada (3 dokunuştan 2'si) yakalanır.
 func _landmark_shots(pid: String) -> void:
 	var progress: Node = root.get_node("Progress")
 	var segs: Array[Dictionary] = progress.landmark_segments(1, "turkce")
-	if segs.size() < 3:
-		print("ui_screenshots: Türkçe 1. sınıf için en az 3 bölüm gerekir; yapı kareleri atlandı")
+	if segs.size() < 4:
+		print("ui_screenshots: Türkçe 1. sınıf için en az 4 bölüm gerekir; yapı kareleri atlandı")
 		return
 	var prof: Dictionary = _profile_of(pid)
 	var nodes: Dictionary = prof["nodes"]
 	var shown: Array = []
-	for i: int in 2:
+	for i: int in 3:
 		for n: String in segs[i]["nodes"]:
 			nodes[n] = {"best_stars": 3, "plays": 1}
 		shown.append(str(segs[i]["id"]))
@@ -205,8 +206,9 @@ func _landmark_shots(pid: String) -> void:
 	await _show("region_path", {"subject": "turkce"})
 	await _frames(60)
 	await _shot("17_region_path_landmarks")
-	# Üçüncü bölümü bitir: inşası bekliyor; yapım alanı yerine inşa oynar, ortada yakalanır.
-	for n: String in segs[2]["nodes"]:
+	# Dördüncü bölümü bitir (segs[2] saygılı bayrak, dokunuşsuz): inşası bekliyor; yapım alanı
+	# yerine dokunarak inşa oynar, ortada yakalanır.
+	for n: String in segs[3]["nodes"]:
 		nodes[n] = {"best_stars": 3, "plays": 1}
 	await _show("region_path", {"subject": "turkce"})
 	var scene: Node = _app.current_scene()
