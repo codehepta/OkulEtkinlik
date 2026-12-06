@@ -173,3 +173,16 @@ func test_balloon_propose_reduced_motion_under_3s() -> void:
 	var t0: int = Time.get_ticks_msec()
 	await g.bilge_propose()
 	assert_lt(Time.get_ticks_msec() - t0, 3000)
+
+func test_count_not_supported_when_mistake_unmarkable() -> void:
+	var g: MiniGame = _make("count_choose", {"item": "item.elma", "count": 7, "choices": [7]})
+	assert_false(g.supports_bilge())
+	await g.bilge_propose()
+	assert_eq(_fake.said.size(), 0, "saymadan döner")
+
+func test_balloon_not_supported_when_no_wrong_balloon_visible() -> void:
+	var g: MiniGame = _make("balloon_pop", {"a": 27, "op": "+", "b": 15, "choices": [42]})
+	assert_false(g.supports_bilge())
+	await g.bilge_propose()
+	assert_eq(g.touch_targets().size(), 1)
+	assert_false(_marked(g.touch_targets()[0]))

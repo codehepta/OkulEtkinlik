@@ -376,11 +376,15 @@ func _count_aloud(total: int, step_s: float, stop_when_done: bool) -> void:
 # ================= Bilge kipi =================
 
 func supports_bilge() -> bool:
-	return _phase == ""
+	return _phase == "" and _bilge_mistake_markable()
+
+## Bilge'nin varacağı yanlış sayı seçenekler arasında değilse işaret konamaz.
+func _bilge_mistake_markable() -> bool:
+	return _choices.size() >= 2 and _choices.has(BilgeTurn.count_mistake(_count, _choices))
 
 ## Bilge nesneleri yavaşça sayar ve tipik yanlış sayıya varır; o seçeneği işaretler. Cevap sayılmaz.
 func bilge_propose() -> void:
-	if _phase != "" or _choices.size() < 2:
+	if _phase != "" or not _bilge_mistake_markable():
 		return
 	var mistake: int = BilgeTurn.count_mistake(_count, _choices)
 	var step_s: float = BILGE_REDUCED_STEP_S if _reduce_motion() else MotivationConfig.BILGE_SLOW_STEP_S

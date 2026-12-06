@@ -216,11 +216,18 @@ func show_hint(level: int) -> void:
 # --- Bilge kipi ---
 
 func supports_bilge() -> bool:
-	return true
+	return _bilge_index() >= 0
+
+## İşaretlenecek balon: tipik hata değeri görünen bir YANLIŞ balonsa indeksi, yoksa -1.
+func _bilge_index() -> int:
+	var mistake: int = BilgeTurn.arith_mistake(_a, _op, _b, _answer, _values)
+	if mistake == _answer:
+		return -1
+	return _values.find(mistake)
 
 ## Bilge tipik işlem hatasının balonunu işaretler ve balon hafifçe sallanır; patlamaz, cevap sayılmaz.
 func bilge_propose() -> void:
-	var idx: int = _values.find(BilgeTurn.arith_mistake(_a, _op, _b, _answer, _values))
+	var idx: int = _bilge_index()
 	if idx < 0:
 		return
 	_bilge_mark(_balloons[idx])
