@@ -400,6 +400,10 @@
 		"text": "Ağaç evim şimdilik boş. Yıldız topladıkça buraya güzel süsler gelecek!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.agac_ev_sakin": {
+		"text": "Burası bizim ağaç evimiz. Sessiz ve sakin bir yer.",
+		"speaker": "BILGE"
+	},
 	"vo.genel.agac_ev_kilitli": {
 		"text": "Bu süs için biraz daha yıldız toplayalım!",
 		"speaker": "BILGE"

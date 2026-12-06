@@ -17,6 +17,7 @@ const LANDMARK_TOY: PackedScene = preload("res://scenes/components/landmark_toy.
 ## Basış ile bırakış arasında bundan az hareket ve bundan kısa süre = dokunma.
 const TAP_MAX_MOVE: float = 12.0
 const TAP_MAX_MS: int = 400
+const SCROLL_RATIO: float = 1.5
 const BADGE_SIZE: float = 48.0
 const BADGE_SHIMMER_SECONDS: float = 1.2
 
@@ -104,7 +105,7 @@ func _ready() -> void:
 
 	app.session_timer.limit_reached.connect(_on_limit_reached)
 	app.audio.play_music("music.agac_ev")
-	BreakNotice.intro(self, app, "vo.genel.agac_ev_giris" if not _items.is_empty() else "vo.genel.agac_ev_bos")
+	BreakNotice.intro(self, app, "vo.genel.agac_ev_giris" if not _items.is_empty() else "vo.genel.agac_ev_sakin")
 
 func _exit_tree() -> void:
 	# Görülen süsler bir daha "yeni" sayılmaz.
@@ -215,12 +216,15 @@ func _input(event: InputEvent) -> void:
 			_on_release(mb)
 
 func _on_motion(mm: InputEventMouseMotion) -> void:
+	if mm.button_mask & MOUSE_BUTTON_MASK_LEFT == 0:
+		_cancel_drag()
+		return
 	var item: Control = _items[_drag_key] as Control
 	if _mode == "":
 		_travel += mm.relative
 		if _travel.length() < TAP_MAX_MOVE:
 			return
-		if _on_shelf(_drag_key) and absf(_travel.x) > absf(_travel.y):
+		if _on_shelf(_drag_key) and _shelf_overflows() and absf(_travel.x) > SCROLL_RATIO * absf(_travel.y):
 			_mode = "scroll"
 		else:
 			_begin_drag(item, mm.position - _travel)
@@ -234,6 +238,11 @@ func _on_motion(mm: InputEventMouseMotion) -> void:
 
 func _begin_drag(item: Control, origin: Vector2) -> void:
 	_mode = "drag"
+	# Süs ilk sürüklendiğinde "yeni" rozeti kalkar.
+	var badge: Node = item.find_child("NewBadge", true, false)
+	if badge != null:
+		badge.queue_free()
+		_new_keys.remove_at(_new_keys.find(_drag_key))
 	app.audio.play_sfx("sfx.pickup")
 	# Süs, raftan çıkıp odaya sürüklenebilsin diye üst katmana alınır.
 	if item.get_parent() != _layer:
@@ -257,6 +266,26 @@ func _on_release(mb: InputEventMouseButton) -> void:
 	elif mode == "" and held_ms < TAP_MAX_MS:
 		tap_item(key)
 
+func _shelf_overflows() -> bool:
+	return _shelf_content.custom_minimum_size.x > _shelf_scroll.size.x
+
+## Odak kaybı ya da tuşsuz hareket: takılı kalan basışı bırakır.
+func _cancel_drag() -> void:
+	if _drag_key == "":
+		return
+	var key: String = _drag_key
+	var item: Control = _items[key] as Control
+	var mode: String = _mode
+	_drag_key = ""
+	_mode = ""
+	item.scale = Vector2.ONE
+	if mode == "drag":
+		drop_item(key, item.position + ITEM_SIZE / 2.0)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_cancel_drag()
+
 func _on_shelf(key: String) -> bool:
 	return not app.progress.decor_layout(_pid).has(key)
 
@@ -273,7 +302,12 @@ func _layout() -> void:
 	var layout: Dictionary = app.progress.decor_layout(_pid)
 	var x: float = SHELF_PAD
 	var y: float = (_shelf.size.y - ITEM_SIZE.y) / 2.0
-	for key: String in app.progress.decor_unlocked(_pid):
+	# Yeni süsler rafın başında: rozet hep ilk ekranda görünür.
+	var order: PackedStringArray = PackedStringArray(_new_keys)
+	for k: String in app.progress.decor_unlocked(_pid):
+		if not order.has(k):
+			order.append(k)
+	for key: String in order:
 		var item: Control = _items[key] as Control
 		if key == _drag_key and _mode == "drag":
 			continue

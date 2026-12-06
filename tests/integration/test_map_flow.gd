@@ -118,7 +118,9 @@ func test_tree_house_tap_opens_tree_house() -> void:
 	await _screen().tap_tree_house()
 	assert_true(_fake.said.has("vo.bolge.agac_ev"))
 	assert_eq(_app.current_scene_name(), "tree_house")
-	assert_true(_fake.said.has("vo.genel.agac_ev_bos"), "süs yokken boş oda satırı")
+	assert_true(_fake.said.has("vo.genel.agac_ev_sakin"), "süs yokken sakin oda satırı")
+	assert_false(_fake.said.has("vo.genel.agac_ev_bos"))
+	assert_false("yıldız" in Strings.t("vo.genel.agac_ev_sakin").to_lower(), "yıldız vaadi yok")
 
 func test_world_map_limit_goes_to_session_end() -> void:
 	_login(1)
@@ -476,7 +478,8 @@ func test_tree_house_no_counter_or_lock_slot() -> void:
 	assert_false(_screen().has_method("lock_slot"))
 	assert_null(_screen().find_child("LockSlot", true, false))
 	for l: Label in _screen().find_children("*", "Label", true, false):
-		assert_false("/" in l.text and l.text.length() < 9, "sayaç gibi etiket: " + l.text)
+		for ch: String in l.text:
+			assert_false(ch >= "0" and ch <= "9", "rakamlı etiket: " + l.text)
 	_app.goto("world_map")
 	_decor_profile(2)
 	_app.goto("tree_house")
@@ -496,6 +499,7 @@ func _motion(pos: Vector2, rel: Vector2) -> InputEventMouseMotion:
 	e.position = pos
 	e.global_position = pos
 	e.relative = rel
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
 	return e
 
 ## Süse basar (süsün içinde `local` noktasına); ekran koordinatını döndürür.
@@ -527,6 +531,75 @@ func test_tree_house_new_badge_once_then_cleared() -> void:
 	_app.goto("tree_house")
 	await wait_process_frames(2)
 	assert_eq(_screen().new_badge_keys(), PackedStringArray(["decor.test_c"]))
+
+func test_tree_house_new_items_first_on_shelf() -> void:
+	_decor_profile(3)
+	_save.data["profiles"][0]["decor_seen"] = 1
+	_app.goto("tree_house")
+	await wait_process_frames(2)
+	var th: Node = _screen()
+	assert_eq(th.new_badge_keys(), PackedStringArray(["decor.test_b", "decor.test_c"]))
+	var xa: float = (th.item_control("decor.test_a") as Control).position.x
+	var xb: float = (th.item_control("decor.test_b") as Control).position.x
+	var xc: float = (th.item_control("decor.test_c") as Control).position.x
+	assert_lt(xb, xc)
+	assert_lt(xc, xa, "eski süs yenilerden sonra")
+
+func test_tree_house_badge_removed_on_first_drag() -> void:
+	_decor_profile(1)
+	_app.goto("tree_house")
+	var th: Node = _screen()
+	var item: Control = th.item_control("decor.test_a") as Control
+	assert_not_null(item.find_child("NewBadge", true, false))
+	var at: Vector2 = _press_item(th, "decor.test_a")
+	th._input(_motion(at + Vector2(0, -60), Vector2(0, -60)))
+	th._input(_mouse(false, at + Vector2(0, -60)))
+	await wait_process_frames(2)
+	assert_null(item.find_child("NewBadge", true, false))
+	assert_eq(th.new_badge_keys(), PackedStringArray())
+
+func test_tree_house_horizontal_drag_scrolls_shelf() -> void:
+	_login(1)
+	_save.data["profiles"][0]["decor_count"] = 30
+	_app.goto("tree_house")
+	await wait_process_frames(3)
+	var th: Node = _screen()
+	var key: String = th.shelf_items()[3]
+	var item: Control = th.item_control(key) as Control
+	var at: Vector2 = _press_item(th, key)
+	th._input(_motion(at + Vector2(-60, 5), Vector2(-60, 5)))
+	th._input(_motion(at + Vector2(-260, 5), Vector2(-200, 0)))
+	th._input(_mouse(false, at + Vector2(-260, 5)))
+	assert_gt(th.shelf_scroll().scroll_horizontal, 100, "raf kaydı")
+	assert_eq(th.item_toy_index(key), 0, "oyuncak oynamadı")
+	assert_eq(th.placed_items().size(), 0)
+	assert_eq(item.get_parent(), th.shelf_scroll().get_child(0), "süs raftan kalkmadı")
+
+func test_tree_house_diagonal_pull_lifts_item() -> void:
+	_login(1)
+	_save.data["profiles"][0]["decor_count"] = 30
+	_app.goto("tree_house")
+	await wait_process_frames(3)
+	var th: Node = _screen()
+	var key: String = th.shelf_items()[0]
+	var at: Vector2 = _press_item(th, key)
+	th._input(_motion(at + Vector2(-40, -40), Vector2(-40, -40)))
+	assert_eq(th.shelf_scroll().scroll_horizontal, 0)
+	th._input(_motion(at + Vector2(-40, -500), Vector2(0, -460)))
+	th._input(_mouse(false, at + Vector2(-40, -500)))
+	assert_eq(th.placed_items(), PackedStringArray([key]))
+
+func test_tree_house_motion_without_button_clears_drag() -> void:
+	_decor_profile(1)
+	_app.goto("tree_house")
+	var th: Node = _screen()
+	var at: Vector2 = _press_item(th, "decor.test_a")
+	var m: InputEventMouseMotion = _motion(at + Vector2(0, -50), Vector2(0, -50))
+	m.button_mask = 0
+	th._input(m)
+	th._input(_mouse(false, at))
+	assert_eq(th.item_toy_index("decor.test_a"), 0, "takılı basış temizlendi, dokunma sayılmadı")
+	th._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 
 func test_tree_house_tap_plays_toy_not_drag() -> void:
 	_decor_profile(1)
