@@ -47,11 +47,13 @@ func test_tap_while_busy_ignored() -> void:
 
 func test_sound_step_plays_once_per_window() -> void:
 	var t: Control = _toy(["sound:sfx.x"])
+	t.set("time_scale", 0.2)
 	t.call("tap")
-	await wait_seconds(0.025)
+	await wait_seconds(0.06)
+	assert_false(t.call("is_busy"))
 	t.call("tap")
 	assert_eq(fake.sfx.size(), 1)
-	await wait_seconds(0.12)
+	await wait_seconds(0.25)
 	t.call("tap")
 	assert_eq(fake.sfx.size(), 2)
 
@@ -63,6 +65,7 @@ func test_respectful_tap_does_nothing() -> void:
 	assert_eq(t.call("step_index"), 0)
 	assert_false(t.call("is_busy"))
 	assert_eq(seen[0], 0)
+	assert_eq(t.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 
 func test_reduce_motion_no_rotation() -> void:
 	SaveService.data["settings"]["reduce_motion"] = true
@@ -93,6 +96,8 @@ func test_sparkle_one_shot_particles_and_none_when_reduced() -> void:
 	var ps: Array = t.get_children().filter(func(n: Node) -> bool: return n is CPUParticles2D)
 	assert_eq(ps.size(), 1)
 	assert_true((ps[0] as CPUParticles2D).one_shot)
+	await wait_seconds(0.7)
+	assert_false(is_instance_valid(ps[0]))
 	SaveService.data["settings"]["reduce_motion"] = true
 	var t2: Control = _toy(["sparkle"])
 	t2.call("tap")
@@ -110,3 +115,54 @@ func test_min_target_size() -> void:
 	var t: Control = _toy(["glow"])
 	assert_true(t.custom_minimum_size.x >= float(MotivationConfig.TOY_MIN_TARGET))
 	assert_true(t.custom_minimum_size.y >= float(MotivationConfig.TOY_MIN_TARGET))
+	await wait_frames(2)
+	assert_true(t.size.x >= 128.0 and t.size.y >= 128.0)
+
+func test_spin_image_pivot_follows_size() -> void:
+	var t: Control = TOY_SCENE.instantiate() as Control
+	t.set("audio", fake)
+	add_child_autofree(t)
+	t.call("setup", "landmark.test", ["spin"], "landmark.part")
+	await wait_frames(3)
+	var sp: Control = null
+	for c: Node in t.get_children():
+		if c is Control and c.name != "Image":
+			sp = c as Control
+	assert_not_null(sp)
+	assert_eq(sp.pivot_offset, sp.size / 2.0)
+
+func test_flash_rate_at_most_three_per_second() -> void:
+	var t: Control = TOY_SCENE.instantiate() as Control
+	t.set("audio", fake)
+	add_child_autofree(t)
+	t.call("setup", "landmark.test", ["glow", "dim", "sparkle"])
+	var count: Array[int] = [0]
+	t.connect("tapped", func() -> void: count[0] += 1)
+	var start: int = Time.get_ticks_msec()
+	var taps: int = 0
+	while Time.get_ticks_msec() - start < 1000 or taps < 20:
+		t.call("tap")
+		taps += 1
+		await wait_frames(1)
+		if Time.get_ticks_msec() - start >= 1000:
+			break
+	assert_true(count[0] <= 3, "adım sayısı: %d" % count[0])
+
+func test_free_mid_step_no_orphans() -> void:
+	var t: Control = TOY_SCENE.instantiate() as Control
+	t.set("audio", fake)
+	add_child(t)
+	t.call("setup", "landmark.test", ["visitor", "sparkle"], "", PackedStringArray(["avatar.a"]))
+	t.call("tap")
+	t.free()
+	await wait_frames(2)
+	assert_no_new_orphans()
+
+func test_setup_rerun_kills_old_tween() -> void:
+	var t: Control = _toy(["wobble"])
+	t.set("time_scale", 1.0)
+	t.call("tap")
+	t.call("setup", "landmark.test", ["glow"])
+	await wait_seconds(0.2)
+	assert_eq((t.get_node("Image") as Control).rotation, 0.0)
+	assert_false(t.call("is_busy"))

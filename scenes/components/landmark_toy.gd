@@ -14,6 +14,7 @@ const ACCENT_SECONDS: float = 0.4
 const VISITOR_SECONDS: float = 0.8
 const VISITOR_STILL_SECONDS: float = 0.6
 const VISITOR_SIZE: float = 96.0
+const ASSET_IMAGE: PackedScene = preload("res://scenes/components/asset_image.tscn")
 const LIT_COLOR: Color = Color(1.3, 1.25, 1.0)
 const ACCENT_COLOR: Color = Color(1.3, 1.3, 1.1)
 
@@ -32,6 +33,7 @@ var _sfx_last_ms: Dictionary = {}
 var _spin_key: String = ""
 var _image: Control = null
 var _spin_image: Control = null
+var _tween: Tween = null
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -51,21 +53,24 @@ func setup(image_key: String, steps: Array, spin_key: String = "", visitors: Pac
 	_lit = false
 	_visitor_index = 0
 	_busy_until_ms = 0
+	_kill_tween()
+	mouse_filter = Control.MOUSE_FILTER_STOP if not _steps.is_empty() else Control.MOUSE_FILTER_IGNORE
 	if _image == null:
 		_image = $Image as Control
 	_image.set("key", image_key)
 	_image.modulate = Color.WHITE
+	_image.rotation = 0.0
 	if _spin_image != null:
 		_spin_image.queue_free()
 		_spin_image = null
 	if spin_key != "":
-		var scene: PackedScene = load("res://scenes/components/asset_image.tscn") as PackedScene
-		_spin_image = scene.instantiate() as Control
+		_spin_image = ASSET_IMAGE.instantiate() as Control
 		_spin_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_spin_image.set("key", spin_key)
 		_spin_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_spin_image.resized.connect(_center_pivot)
 		add_child(_spin_image)
-		_spin_image.pivot_offset = _spin_image.size / 2.0
+		_center_pivot()
 
 func step_index() -> int:
 	return _index
@@ -80,6 +85,7 @@ func is_busy() -> bool:
 func tap() -> void:
 	if _steps.is_empty() or is_busy():
 		return
+	_kill_tween()
 	var step: String = str(_steps[_index % _steps.size()])
 	_index = ToySteps.next_index(_index, _steps.size())
 	var parsed: Dictionary = ToySteps.parse(step)
@@ -87,15 +93,21 @@ func tap() -> void:
 	tapped.emit()
 
 func _on_gui_input(event: InputEvent) -> void:
-	var pressed: bool = false
-	if event is InputEventMouseButton:
-		var mb: InputEventMouseButton = event as InputEventMouseButton
-		pressed = mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT
-	elif event is InputEventScreenTouch:
-		pressed = (event as InputEventScreenTouch).pressed
-	if pressed:
+	# Dokunma + taklit fare çift sayılmasın: projenin ortak yardımcısı.
+	if MiniGame.is_press(event):
 		accept_event()
 		tap()
+
+func _kill_tween() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = null
+
+## Yeni bir tween başlatır; öncekini keser.
+func _new_tween() -> Tween:
+	_kill_tween()
+	_tween = create_tween()
+	return _tween
 
 func _center_pivot() -> void:
 	if _image != null:
@@ -142,13 +154,13 @@ func _play(kind: String, sfx: String) -> void:
 			pass
 
 func _tween_color(to: Color, seconds: float) -> void:
-	var tw: Tween = create_tween()
+	var tw: Tween = _new_tween()
 	tw.tween_property(_image, "modulate", to, _secs(seconds))
 
 ## Kısa renk vurgusu (0,4 sn): parlar, sonra kalıcı duruma döner. Tek parlama.
 func _accent() -> void:
 	_hold(ACCENT_SECONDS)
-	var tw: Tween = create_tween()
+	var tw: Tween = _new_tween()
 	tw.tween_property(_image, "modulate", ACCENT_COLOR, _secs(ACCENT_SECONDS) * 0.4)
 	tw.tween_property(_image, "modulate", _base_color(), _secs(ACCENT_SECONDS) * 0.6)
 
@@ -157,7 +169,7 @@ func _rotate(node: Control, angles: Array, seconds: float) -> void:
 		_accent()
 		return
 	_hold(seconds)
-	var tw: Tween = create_tween()
+	var tw: Tween = _new_tween()
 	var each: float = _secs(seconds) / float(angles.size())
 	for a: Variant in angles:
 		tw.tween_property(node, "rotation", float(a), each)
@@ -169,7 +181,7 @@ func _spin() -> void:
 	var node: Control = _spin_image if _spin_image != null else _image
 	_hold(BUSY_SECONDS)
 	node.rotation = 0.0
-	var tw: Tween = create_tween()
+	var tw: Tween = _new_tween()
 	tw.tween_property(node, "rotation", TAU, _secs(BUSY_SECONDS)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func() -> void: node.rotation = 0.0)
 
@@ -202,8 +214,7 @@ func _visitor() -> void:
 		return
 	var key: String = _visitors[_visitor_index % _visitors.size()]
 	_visitor_index = (_visitor_index + 1) % _visitors.size()
-	var scene: PackedScene = load("res://scenes/components/asset_image.tscn") as PackedScene
-	var v: Control = scene.instantiate() as Control
+	var v: Control = ASSET_IMAGE.instantiate() as Control
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.set("key", key)
 	v.set("min_side", VISITOR_SIZE)
@@ -211,7 +222,7 @@ func _visitor() -> void:
 	v.size = Vector2(VISITOR_SIZE, VISITOR_SIZE)
 	var y: float = maxf(size.y - VISITOR_SIZE, 0.0)
 	add_child(v)
-	var tw: Tween = create_tween()
+	var tw: Tween = _new_tween()
 	if _reduce():
 		# Hareketsiz eşdeğer: yanında 0,6 sn görünür, kaybolur.
 		v.position = Vector2(size.x - VISITOR_SIZE * 0.5, y)
