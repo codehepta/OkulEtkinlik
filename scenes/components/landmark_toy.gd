@@ -39,8 +39,9 @@ var _image: Control = null
 var _spin_image: Control = null
 var _tween: Tween = null
 var _visitor_node: Control = null
-## Ek parça katmanları (sınıf sırasıyla) ve sınıfları.
+## Ek parça katmanları (sınıf sırasıyla), onları taşıyan kap ve sınıfları.
 var _addons: Array[Control] = []
+var _addon_host: Control = null
 var _addon_grades: Array[int] = []
 
 func _ready() -> void:
@@ -66,7 +67,7 @@ func setup(image_key: String, steps: Array, spin_key: String = "", visitors: Pac
 	if _image == null:
 		_image = $Image as Control
 	_image.set("key", image_key)
-	_image.modulate = Color.WHITE
+	_set_tint(Color.WHITE)
 	_image.rotation = 0.0
 	if _spin_image != null:
 		_spin_image.queue_free()
@@ -80,23 +81,44 @@ func setup(image_key: String, steps: Array, spin_key: String = "", visitors: Pac
 		_spin_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_spin_image.resized.connect(_center_pivot)
 		add_child(_spin_image)
+		_raise_addons()
 		_center_pivot()
 
-## Ek parça katmanlarını kurar (sınıf sırasıyla); öncekiler kalkar. Katmanlar görselin çocuğudur:
-## yapıyla birlikte sallanır ve renklenir, dokunuş almaz.
+## Ek parça katmanlarını kurar (sınıf sırasıyla); öncekiler kalkar. Katmanlar görselle aynı yerde
+## ve boyda, ayrı bir kapta durur: dönen katmanın da üstünde çizilir, görselle aynı renk vurgusunu
+## alır ama dönme ya da sallanmayla hareket etmez; dokunuş almaz. Kap ilk ek parçada kurulur.
 func set_addons(grades: Array[int], respectful: bool) -> void:
 	for a: Control in _addons:
 		if is_instance_valid(a):
 			a.queue_free()
 	_addons.clear()
 	_addon_grades = grades.duplicate()
-	if _image == null:
-		_image = $Image as Control
+	if grades.is_empty():
+		return
+	if _addon_host == null:
+		_addon_host = Control.new()
+		_addon_host.name = "Addons"
+		_addon_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_addon_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(_addon_host)
+	_raise_addons()
+	_addon_host.modulate = _image.modulate if _image != null else Color.WHITE
 	for g: int in grades:
 		var layer: Control = LANDMARK_ADDON.new() as Control
-		_image.add_child(layer)
+		_addon_host.add_child(layer)
 		layer.call("setup", g, respectful)
 		_addons.append(layer)
+
+## Ek parça kabı en üstte çizilir (sonradan kurulan dönen katmanın da üstünde).
+func _raise_addons() -> void:
+	if _addon_host != null:
+		move_child(_addon_host, -1)
+
+## Görselin ve ek parçaların ortak rengi (vurgu, ışık).
+func _set_tint(c: Color) -> void:
+	_image.modulate = c
+	if _addon_host != null:
+		_addon_host.modulate = c
 
 ## Yapıdaki ek parçaların sınıfları (temel hariç).
 func addon_grades() -> Array[int]:
@@ -139,7 +161,7 @@ func _kill_tween() -> void:
 		_visitor_node.queue_free()
 	_visitor_node = null
 	if _image != null:
-		_image.modulate = _base_color()
+		_set_tint(_base_color())
 		_image.rotation = 0.0
 	if _spin_image != null:
 		_spin_image.rotation = 0.0
@@ -196,14 +218,14 @@ func _play(kind: String, sfx: String) -> void:
 
 func _tween_color(to: Color, seconds: float) -> void:
 	var tw: Tween = _new_tween()
-	tw.tween_property(_image, "modulate", to, _secs(seconds))
+	tw.tween_method(_set_tint, _image.modulate, to, _secs(seconds))
 
 ## Kısa renk vurgusu (0,4 sn): parlar, sonra kalıcı duruma döner. Tek parlama.
 func _accent() -> void:
 	_hold(ACCENT_SECONDS)
 	var tw: Tween = _new_tween()
-	tw.tween_property(_image, "modulate", ACCENT_COLOR, _secs(ACCENT_SECONDS) * 0.4)
-	tw.tween_property(_image, "modulate", _base_color(), _secs(ACCENT_SECONDS) * 0.6)
+	tw.tween_method(_set_tint, _image.modulate, ACCENT_COLOR, _secs(ACCENT_SECONDS) * 0.4)
+	tw.tween_method(_set_tint, ACCENT_COLOR, _base_color(), _secs(ACCENT_SECONDS) * 0.6)
 
 func _rotate(node: Control, angles: Array, seconds: float) -> void:
 	if _reduce() or node == null:

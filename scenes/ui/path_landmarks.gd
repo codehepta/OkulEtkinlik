@@ -190,11 +190,16 @@ func _addon_grades(seg_id: String) -> Array[int]:
 ## Ek parçanın büyüyeceği yapı: patikada aynı yapı varsa o; yoksa bölümün aralığına temel yapı
 ## animasyonsuz konur (ek parçası henüz yok).
 func _addon_target(seg: String) -> Control:
-	var lm: String = str(_seg_landmark.get(seg, ""))
+	var toys: Array[Control] = _toys_of(str(_seg_landmark.get(seg, "")))
+	return toys[0] if not toys.is_empty() else _place_landmark(seg)
+
+## Patikada bu yapıyı (anahtar) gösteren oyuncaklar.
+func _toys_of(lm: String) -> Array[Control]:
+	var res: Array[Control] = []
 	for id: String in _landmarks:
 		if str(_seg_landmark.get(id, "")) == lm:
-			return _landmarks[id] as Control
-	return _place_landmark(seg)
+			res.append(_landmarks[id] as Control)
+	return res
 
 ## Çocuğun avatarı açık durağın (open_i) sol üstünde durur; açık durak bu girişte vurgulanan
 ## (yeni açılan) duraksa önceki duraktan oraya zıplar.
@@ -378,7 +383,7 @@ func _on_build_completed(seg: String) -> void:
 	_build_node = null
 	var voice: String = str(landmark_info(seg).get("voice", ""))
 	if _build_kind == "addon":
-		_refresh_addons(str(_seg_landmark.get(seg, "")))
+		_refresh_addons(seg)
 		voice = ADDON_LINE
 		replay_line_requested.emit(ADDON_LINE)
 	else:
@@ -391,11 +396,12 @@ func _on_build_completed(seg: String) -> void:
 	build_finished.emit()
 
 ## Patikadaki bu yapının (aynı anahtar) bütün oyuncaklarında ek parça katmanlarını yeniler.
-func _refresh_addons(lm: String) -> void:
-	for id: String in _landmarks:
-		if str(_seg_landmark.get(id, "")) == lm:
-			var respectful: bool = bool(landmark_info(id).get("respectful", false))
-			(_landmarks[id] as Control).call("set_addons", _addon_grades(id), respectful)
+## Seviyeler ve saygılılık yapıya bağlıdır, hangi bölümün oyuncağı olduğuna değil.
+func _refresh_addons(seg: String) -> void:
+	var grades: Array[int] = _addon_grades(seg)
+	var respectful: bool = bool(landmark_info(seg).get("respectful", false))
+	for toy: Control in _toys_of(str(_seg_landmark.get(seg, ""))):
+		toy.call("set_addons", grades, respectful)
 
 # --- Test ve ekran kancaları (region_path aynı adlarla iletir) ---
 
