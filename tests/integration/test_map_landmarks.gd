@@ -115,13 +115,14 @@ func test_decor_inside_zone_and_clear_of_buttons_on_all_aspects() -> void:
 			var badge: Rect2 = (map.call("region_button", subject) as Control).get_rect()
 			for d: Control in map.call("decor_nodes_of", subject):
 				n += 1
-				assert_true(zone.encloses(d.get_rect()), "%s süsü bölgede (%s)" % [subject, size])
+				assert_true(map.call("decor_area", subject).encloses(d.get_rect()), "%s süsü kendi çeyreğinde (%s)" % [subject, size])
 				assert_false(badge.intersects(d.get_rect()), "rozetle kesişmez")
 		assert_gt(n, 0)
 		for d: Control in map.call("decor_nodes"):
 			var r: Rect2 = d.get_rect()
 			assert_false((map.call("tree_button") as Control).get_rect().intersects(r), "ağaç ev düğmesiyle kesişmez")
 			assert_false(_tree_rect(map).intersects(r), "ağaç ev görselinin üstüne binmez (%s)" % size)
+			assert_true(MapDecor.inside_ellipse(r, map.call("surface_rect")), "kara yüzeyinde (%s)" % size)
 			assert_false(Rect2(0, size.y - 390.0, 240, 390).intersects(r), "istek balonu alanında yok")
 			assert_false(Rect2(0, 0, 176, 176).intersects(r), "tekrar dinle düğmesiyle kesişmez")
 			assert_false(Rect2(size.x - 320.0, 0, 320, 176).intersects(r), "köşe düğmeleriyle kesişmez")
@@ -148,7 +149,7 @@ func test_tap_on_zone_over_decor_still_opens_region() -> void:
 	var map: Control = _open(Vector2(1920, 1080))
 	await wait_process_frames(2)
 	var zone: Button = map.call("region_zone", "turkce") as Button
-	assert_true(zone.get_rect().encloses((map.call("decor_nodes") as Array)[0].get_rect()))
+	assert_true(zone.get_rect().intersects((map.call("decor_nodes") as Array)[0].get_rect()), "süs bölge düğmesinin üstünde")
 	zone.pressed.emit()
 	await wait_until(func() -> bool: return _app.current_scene_name() == "region_path", 4.0)
 	assert_eq(_app.current_scene_name(), "region_path")
@@ -181,7 +182,7 @@ func _unique_keys(subject: String) -> int:
 	return set.size()
 
 ## 4. sınıf ekranı (4:3) için ölçülmüş alt sınır: ders -> en az gösterilen süs.
-const MIN_4_3: Dictionary = {"matematik": 13, "turkce": 12, "hayat_bilgisi": 6, "fen": 8}
+const MIN_4_3: Dictionary = {"matematik": 8, "turkce": 6, "hayat_bilgisi": 6, "fen": 8}
 
 func _shown_counts(size: Vector2) -> Dictionary:
 	var map: Control = _open(size)
@@ -192,9 +193,10 @@ func _shown_counts(size: Vector2) -> Dictionary:
 		var badge: Rect2 = (map.call("region_button", subject) as Control).get_rect()
 		var nodes: Array = map.call("decor_nodes_of", subject)
 		for d: Control in nodes:
-			assert_true(zone.encloses(d.get_rect()), "%s bölgede" % subject)
+			assert_true(map.call("decor_area", subject).encloses(d.get_rect()), "%s çeyreğinde" % subject)
 			assert_false(badge.intersects(d.get_rect()))
 			assert_false(_tree_rect(map).intersects(d.get_rect()), "%s süsü ağaç evin üstünde değil" % subject)
+			assert_true(MapDecor.inside_ellipse(d.get_rect(), map.call("surface_rect")), "%s süsü kara yüzeyinde (%s)" % [subject, size])
 		res[subject] = nodes.size()
 	return res
 

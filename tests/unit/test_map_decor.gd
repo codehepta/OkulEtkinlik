@@ -29,11 +29,23 @@ func test_count_limit_and_overflow_dropped() -> void:
 	assert_lt(all.size(), 1000)
 
 func test_tiny_zone_gives_nothing() -> void:
-	assert_eq(MapDecor.slots(5, Rect2(0, 0, 80, 80), [] as Array[Rect2]).size(), 0)
+	assert_eq(MapDecor.slots(5, Rect2(0, 0, 60, 60), [] as Array[Rect2]).size(), 0)
 
 func test_cells_scale_with_island_with_floor() -> void:
-	assert_eq(MapDecor.cell_for(1.0), 72.0)
-	assert_almost_eq(MapDecor.cell_for(0.72), 51.84, 0.01)
+	assert_eq(MapDecor.cell_for(1.0), MapDecor.CELL)
+	assert_almost_eq(MapDecor.cell_for(0.9), MapDecor.CELL * 0.9, 0.01)
+	assert_eq(MapDecor.cell_for(0.72), MapDecor.MIN_CELL)
 	assert_eq(MapDecor.cell_for(0.3), MapDecor.MIN_CELL)
 	var small: Array[Rect2] = MapDecor.slots(100, ZONE, [] as Array[Rect2], 0.72)
 	assert_gt(small.size(), MapDecor.slots(100, ZONE, [] as Array[Rect2]).size())
+
+func test_surface_ellipse_respected_and_scattered() -> void:
+	var surface: Rect2 = Rect2(150, 120, 500, 360)
+	var a: Array[Rect2] = MapDecor.slots(10, ZONE, [] as Array[Rect2], 1.0, surface)
+	assert_eq(a, MapDecor.slots(10, ZONE, [] as Array[Rect2], 1.0, surface), "deterministik")
+	assert_gt(a.size(), 0)
+	var xs: Dictionary = {}
+	for r: Rect2 in a:
+		assert_true(MapDecor.inside_ellipse(r, surface))
+		xs[snappedf(r.position.x, 0.01)] = true
+	assert_gt(xs.size(), 3, "ızgara hizası yok, dağınık")

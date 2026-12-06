@@ -34,6 +34,10 @@ const ZONE_RECT: Dictionary = {
 	"hayat_bilgisi": Rect2(0.11, 0.48, 0.38, 0.40),
 	"fen": Rect2(0.51, 0.48, 0.39, 0.40),
 }
+## Adanın yürünebilir üst yüzeyi (kum diski): görsel içinde 0–1 oranıyla elips merkezi ve yarıçapları.
+## Rozet ve ağaç evi bu yüzeyde durur; süsler yalnız bu elipsin içine konur (kıyı, kenar ve deniz dışarıda).
+const SURFACE_CENTER: Vector2 = Vector2(0.50, 0.50)
+const SURFACE_RADII: Vector2 = Vector2(0.40, 0.43)
 const TREE_ZONE: Rect2 = Rect2(0.41, 0.18, 0.18, 0.40)
 const TEXT_COLOR: Color = ClayStyle.INK
 const BADGE_FONT_SIZE: int = 36
@@ -307,14 +311,16 @@ func _place_decor() -> void:
 		Rect2(view.x - 320.0, 0.0, 320.0, 176.0),
 		Rect2(0.0, view.y - 390.0, 240.0, 390.0),
 	]
+	# Bütün rozetler her dersin süsü için kaçınılan alandır (komşu bölgenin rozetinin üstüne de binmez).
+	for subject: String in visible_subjects():
+		avoid.append((_buttons[subject] as Button).get_rect().grow(8.0))
 	for subject: String in visible_subjects():
 		var keys: Array = _decor_keys.get(subject, [])
 		if keys.is_empty():
 			continue
-		var zone: Button = _zones[subject] as Button
-		var local: Array[Rect2] = avoid.duplicate()
-		local.append((_buttons[subject] as Button).get_rect().grow(8.0))
-		var slots: Array[Rect2] = MapDecor.slots(keys.size(), zone.get_rect(), local, island_rect().size.x / ISLAND_SIZE.x)
+		var local: Array[Rect2] = avoid
+		var zone: Control = _zones[subject] as Control
+		var slots: Array[Rect2] = MapDecor.slots(keys.size(), decor_area(subject), local, island_rect().size.x / ISLAND_SIZE.x, surface_rect())
 		var made: Array[Control] = []
 		for i: int in slots.size():
 			var d: Control = _decor_piece(str(keys[i]))
@@ -341,6 +347,21 @@ func _decor_piece(key: String) -> Control:
 	d.name = "Decor_%s" % key
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return d
+
+## Dersin süs alanı: adanın kendi çeyreği (Matematik sol üst, Türkçe sağ üst, Hayat Bilgisi sol alt,
+## Fen sağ alt). Yüzey elipsi ve kaçınılan alanlar bunu ayrıca daraltır.
+func decor_area(subject: String) -> Rect2:
+	var r: Rect2 = island_rect()
+	var right: bool = subject == "turkce" or subject == "fen"
+	var bottom: bool = subject == "hayat_bilgisi" or subject == "fen"
+	return Rect2(r.position + Vector2(0.5 if right else 0.0, 0.5 if bottom else 0.0) * r.size, r.size * 0.5)
+
+## Yürünebilir yüzey elipsinin ekrandaki sınır dikdörtgeni.
+func surface_rect() -> Rect2:
+	var r: Rect2 = island_rect()
+	var c: Vector2 = r.position + SURFACE_CENTER * r.size
+	var rad: Vector2 = SURFACE_RADII * r.size
+	return Rect2(c - rad, rad * 2.0)
 
 ## Haritadaki süsler (ders sırasıyla).
 func decor_nodes() -> Array[Control]:
