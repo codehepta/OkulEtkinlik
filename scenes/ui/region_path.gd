@@ -720,8 +720,9 @@ func _offer_wish() -> void:
 	_wish_view = WISH_BALLOON.new() as Control
 	_wish_view.set("app", app)
 	add_child(_wish_view)
-	# Sol alt kaydırma okunun sağında.
-	_wish_view.call("setup", wish, str(_landmark_info(seg).get("image", "")), ARROW_SIZE + ARROW_MARGIN * 2.0, ARROW_MARGIN)
+	# Sol alt kaydırma okunun sağında, balon Bilge'nin yanında: ikisi de durak, hale ve yapı
+	# bandının (en çok BASE_Y + AMPLITUDE + FOOTPRINT / 2) altında kalır, kaydırınca üstlerine binmez.
+	_wish_view.call("setup", wish, str(_landmark_info(seg).get("image", "")), ARROW_SIZE + ARROW_MARGIN * 2.0, ARROW_MARGIN, true)
 	(_landmarks[seg] as Control).connect("tapped", _on_wish_toy_tapped, CONNECT_ONE_SHOT)
 
 ## Patikada kurulmuş, dokunma tepkisi olan yapılar (bölüm sırasıyla); saygılı yapılar istenmez.

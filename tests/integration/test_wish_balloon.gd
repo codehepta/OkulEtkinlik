@@ -103,10 +103,11 @@ func _set_remaining(remaining: int) -> void:
 	usage["day"] = _timer.effective_day()
 	usage["seconds"] = LIMIT_MIN * 60 - remaining
 
-func _wish_lines() -> Array[String]:
+## Bilge'nin söylediği bütün satırlar (yalnızca dokununca beklenir).
+func _bilge_lines() -> Array[String]:
 	var out: Array[String] = []
 	for l: String in _fake.said:
-		if l.begins_with("vo.bilge.istek."):
+		if l.begins_with("vo.bilge."):
 			out.append(l)
 	return out
 
@@ -159,13 +160,13 @@ func test_balloon_silent_until_tapped_then_says_each_tap() -> void:
 	_app.goto("world_map")
 	assert_true(await _wait_balloon())
 	await wait_seconds(5.0)
-	assert_eq(_wish_lines(), [] as Array[String], "Bilge kendiliğinden konuşmaz, isteğini tekrarlamaz")
+	assert_eq(_bilge_lines(), [] as Array[String], "Bilge kendiliğinden konuşmaz, isteğini tekrarlamaz")
 	_view().call("tap")
-	assert_eq(_wish_lines(), ["vo.bilge.istek.bolge"] as Array[String])
+	assert_eq(_bilge_lines(), ["vo.bilge.istek.bolge"] as Array[String])
 	_view().call("tap")
-	assert_eq(_fake.said.count("vo.bilge.istek.bolge"), 2, "her dokunuşta yine okunur")
+	assert_eq(_bilge_lines(), ["vo.bilge.istek.bolge", "vo.bilge.istek.bolge"] as Array[String], "her dokunuşta yine okunur")
 	await wait_seconds(1.0)
-	assert_eq(_fake.said.count("vo.bilge.istek.bolge"), 2, "kendiliğinden tekrar yok")
+	assert_eq(_bilge_lines().size(), 2, "kendiliğinden tekrar yok")
 
 func test_tapping_balloon_and_bilge_with_pointer() -> void:
 	_login()
@@ -268,9 +269,10 @@ func test_path_balloon_targets_built_toy() -> void:
 	assert_true(await _wait_balloon(), "kurulmuş yapı varsa balon görünür")
 	assert_eq(_view().call("wish"), {"kind": "toy", "target": SEG_A})
 	assert_eq(str(_view().call("image_key")), "landmark.yapi_a", "yapının kendi görseli")
-	assert_eq(_wish_lines(), [] as Array[String], "balon sessiz belirir")
+	await wait_seconds(1.0)
+	assert_eq(_bilge_lines(), [] as Array[String], "balon sessiz belirir, Bilge kendiliğinden konuşmaz")
 	_view().call("tap")
-	assert_true(_fake.said.has("vo.bilge.istek.yapi"))
+	assert_eq(_bilge_lines(), ["vo.bilge.istek.yapi"] as Array[String])
 
 func test_tapping_wished_toy_thanks_once_and_removes_balloon() -> void:
 	var id: String = _path_login()
@@ -279,16 +281,69 @@ func test_tapping_wished_toy_thanks_once_and_removes_balloon() -> void:
 	assert_true(await _wait_balloon())
 	var toy: Control = _screen().landmark_toy(SEG_A)
 	toy.set("time_scale", 0.05)
+	assert_eq(_bilge_lines(), [] as Array[String])
 	toy.call("tap")
-	assert_eq(_fake.said.count(BilgeWish.THANKS_LINE), 1, "teşekkür anında")
+	assert_eq(_bilge_lines(), [BilgeWish.THANKS_LINE] as Array[String], "teşekkür anında, başka Bilge satırı yok")
 	assert_null(_balloon(), "balon kalkar")
-	assert_not_null(_view().call("bilge"), "Bilge yerinde kalır")
 	await wait_seconds(TAP_WAIT)
 	toy.call("tap")
 	await wait_seconds(TAP_WAIT)
 	assert_eq(_fake.said.count(BilgeWish.THANKS_LINE), 1, "teşekkür bir kez")
 	_view().call("tap")
-	assert_eq(_fake.said.count("vo.bilge.istek.yapi"), 0, "istek bitince Bilge'ye dokunmak satır okutmaz")
+	assert_eq(_bilge_lines(), [BilgeWish.THANKS_LINE] as Array[String], "istek bitince Bilge'ye dokunmak satır okutmaz")
+
+func test_after_thanks_bilge_leaves_and_tap_area_ignores() -> void:
+	var id: String = _path_login()
+	_built(id, SEG_A, [U1N1, U1N2])
+	_fake.hold_lines = true
+	_open_path()
+	# Giriş ve "dokun" satırları elle bitirilir.
+	assert_true(await wait_until(func() -> bool: return _fake.said.has("vo.genel.durak_sec"), 2.0))
+	_fake.interrupt()
+	assert_true(await wait_until(func() -> bool: return _fake.said.has("vo.yapi.dokun"), 2.0))
+	_fake.interrupt()
+	assert_true(await _wait_balloon())
+	var view: Control = _view()
+	var tap_area: Control = view.call("bilge_tap_area") as Control
+	(_screen().landmark_toy(SEG_A) as Control).call("tap")
+	assert_eq(tap_area.mouse_filter, Control.MOUSE_FILTER_IGNORE, "teşekkürden sonra Bilge'ye dokunulmaz")
+	await wait_seconds(0.3)
+	assert_true(view.visible, "teşekkür sürerken Bilge görünür")
+	_fake.interrupt()
+	var gone: bool = await wait_until(func() -> bool: return not view.visible, 2.0)
+	assert_true(gone, "teşekkür bitince Bilge ve balon çekilir")
+	assert_eq(_bilge_lines(), [BilgeWish.THANKS_LINE] as Array[String])
+
+func test_path_balloon_outside_stop_and_landmark_band() -> void:
+	var id: String = _path_login()
+	_built(id, SEG_A, [U1N1, U1N2])
+	_built(id, SEG_B, [U2N1, U2N2])
+	# En kısa ekran: "expand" ölçeklemede yükseklik 1080'in altına inmez.
+	var frame: Control = Control.new()
+	frame.size = Vector2(1920, 1080)
+	add_child_autofree(frame)
+	_app.scene_root = frame
+	_open_path()
+	assert_true(await _wait_balloon())
+	var s: Node = _screen()
+	assert_eq((s as Control).size, Vector2(1920, 1080))
+	# Duraklar, haleleri, yapılar ve yapım alanı bu y'nin altına inmez (patika içeriğinde).
+	var band_bottom: float = float(s.BASE_Y) + float(s.AMPLITUDE) + maxf(float(s.FOOTPRINT), float(s.LANDMARK_SIZE)) / 2.0
+	var areas: Array[Control] = [_balloon(), _view().call("bilge_tap_area") as Control]
+	for a: Control in areas:
+		assert_gte(a.get_global_rect().position.y, band_bottom, "%s durak bandının altında" % a.name)
+	# Her durak ve yapı balonun x'ine kaydırıldığında üst üste binmez.
+	var targets: Array[Control] = []
+	for sid: String in s.stop_ids():
+		targets.append(s.stop_button(sid))
+	for seg: String in s.landmark_ids():
+		targets.append(s.landmark_toy(seg))
+	var balloon_x: float = _balloon().get_global_rect().get_center().x
+	for t: Control in targets:
+		s.call("_jump_to", t.position.x + t.size.x / 2.0 + 960.0 - balloon_x)
+		await wait_process_frames(2)
+		for a: Control in areas:
+			assert_false(t.get_global_rect().intersects(a.get_global_rect()), "%s ile %s kesişmez" % [t.name, a.name])
 
 func test_tapping_other_toy_is_not_the_wish() -> void:
 	var id: String = _path_login()
@@ -300,7 +355,7 @@ func test_tapping_other_toy_is_not_the_wish() -> void:
 	assert_eq(target, BilgeWish.pick_path(EVEN_DAY, PackedStringArray([SEG_A, SEG_B]))["target"])
 	var other: String = SEG_B if target == SEG_A else SEG_A
 	(_screen().landmark_toy(other) as Control).call("tap")
-	assert_false(_fake.said.has(BilgeWish.THANKS_LINE), "başka yapı istek sayılmaz")
+	assert_eq(_bilge_lines(), [] as Array[String], "başka yapı istek sayılmaz, Bilge konuşmaz")
 	assert_not_null(_balloon())
 
 func test_path_no_balloon_while_build_plays() -> void:
