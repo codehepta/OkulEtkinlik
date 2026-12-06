@@ -145,3 +145,11 @@ func test_layout_fits_1080p() -> void:
 	var margin: Control = s.get_child(1) as Control
 	assert_lte(margin.get_combined_minimum_size().y, 1080.0, "içerik 1080 yüksekliğe sığar")
 	assert_lte(margin.get_combined_minimum_size().x, 1920.0)
+
+func test_existing_subtitle_setting_is_kept() -> void:
+	_save.data["settings"]["show_text_g1"] = true
+	var s: Node = _open_setup([2] as Array[int])
+	assert_true((s.find_children("*", "CheckButton", true, false)[0] as CheckButton).button_pressed)
+	s.choose_limit(15)
+	s.confirm()
+	assert_true(bool(_save.data["settings"]["show_text_g1"]))

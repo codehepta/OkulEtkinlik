@@ -32,6 +32,8 @@ func _ready() -> void:
 	for p: Dictionary in app.progress.profiles():
 		grades.append(int(p.get("grade", 1)))
 	_suggested = ParentSummary.suggested_limit(grades)
+	# Altyazı seçeneği mevcut ayardan başlar (yeniden kurulumda veli tercihi silinmesin).
+	_subtitles = bool(app.save.data["settings"].get("show_text_g1", false))
 	_build()
 	_refresh()
 
@@ -145,7 +147,7 @@ func _build() -> void:
 	_check.add_theme_font_size_override("font_size", FONT_BODY)
 	_check.custom_minimum_size = Vector2(0, MIN_TOUCH)
 	_check.focus_mode = Control.FOCUS_NONE
-	_check.button_pressed = false
+	_check.button_pressed = _subtitles
 	_check.toggled.connect(set_subtitles)
 	sub_card.add_child(_check)
 
