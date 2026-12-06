@@ -190,25 +190,40 @@ func test_new_landmark_toys() -> void:
 		if not toy.has("spin"):
 			assert_eq(str(d["spin"]), "", lm)
 
-## S13: iki bölümlü Matematik ünitelerinde sınır, ortak kodu olmayan iki düğüm arasındaki
-## (çıktı kodu değişimi) ve ünitenin ortasına en yakın yerdir; eşitlikte sonraki sınır.
-func test_math_boundary_at_outcome_change_nearest_middle() -> void:
-	var checked: int = 0
+## S13: uzun Matematik ünitelerinde ilk bölümün son düğümü. Sınır içerikteki konu sınırıdır
+## (spec); öğretmen gözden geçirmesinden geçen tablo. Gerekçeler docs/curriculum/landmark-themes.md.
+const S13_BOUNDARIES: Dictionary = {
+	"g1.matematik.u02": "g1.matematik.u02.n06",
+	"g2.matematik.u01": "g2.matematik.u01.n03",
+	"g2.matematik.u02": "g2.matematik.u02.n05",
+	"g2.matematik.u03": "g2.matematik.u03.n05",
+	"g2.matematik.u04": "g2.matematik.u04.n04",
+	"g3.matematik.u01": "g3.matematik.u01.n04",
+	"g3.matematik.u02": "g3.matematik.u02.n03",
+	"g3.matematik.u03": "g3.matematik.u03.n04",
+}
+
+## S13: iki bölümlü Matematik üniteleri tam olarak tablodakilerdir, sınır tablodaki düğümdür
+## ve sınırın iki yanındaki düğümlerin ortak çıktı kodu yoktur (çıktı kodu değişimi).
+func test_math_boundary_reviewed_and_at_outcome_change() -> void:
+	var two: PackedStringArray = PackedStringArray()
 	for unit_id: String in _map():
-		if _subject(unit_id) != "matematik" or (_map()[unit_id] as Array).size() != 2:
+		if _subject(unit_id) == "matematik" and (_map()[unit_id] as Array).size() == 2:
+			two.append(unit_id)
+	two.sort()
+	var want: PackedStringArray = PackedStringArray(S13_BOUNDARIES.keys())
+	want.sort()
+	assert_eq(two, want, "S13 Matematik üniteleri")
+	for unit_id: String in S13_BOUNDARIES:
+		if not _map().has(unit_id):
 			continue
-		checked += 1
-		var nodes: Array = (_units[unit_id] as Dictionary)["nodes"]
-		var n: int = nodes.size()
-		var best: int = -1
-		for k: int in range(1, n):
-			if not _disjoint(nodes[k - 1], nodes[k]):
-				continue
-			if best < 0 or absf(k - n / 2.0) <= absf(best - n / 2.0):
-				best = k
 		var until: String = str(((_map()[unit_id] as Array)[0] as Dictionary)["until"])
-		assert_eq(until, str((nodes[best - 1] as Dictionary)["id"]), unit_id)
-	assert_eq(checked, 8, "S13 Matematik üniteleri: g1.u02, g2.u01–u04, g3.u01–u03")
+		assert_eq(until, str(S13_BOUNDARIES[unit_id]), unit_id)
+		var nodes: Array = (_units[unit_id] as Dictionary)["nodes"]
+		var k: int = _node_ids(unit_id).find(until)
+		assert_true(k >= 0 and k + 1 < nodes.size(), "%s: sınır son düğüm olamaz" % unit_id)
+		if k >= 0 and k + 1 < nodes.size():
+			assert_true(_disjoint(nodes[k], nodes[k + 1]), "%s: sınır çıktı kodu değişiminde olmalı" % unit_id)
 
 func _disjoint(a: Dictionary, b: Dictionary) -> bool:
 	for c: Variant in a.get("outcomes", []):

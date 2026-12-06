@@ -15137,7 +15137,7 @@
 		"speaker": "BILGE"
 	},
 	"vo.yapi.pazar_tezgahi": {
-		"text": "Pazar tezgâhı! Sepete meyve ekleyince çoğalır, çıkarınca azalır.",
+		"text": "Pazar tezgâhı! Sepete meyve ekleyince meyveler çoğalır, çıkarınca azalır.",
 		"speaker": "BILGE"
 	},
 	"vo.yapi.kumbara": {
@@ -15169,7 +15169,7 @@
 		"speaker": "BILGE"
 	},
 	"vo.yapi.kelebek_heykeli": {
-		"text": "Kelebek heykeli! İki kanadı birbirinin aynısıdır, buna simetri denir.",
+		"text": "Kelebek heykeli! Ortadan katlayınca iki kanadı üst üste gelir, buna simetri denir.",
 		"speaker": "BILGE"
 	},
 	"vo.yapi.buyutec": {
@@ -15181,7 +15181,7 @@
 		"speaker": "BILGE"
 	},
 	"vo.yapi.fosilli_kaya": {
-		"text": "Fosilli kaya! Bu taşta, çok eskiden yaşamış bir canlının izi var.",
+		"text": "Fosilli kaya! Bu kayada, çok eskiden yaşamış bir canlının izi var.",
 		"speaker": "BILGE"
 	},
 	"vo.yapi.elek": {
