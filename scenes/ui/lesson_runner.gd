@@ -17,6 +17,14 @@ const SAY_TIMEOUT_SECONDS: float = 10.0
 ## Kurulumda kendi sesini (hedef sesi, hikâye sayfası) okuyan şablonlar: yönerge önce okunur,
 ## sonra kurulur.
 const SPEAKS_ON_SETUP: Array[String] = ["listen_find", "story"]
+## Bilge'nin deneme turu satırları (spec B1).
+const BILGE_LINE_TRY: String = "vo.bilge.deneme.ben_deneyeyim"
+const BILGE_LINE_ASK: String = "vo.bilge.deneme.sence"
+const BILGE_LINE_THANKS: String = "vo.bilge.deneme.hay_aksi.%d"
+const BILGE_THANKS_COUNT: int = 3
+const BILGE_LINE_LOOK: String = "vo.bilge.deneme.birlikte_bakalim"
+## Bilge turunda 2. yanlış çözümü gösterir (normal akıştaki 3. yanlışın yerine).
+const BILGE_WRONG_FOR_SOLUTION: int = 2
 
 ## Testlerde sahte düğümle değiştirilir.
 var narrator: Node = Narrator
@@ -64,6 +72,12 @@ var _interruptible_voice: String = ""
 var _warned: bool = false
 ## "Son soru" bu durakta söylendi mi? (Sona yeniden eklenen turda tekrarlanmaz.)
 var _last_round_said: bool = false
+## Bu durakta Bilge'nin deneme turu olabilecek özgün tur sırası; -1 = yok (BilgeTurn.bilge_index).
+var _bilge_index: int = -1
+## Oynanan tur Bilge turu mu? (Şablon destekliyorsa; `_load_round`'da kararlaştırılır.)
+var _bilge_round: bool = false
+## Bilge'nin teşekkür satırının sırası (1–3), sayaç işlendiğinde hesaplanır.
+var _bilge_thanks: int = 1
 
 @onready var _area: Control = $Host/GameArea as Control
 @onready var _home: Button = $TopBar/HomeButton as Button
@@ -148,6 +162,9 @@ func _begin(profile_id: String, node_id: String, node: Dictionary, subject: Stri
 	_gen += 1
 	var gen: int = _gen
 	var rounds: Array = _node.get("rounds", [])
+	# Tekrar Bulutu'nda Bilge turu yok.
+	_bilge_index = -1 if _review else BilgeTurn.bilge_index(node_id, rounds)
+	_bilge_round = false
 	for i: int in rounds.size():
 		_queue.append({"index": i, "round": rounds[i], "retry": false})
 	# Uyarı durak başında bir kez kararlaştırılır; tur sayısına yeniden eklenenler girmez (R6).
@@ -297,6 +314,7 @@ func _load_round(entry: Dictionary) -> void:
 	_feedback_busy = false
 	_pending_later = false
 	_interruptible_voice = ""
+	_bilge_round = false
 	var gen: int = _gen
 	var rd: Dictionary = entry["round"]
 	var template_id: String = str(rd.get("template", ""))
@@ -334,8 +352,80 @@ func _load_round(entry: Dictionary) -> void:
 			return
 		game.setup(rd.get("params", {}), diff, ctx)
 	else:
+		# Bilge kipi setup'tan önce atanır; şablon hatayı gösteremiyorsa tur normal oynar ve
+		# günlük sayaç artmaz. Kurulumda kendi sesini okuyan şablonlar Bilge'ye uygun değildir.
+		game.bilge_mode = _bilge_eligible(entry)
+		if game.bilge_mode:
+			game.runner_hold = true
 		game.setup(rd.get("params", {}), diff, ctx)
-		await _say(ctx.voice_id)
+		if game.bilge_mode and not game.supports_bilge():
+			game.bilge_mode = false
+			game.runner_hold = false
+		_bilge_round = game.bilge_mode
+		if _bilge_round:
+			await _start_bilge_turn(game, ctx.voice_id, gen)
+		else:
+			await _say(ctx.voice_id)
+
+## Tur Bilge'nin deneme turu olabilir mi? Özgün (yeniden sorulmayan) Bilge sırası, çocuk bu
+## durakta rahat gidiyor ve ayar açık + günlük sınırın altında olmalı (spec B1).
+func _bilge_eligible(entry: Dictionary) -> bool:
+	if _review or _bilge_index < 0 or bool(entry.get("retry", false)):
+		return false
+	if int(entry.get("index", -1)) != _bilge_index:
+		return false
+	var rd: Dictionary = entry["round"]
+	var records: Array[Dictionary] = []
+	for code: Variant in rd.get("outcomes", _node.get("outcomes", [])):
+		records.append(_live_record(str(code)))
+	if not BilgeTurn.round_ready(_played_results(), records):
+		return false
+	return progress.bilge_turn_allowed(_profile_id, session_timer.effective_day())
+
+## Bilge turunun girişi: girdi tutulurken yönerge okunur, sayaç işlenir, Bilge deneme görünümünde
+## hatalı cevabını gösterir, anlatıcı çocuğa sorar; sonra girdi bırakılır.
+func _start_bilge_turn(game: MiniGame, round_voice: String, gen: int) -> void:
+	await _say(round_voice)
+	if _stale(gen) or _game != game:
+		return
+	var day: int = session_timer.effective_day()
+	progress.note_bilge_turn(_profile_id, day)
+	# Satır sırası güne ve o günkü tur sayısına bağlıdır; rastgele değil.
+	_bilge_thanks = ((day + _bilge_turns_today(day) - 1) % BILGE_THANKS_COUNT) + 1
+	_set_trial(true)
+	await _say(BILGE_LINE_TRY)
+	if _stale(gen) or _game != game:
+		return
+	# bilge_propose _busy'yi açmaz; dokunmaları runner_hold tutar.
+	await game.bilge_propose()
+	# Deneme görünümü her durumda kapanır (ev düğmesi ve bitiş de ayrıca kapatır).
+	_set_trial(false)
+	if _stale(gen) or _game != game:
+		return
+	_set_replay(BILGE_LINE_ASK)
+	await _say(BILGE_LINE_ASK)
+	if _stale(gen) or _game != game:
+		return
+	_release(game)
+
+## Profilin bugünkü Bilge turu sayısı (kayıt başka güne aitse 0).
+func _bilge_turns_today(day: int) -> int:
+	for p: Dictionary in progress.profiles():
+		if str(p.get("id", "")) != _profile_id:
+			continue
+		var rec: Variant = p.get("bilge_turns")
+		if rec is Dictionary and int((rec as Dictionary).get("day", -1)) == day:
+			return int((rec as Dictionary).get("count", 0))
+	return 0
+
+## Bilge'nin deneme görünümü (köşedeki Bilge ortaya gelir, `thinking` pozunu tutar).
+func _set_trial(on: bool) -> void:
+	if _bilge != null and is_instance_valid(_bilge) and _bilge.has_method("set_trial"):
+		_bilge.call("set_trial", on)
+
+func _in_trial() -> bool:
+	return _bilge != null and is_instance_valid(_bilge) and _bilge.has_method("is_trial") \
+		and bool(_bilge.call("is_trial"))
 
 func _live_record(code: String) -> Dictionary:
 	if not _live.has(code):
@@ -377,12 +467,18 @@ func _skip_round() -> void:
 	_game = null
 	_after_round()
 
-## Bilge'ye geçici poz verir (süre MotivationConfig.POSE_SECONDS).
+## Bilge'ye geçici poz verir (süre MotivationConfig.POSE_SECONDS). Deneme görünümünde tutulan
+## `thinking` pozu bozulmasın diye geçici poz verilmez.
 func _bilge_pose(pose: String) -> void:
+	if _in_trial():
+		return
 	if _bilge != null and is_instance_valid(_bilge) and _bilge.has_method("set_pose"):
 		_bilge.call("set_pose", pose, MotivationConfig.POSE_SECONDS)
 
 func _on_answered(correct: bool) -> void:
+	if _active and _bilge_round:
+		_on_bilge_answered(correct)
+		return
 	if _active and correct and _bilge != null:
 		_bilge.call("cheer")
 		# Tur sırasına göre sırayla cheer / happy (rastgele değil, deterministik).
@@ -428,6 +524,61 @@ func _on_answered(correct: bool) -> void:
 		# Çözümü şablon kendisi gösterip turu bitirir; tutma bırakılmaz.
 		game.show_hint(2)
 		_feedback_busy = false
+
+## Bilge turunda cevap: doğruyla tur bittiyse Bilge teşekkür eder; yanlışta "tekrar dene" ve
+## yanlış sesi yok, 1. yanlışta "birlikte bakalım" + ipucu, 2. yanlışta çözüm (sona ekleme yok).
+func _on_bilge_answered(correct: bool) -> void:
+	var game: MiniGame = _game
+	if game == null:
+		return
+	if correct:
+		if game.is_done():
+			_bilge_resolve(game)
+		return
+	if _feedback_busy:
+		return
+	var frame: int = Engine.get_process_frames()
+	if frame == _last_answer_frame or _round_wrong >= BILGE_WRONG_FOR_SOLUTION:
+		return
+	_last_answer_frame = frame
+	_round_wrong += 1
+	_feedback_busy = true
+	var gen: int = _gen
+	game.runner_hold = true
+	if _round_wrong < BILGE_WRONG_FOR_SOLUTION:
+		_bilge_pose("point_right")
+		await _say(BILGE_LINE_LOOK)
+		if _stale(gen) or _game != game:
+			return
+		game.show_hint(1)
+		_release(game)
+	else:
+		_round_helped = true
+		await _say(progress.general_line(_profile_id, "vo.genel.cozum"))
+		if _stale(gen) or _game != game:
+			return
+		# Çözüm şablonun doğru cevabıyla gelir; tur yine _bilge_resolve ile biter.
+		game.show_hint(2)
+		_feedback_busy = false
+
+## Bilge turu doğru cevapla bitti: yardımsızsa Bilge şaşırır, teşekkür eder, sevinir ve doğru
+## cevabı ipucu düzeneğiyle anlatır; yardımlıysa doğrudan biter.
+func _bilge_resolve(game: MiniGame) -> void:
+	if _round_helped or game.helped:
+		game.bilge_finish()
+		return
+	var gen: int = _gen
+	_bilge_pose("surprised")
+	await _say(BILGE_LINE_THANKS % _bilge_thanks)
+	if _stale(gen) or _game != game:
+		return
+	if _bilge != null and is_instance_valid(_bilge):
+		_bilge.call("cheer")
+	_bilge_pose("cheer")
+	await game.bilge_explain()
+	if _stale(gen) or _game != game:
+		return
+	game.bilge_finish()
 
 ## R1 ilk yanlış: "tekrar dene" kesilmez ve beklenir. 1. sınıfta yönerge ve hedef uyaran
 ## bitince bırakılır; 2.–3. sınıfta yönerge başlar, release_delay sonra bırakılır ve yönerge
@@ -499,6 +650,7 @@ func _on_finished(result: RoundResult) -> void:
 	r.helped = _round_helped or result.helped
 	r.outcomes = result.outcomes
 	r.multi_step = result.multi_step
+	r.bilge = _bilge_round
 	_results.append(r)
 	var value: float = Mastery.result_value(r.wrong + 1, r.helped)
 	for code: String in r.outcomes:
@@ -550,6 +702,7 @@ func _on_home_pressed() -> void:
 		return
 	_active = false
 	_gen += 1
+	_set_trial(false)
 	_remove_game()
 	_clear_replay_line()
 	# Oynanan turların ustalığı kaybolmaz; yıldız ve ödül yalnızca tam derste verilir (R8).
@@ -564,6 +717,7 @@ func _on_home_pressed() -> void:
 func _complete(time_up: bool, partial: bool) -> void:
 	_active = false
 	_gen += 1
+	_set_trial(false)
 	var summary: Dictionary = {"stars": 0, "new_sticker": "", "unlocked": "", "new_decor": ""}
 	if _review:
 		if _any_played():

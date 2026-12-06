@@ -81,6 +81,11 @@ func bilge_propose() -> void:
 func bilge_explain() -> void:
 	pass
 
+## Tur doğru cevapla bitti mi? (Bilge kipinde `answered(true)` çok adımlı şablonlarda ara
+## adımlarda da gelir; runner turun bittiğini bununla ayırır.)
+func is_done() -> bool:
+	return _done
+
 ## Bilge kipinde turu bitirir; `finished` tur başına yalnızca bir kez yayılır.
 func bilge_finish() -> void:
 	if _bilge_finished:

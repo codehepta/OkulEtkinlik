@@ -460,6 +460,30 @@
 		"text": "Bugünlük burada duralım.",
 		"speaker": "BILGE"
 	},
+	"vo.bilge.deneme.ben_deneyeyim": {
+		"text": "Ben deneyeyim!",
+		"speaker": "BILGE"
+	},
+	"vo.bilge.deneme.sence": {
+		"text": "Sence Bilge doğru mu yaptı? Doğrusunu sen göster!",
+		"speaker": "ANLATICI"
+	},
+	"vo.bilge.deneme.hay_aksi.1": {
+		"text": "Hay aksi, karıştırdım! Sağ ol!",
+		"speaker": "BILGE"
+	},
+	"vo.bilge.deneme.hay_aksi.2": {
+		"text": "Aa, şimdi gördüm! Teşekkür ederim!",
+		"speaker": "BILGE"
+	},
+	"vo.bilge.deneme.hay_aksi.3": {
+		"text": "Doğrusu buymuş! Sağ ol!",
+		"speaker": "BILGE"
+	},
+	"vo.bilge.deneme.birlikte_bakalim": {
+		"text": "Birlikte bakalım.",
+		"speaker": "BILGE"
+	},
 	"vo.genel.veli_cagir": {
 		"text": "Burası anne babalar için. Lütfen bir büyüğünü çağır.",
 		"speaker": "ANLATICI"
