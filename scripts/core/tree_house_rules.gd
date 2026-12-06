@@ -4,6 +4,8 @@ class_name TreeHouseRules
 
 const FIRST_THRESHOLDS: Array[int] = [5, 15, 30]
 const STEP_AFTER: int = 20
+## Eski kayıtların süs sayısını yıldızdan hesaplarken kullanılan katalog boyu (eski eşik kuralı).
+const LEGACY_CATALOG: int = 12
 const DEFAULT_PATH: String = "res://content/tree_house.json"
 ## Süslerin yerleştirildiği oda ekranın en üstünden başlar: arka plandaki üst raflar
 ## telefonda ekranın üst çeyreğinde, 200 px'lik süs ancak böyle üst rafa oturur.

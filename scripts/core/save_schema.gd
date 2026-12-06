@@ -4,6 +4,9 @@ class_name SaveSchema
 ## v3: Ağaç Evi odası ekranın en üstünden başlıyor; süslerin dikey oranı yeni odaya çevrildi.
 ## v3'e profile "heard" (genel satır dinleme sayacı) ve "sticker_days" (çıkartma -> kazanılan gün)
 ## eklendi; eksik alanlar new_profile varsayılanlarıyla dolar, mevcut veriye dokunulmaz.
+## v3'e profile "decor_count" (ünite bitince açılan süs sayısı), "decor_seen" (Ağaç Evi'nde
+## görülmüş süs sayısı) ve "landmarks_shown" (inşası gösterilmiş bölümler) eklendi; eski kayıtta
+## decor_count toplam yıldızdan hesaplanır, önceden açılmış süsler kilitlenmez.
 
 const VERSION: int = 3
 
@@ -12,7 +15,7 @@ const _ROOT_INTS: Array[String] = ["schema_version", "last_day_seen"]
 ## Ayarlardaki tamsayı alanlar.
 const _SETTINGS_INTS: Array[String] = ["daily_limit_min"]
 ## Profildeki tamsayı alanlar.
-const _PROFILE_INTS: Array[String] = ["grade", "created_day"]
+const _PROFILE_INTS: Array[String] = ["grade", "created_day", "decor_count", "decor_seen"]
 const _NODE_INTS: Array[String] = ["best_stars", "plays"]
 const _OUTCOME_INTS: Array[String] = ["box", "due", "last_day", "n", "adj"]
 const _HEARD_INTS: Array[String] = ["n", "day"]
@@ -60,6 +63,12 @@ static func new_profile(id: String, avatar: String, nickname: String, grade: int
 		"heard": {},
 		## Çıkartma anahtarı -> kazanıldığı gün.
 		"sticker_days": {},
+		## Ünite bitince açılan süs sayısı (katalogun ilk n öğesi).
+		"decor_count": 0,
+		## Ağaç Evi'nde görülmüş süs sayısı; fazlası "yeni" parıltısı alır.
+		"decor_seen": 0,
+		## İnşası gösterilmiş bölüm kimlikleri; null = henüz tohumlanmadı.
+		"landmarks_shown": null,
 	}
 
 ## Veriyi güncel sürüme taşır. Gelecek sürüm (> VERSION) olduğu gibi döner.
@@ -141,9 +150,25 @@ static func _fill_defaults(d: Dictionary) -> void:
 	for p: Variant in d["profiles"]:
 		if p is Dictionary:
 			var base: Dictionary = new_profile(str(p.get("id", "")), "", "", 1)
+			var had_count: bool = (p as Dictionary).has("decor_count")
+			var had_seen: bool = (p as Dictionary).has("decor_seen")
 			base.merge(p, true)
+			# Yalnızca anahtar yoksa hesaplanır; kayıtlı 0 olduğu gibi kalır.
+			if not had_count:
+				base["decor_count"] = TreeHouseRules.unlocked_count(_total_stars(base), TreeHouseRules.LEGACY_CATALOG)
+			if not had_seen:
+				base["decor_seen"] = base["decor_count"]
 			fixed.append(base)
 	d["profiles"] = fixed
+
+static func _total_stars(profile: Dictionary) -> int:
+	var total: int = 0
+	var nodes: Variant = profile.get("nodes")
+	if nodes is Dictionary:
+		for e: Variant in (nodes as Dictionary).values():
+			if e is Dictionary:
+				total += int((e as Dictionary).get("best_stars", 0))
+	return total
 
 ## JSON'dan float gelen bilinen tamsayı alanlarını int yapar.
 static func _normalize(d: Dictionary) -> void:

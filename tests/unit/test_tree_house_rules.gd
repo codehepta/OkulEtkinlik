@@ -27,3 +27,6 @@ func test_catalog_items_are_unique_decor_keys() -> void:
 
 func test_clamp_pos() -> void:
 	assert_eq(TreeHouseRules.clamp_pos(Vector2(-1, 2)), Vector2(0, 1))
+
+func test_legacy_catalog_size() -> void:
+	assert_eq(TreeHouseRules.LEGACY_CATALOG, 12)

@@ -424,26 +424,22 @@ func test_every_label_uses_andika() -> void:
 	for c: Node in _screen().find_children("*", "Label", true, false):
 		assert_eq((c as Label).get_theme_font("font").get_font_name(), "Andika", "ders: %s" % c.get_path())
 
-func _decor_profile(stars_total: int) -> String:
+## Ünite süsü kuralı: açık süs sayısı decor_count ile kurulur (yıldız eşiği yok).
+func _decor_profile(count: int) -> String:
 	var pid: String = _login(1)
 	_progress.decor_path = "res://tests/fixtures/tree_house.json"
-	var nodes: Dictionary = _save.data["profiles"][0]["nodes"]
-	var left: int = stars_total
-	var i: int = 0
-	while left > 0:
-		nodes["x.y.u01.n%02d" % i] = {"best_stars": mini(3, left), "plays": 1}
-		left -= mini(3, left)
-		i += 1
+	_save.data["profiles"][0]["decor_count"] = count
 	return pid
 
 func test_tree_house_shelf_drag_place_and_store() -> void:
-	var pid: String = _decor_profile(15)
+	var pid: String = _decor_profile(2)
 	_app.goto("tree_house")
 	var th: Node = _screen()
 	assert_eq(th.unlocked_items(), PackedStringArray(["decor.test_a", "decor.test_b"]))
 	assert_eq(th.shelf_items(), PackedStringArray(["decor.test_a", "decor.test_b"]))
 	assert_true(_fake.said.has("vo.genel.agac_ev_giris"))
-	assert_eq(th.counter_text(), "15 / 30")
+	# GEÇİCİ (Task 6'ya kadar): yıldız sayacı kalktı; sayaç ve kilit yuvası -1 eşikle gizlenir.
+	assert_eq(th.counter_text(), "")
 	var room: Rect2 = th.room_rect()
 	th.drop_item("decor.test_a", room.get_center())
 	assert_eq(th.placed_items(), PackedStringArray(["decor.test_a"]))
@@ -457,7 +453,7 @@ func test_tree_house_shelf_drag_place_and_store() -> void:
 
 ## Üst raflar ekranın üst kısmında: süs ekranın en üstüne kadar çıkabilmeli.
 func test_tree_house_item_reaches_top_shelf() -> void:
-	var pid: String = _decor_profile(5)
+	var pid: String = _decor_profile(1)
 	_app.goto("tree_house")
 	var th: Node = _screen()
 	th.drop_item("decor.test_a", Vector2(600, 100))
@@ -465,7 +461,7 @@ func test_tree_house_item_reaches_top_shelf() -> void:
 	assert_almost_eq((_progress.decor_layout(pid)["decor.test_a"] as Vector2).y, 0.0, 0.01)
 
 func test_tree_house_layout_survives_reopen() -> void:
-	_decor_profile(5)
+	_decor_profile(1)
 	_app.goto("tree_house")
 	_screen().drop_item("decor.test_a", _screen().room_rect().position + Vector2(10, 10))
 	_app.goto("world_map")
@@ -477,8 +473,8 @@ func test_tree_house_lock_slot_says_more_stars() -> void:
 	_decor_profile(0)
 	_app.goto("tree_house")
 	assert_eq(_screen().unlocked_items(), PackedStringArray())
-	_screen().lock_slot().pressed.emit()
-	assert_true(_fake.said.has("vo.genel.agac_ev_kilitli"))
+	# GEÇİCİ (Task 6'ya kadar): kilit yuvası yıldız eşiğine bağlıydı; yeni arayüzde yeniden yazılır.
+	assert_null(_screen().lock_slot())
 
 func test_tree_house_limit_goes_to_session_end() -> void:
 	_login(1)

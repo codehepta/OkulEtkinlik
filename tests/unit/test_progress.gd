@@ -230,27 +230,153 @@ func test_record_review_partial_only_mastery() -> void:
 	assert_eq(o["due"], before["due"])
 	assert_gt(float(o["mastery"]), float(before["mastery"]))
 
-func test_decor_unlocks_at_thresholds() -> void:
+## Süs artık yıldız eşiğiyle değil, ünitenin bütün durakları ilk kez bitince açılır.
+func test_decor_unlocks_when_unit_done() -> void:
 	_p.decor_path = "res://tests/fixtures/tree_house.json"
 	var id: String = _p.create_profile("a", "n", 1)
 	assert_eq(_p.decor_unlocked(id), PackedStringArray())
-	assert_eq(_p.next_decor_threshold(id), 5)
-	_save.data["profiles"][0]["nodes"] = {"x.a": {"best_stars": 3, "plays": 1}}
-	var r: Dictionary = _p.record_node(id, N1, _res([_rr(3)]))
-	assert_eq(r["stars"], 2)
-	assert_eq(_p.total_stars(id), 5)
-	assert_eq(r["new_decor"], "decor.test_a")
+	assert_eq(_p.next_decor_threshold(id), -1, "geçici: Task 6'ya kadar hep -1")
+	var r1: Dictionary = _p.record_node(id, N1, _res([_rr(0)]))
+	assert_false(r1["unit_done"])
+	assert_eq(r1["new_decor"], "", "ünite bitmedi")
+	var r2: Dictionary = _p.record_node(id, N2, _res([_rr(3)]))
+	assert_true(r2["unit_done"])
+	assert_eq(r2["new_decor"], "decor.test_a")
 	assert_eq(_p.decor_unlocked(id), PackedStringArray(["decor.test_a"]))
-	assert_eq(_p.next_decor_threshold(id), 15)
-	var again: Dictionary = _p.record_node(id, N1, _res([_rr(3)]))
-	assert_eq(again["new_decor"], "", "eşik geçilmedi")
+
+func test_unit_done_increments_decor_count_once() -> void:
+	_p.decor_path = "res://tests/fixtures/tree_house.json"
+	var id: String = _p.create_profile("a", "n", 1)
+	_p.record_node(id, N1, _res([_rr(0)]))
+	assert_eq(_save.data["profiles"][0]["decor_count"], 0)
+	var r: Dictionary = _p.record_node(id, N2, _res([_rr(0)]))
+	assert_true(r["unit_done"])
+	assert_eq(_save.data["profiles"][0]["decor_count"], 1)
+	var again: Dictionary = _p.record_node(id, N2, _res([_rr(0)]))
+	assert_false(again["unit_done"], "aynı düğümü tekrar oynamak yeniden saymaz")
+	assert_eq(again["new_decor"], "")
+	assert_eq(_p.record_node(id, N1, _res([_rr(0)]))["unit_done"], false)
+	assert_eq(_save.data["profiles"][0]["decor_count"], 1)
+
+func test_decor_count_capped_by_catalog() -> void:
+	_p.decor_path = "res://tests/fixtures/tree_house.json"
+	var id: String = _p.create_profile("a", "n", 1)
+	_save.data["profiles"][0]["decor_count"] = 3
+	_p.record_node(id, N1, _res([_rr(0)]))
+	var r: Dictionary = _p.record_node(id, N2, _res([_rr(0)]))
+	assert_true(r["unit_done"])
+	assert_eq(_save.data["profiles"][0]["decor_count"], 3, "katalog boyunu aşmaz")
+	assert_eq(_p.decor_unlocked(id).size(), 3)
+	assert_eq(r["new_decor"], "", "yeni süs yok")
+
+func test_partial_and_review_do_not_unlock_decor() -> void:
+	_p.decor_path = "res://tests/fixtures/tree_house.json"
+	var id: String = _p.create_profile("a", "n", 1)
+	_p.record_node(id, N1, _res([_rr(0)]))
+	_p.record_partial(id, N2, _res([_rr(0)]))
+	_p.record_review(id, _res([_rr(0)]))
+	assert_eq(_save.data["profiles"][0]["decor_count"], 0)
+	assert_eq(_p.decor_unlocked(id), PackedStringArray())
+
+func test_old_profile_decor_count_from_stars() -> void:
+	var old: Dictionary = {"schema_version": 3, "profiles": [
+		{"id": "p1", "grade": 1, "nodes": {"a": {"best_stars": 20, "plays": 1}, "b": {"best_stars": 11, "plays": 1}}},
+	]}
+	var p: Dictionary = SaveSchema.migrate(old)["profiles"][0]
+	assert_eq(p["decor_count"], 3, "31 yıldız eski eşiklerle (5, 15, 30) 3 süs")
+	assert_eq(p["decor_seen"], 3)
+	assert_null(p["landmarks_shown"])
+
+func test_existing_decor_placement_kept() -> void:
+	_p.decor_path = "res://tests/fixtures/tree_house.json"
+	var id: String = _p.create_profile("a", "n", 1)
+	_save.data["profiles"][0]["decor"] = {"decor.test_a": [0.2, 0.3]}
+	_save.data["profiles"][0]["nodes"] = {"x.a": {"best_stars": 6, "plays": 1}}
+	_save.data["profiles"][0].erase("decor_count")
+	var m: Dictionary = SaveSchema.migrate(_save.data)
+	assert_eq(m["profiles"][0]["decor_count"], 1)
+	assert_eq(m["profiles"][0]["decor"], {"decor.test_a": [0.2, 0.3]})
+	assert_true(id != "")
+
+## Kayıtlı decor_count 0 ise yıldızdan yeniden hesaplanmaz.
+func test_stored_zero_decor_count_stays_zero() -> void:
+	var d: Dictionary = {"schema_version": 3, "profiles": [
+		{"id": "p1", "grade": 1, "decor_count": 0, "nodes": {"a": {"best_stars": 30, "plays": 1}}},
+	]}
+	var p: Dictionary = SaveSchema.migrate(d)["profiles"][0]
+	assert_eq(p["decor_count"], 0)
+	assert_eq(p["decor_seen"], 0)
+
+func test_decor_new_keys_and_mark_seen() -> void:
+	_p.decor_path = "res://tests/fixtures/tree_house.json"
+	var id: String = _p.create_profile("a", "n", 1)
+	_save.data["profiles"][0]["decor_count"] = 2
+	_save.data["profiles"][0]["decor_seen"] = 1
+	assert_eq(_p.decor_new_keys(id), PackedStringArray(["decor.test_b"]))
+	_p.mark_decor_seen(id)
+	assert_eq(_p.decor_new_keys(id), PackedStringArray())
+	assert_eq(_save.data["profiles"][0]["decor_seen"], 2)
+
+func _use_landmarks() -> void:
+	_db.landmarks_path = "res://tests/fixtures/landmarks.json"
+	_db.load_all("res://tests/fixtures/landmark_lesson")
+	# Fixture düğümleri tur içermez; yükleyici hata günlüğü yazar, düğümler yine de tutulur.
+	assert_push_error_count(_db.errors.size())
+
+func _finish(id: String, node_ids: Array) -> void:
+	for n: String in node_ids:
+		_p.record_node(id, n, _res([_rr(0)]))
+
+const U1: Array = ["g1.turkce.u01.n01", "g1.turkce.u01.n02"]
+const U2: Array = ["g1.turkce.u02.n01", "g1.turkce.u02.n02", "g1.turkce.u02.n03", "g1.turkce.u02.n04"]
+
+func test_landmark_segments() -> void:
+	_use_landmarks()
+	assert_eq(_p.landmark_segments(1, "turkce").size(), 3)
+
+func test_pending_builds_seed_on_first_use() -> void:
+	_use_landmarks()
+	var id: String = _p.create_profile("a", "n", 1)
+	_save.data["profiles"][0]["nodes"] = {
+		"g1.turkce.u01.n01": {"best_stars": 3, "plays": 1}, "g1.turkce.u01.n02": {"best_stars": 3, "plays": 1},
+		"g1.turkce.u02.n01": {"best_stars": 3, "plays": 1}, "g1.turkce.u02.n02": {"best_stars": 3, "plays": 1},
+	}
+	assert_null(_save.data["profiles"][0]["landmarks_shown"])
+	assert_eq(_p.pending_builds(id, 1, "turkce"), PackedStringArray(), "eski kayıtta inşa seli yok")
+	assert_eq(_save.data["profiles"][0]["landmarks_shown"], ["g1.turkce.u01#1", "g1.turkce.u02#1"])
+
+func test_pending_build_after_new_completion() -> void:
+	_use_landmarks()
+	var id: String = _p.create_profile("a", "n", 1)
+	assert_eq(_p.pending_builds(id, 1, "turkce"), PackedStringArray(), "tohumlandı, boş")
+	_finish(id, U1)
+	assert_eq(_p.pending_builds(id, 1, "turkce"), PackedStringArray(["g1.turkce.u01#1"]))
+
+func test_mark_build_shown() -> void:
+	_use_landmarks()
+	var id: String = _p.create_profile("a", "n", 1)
+	_p.pending_builds(id, 1, "turkce")
+	_finish(id, U1)
+	_p.mark_build_shown(id, "g1.turkce.u01#1")
+	assert_eq(_p.pending_builds(id, 1, "turkce"), PackedStringArray())
+	_p.mark_build_shown(id, "g1.turkce.u01#1")
+	assert_eq((_save.data["profiles"][0]["landmarks_shown"] as Array).count("g1.turkce.u01#1"), 1)
+
+func test_say_once() -> void:
+	var id: String = _p.create_profile("a", "n", 1)
+	assert_true(_p.say_once(id, "vo.yapi.ilk"))
+	assert_false(_p.say_once(id, "vo.yapi.ilk"))
+	assert_true(_p.say_once(id, "vo.yapi.baska"))
+	assert_false(_p.say_once("yok", "vo.yapi.ilk"))
+	assert_eq(_p.general_line(id, "vo.genel.ipucu"), "vo.genel.ipucu", "genel satır sayacı etkilenmez")
+	assert_eq(_save.data["profiles"][0]["heard"]["vo.genel.ipucu"]["n"], 1)
 
 func test_place_and_store_decor() -> void:
 	_p.decor_path = "res://tests/fixtures/tree_house.json"
 	var id: String = _p.create_profile("a", "n", 1)
 	_p.place_decor(id, "decor.test_a", Vector2(0.5, 0.5))
 	assert_eq(_p.decor_layout(id), {}, "açılmamış süs yerleştirilemez")
-	_save.data["profiles"][0]["nodes"] = {"x.a": {"best_stars": 3, "plays": 1}, "x.b": {"best_stars": 2, "plays": 1}}
+	_save.data["profiles"][0]["decor_count"] = 1
 	_p.place_decor(id, "decor.test_a", Vector2(1.4, -0.2))
 	assert_eq(_p.decor_layout(id), {"decor.test_a": Vector2(1.0, 0.0)})
 	_p.store_decor(id, "decor.test_a")
