@@ -5,12 +5,14 @@ extends Control
 ## çıktıları varsa sağ üstte Tekrar Bulutu durağı belirir (spec §3.4).
 
 const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
+const ProfileCreate: GDScript = preload("res://scenes/ui/profile_create.gd")
+const LANDMARK_TOY: PackedScene = preload("res://scenes/components/landmark_toy.tscn")
 
 ## Bu sahnenin tekrar dinle için ayarladığı satır (çıkışta yalnızca bu temizlenir).
 var _replay_id: String = ""
 
-const MARGIN: float = 260.0
-const SPACING: float = 380.0
+const MARGIN: float = PathLayout.MARGIN
+const SPACING: float = PathLayout.SPACING
 const STOP_SIZE: float = 200.0
 const BASE_Y: float = 520.0
 const AMPLITUDE: float = 200.0
@@ -57,6 +59,15 @@ const SHAKE_PIXELS: float = 14.0
 const CLOUD_SIZE: Vector2 = Vector2(224, 176)
 const CLOUD_RIGHT: float = 176.0
 const CLOUD_TOP: float = 16.0
+## Bölüm yapısı, tabela ve avatar boyutları (patika içeriği px).
+const LANDMARK_SIZE: float = 240.0
+const SIGNPOST_SIZE: float = 120.0
+const AVATAR_SIZE: float = 120.0
+## Tabela durağın solunda (durak kenarına bitişik); avatar solunda ve üstünde.
+const SIGNPOST_OFFSET: Vector2 = Vector2(-STOP_SIZE / 2.0 - SIGNPOST_SIZE, -SIGNPOST_SIZE / 2.0)
+const AVATAR_OFFSET: Vector2 = Vector2(-STOP_SIZE / 2.0 - AVATAR_SIZE, -STOP_SIZE / 2.0 - AVATAR_SIZE - 10.0)
+const AVATAR_HOP_HEIGHT: float = 120.0
+const TOUCH_LINE: String = "vo.yapi.dokun"
 
 var app: Node = AppState
 var args: Dictionary = {}
@@ -76,6 +87,14 @@ var _arrow_left: Button = null
 var _arrow_right: Button = null
 var _navigating: bool = false
 var _review_button: Button = null
+## Eşlenmiş bölümler, her durağın önündeki boşluk sayısı ve patikadaki yapı/avatar düğümleri.
+var _segments: Array[Dictionary] = []
+var _gaps: PackedInt32Array = PackedInt32Array()
+var _landmarks: Dictionary = {}
+var _signposts: int = 0
+var _avatar: Control = null
+var _avatar_target: Vector2 = Vector2.ZERO
+var _hop_tween: Tween = null
 
 func _ready() -> void:
 	app.session_timer.limit_reached.connect(_on_limit_reached)
@@ -99,11 +118,12 @@ func enter(a: Dictionary) -> void:
 		return
 	var highlight: String = str(a.get("highlight", ""))
 	_highlight = highlight if _ids.has(highlight) else ""
+	_prepare_segments()
 	_build()
 	app.audio.play_music("music." + _region)
 	var full_id: String = "vo.genel.tekrar_bulutu" if _review_button != null else "vo.genel.durak_sec"
 	# Kısa hâl söylense de tekrar dinleme düğmesi tam satırı çalar.
-	app.narrator.say(app.progress.general_line(app.profile_id, full_id))
+	_say_entry_line(app.progress.general_line(app.profile_id, full_id))
 	_replay_id = full_id
 	app.narrator.set_replay_line(full_id)
 
@@ -163,7 +183,7 @@ func _on_limit_reached() -> void:
 	app.goto("session_end")
 
 func _stop_center(i: int) -> Vector2:
-	return Vector2(MARGIN + i * SPACING, BASE_Y + sin(i * WAVE) * AMPLITUDE)
+	return Vector2(PathLayout.stop_x(i, _gaps[i]), BASE_Y + sin(i * WAVE) * AMPLITUDE)
 
 func _build() -> void:
 	var bg: Control = _image("region.%s.bg" % _region)
@@ -179,7 +199,7 @@ func _build() -> void:
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
 	var content: Control = Control.new()
-	content.custom_minimum_size = Vector2(MARGIN * 2.0 + (_ids.size() - 1) * SPACING, CANVAS.y)
+	content.custom_minimum_size = Vector2(_content_width(), CANVAS.y)
 	_scroll.add_child(content)
 
 	var points: PackedVector2Array = _path_points()
@@ -188,6 +208,7 @@ func _build() -> void:
 	content.add_child(_path_line(points, PATH_BODY, PATH_WIDTH, Vector2.ZERO))
 	content.add_child(_path_line(points, PATH_SHINE, PATH_SHINE_WIDTH, PATH_SHINE_OFFSET))
 
+	_add_signposts(content)
 	var focus_x: float = -1.0
 	for i: int in _ids.size():
 		var id: String = _ids[i]
@@ -214,6 +235,8 @@ func _build() -> void:
 			content.add_child(row)
 			_stars[id] = row
 		_centers[id] = c
+	_add_landmarks(content)
+	_add_avatar(content)
 	if focus_x >= 0.0:
 		_center_on.call_deferred(focus_x)
 
@@ -262,15 +285,29 @@ func _cloud_button() -> Button:
 	_pulse(b)
 	return b
 
-## Patika eğrisi: ilk duraktan son durağa yumuşak sinüs.
+## Patika eğrisi: ilk duraktan son durağa yumuşak sinüs; bölüm aralıklarında x doğrusal ilerler.
 func _path_points() -> PackedVector2Array:
 	var pts: PackedVector2Array = PackedVector2Array()
-	var samples: int = maxi((_ids.size() - 1) * 12, 1)
-	var last: float = float(_ids.size() - 1)
-	for s: int in samples + 1:
-		var t: float = last * float(s) / float(samples)
-		pts.append(Vector2(MARGIN + t * SPACING, BASE_Y + sin(t * WAVE) * AMPLITUDE))
+	if _ids.size() == 1:
+		var c: Vector2 = _stop_center(0)
+		return PackedVector2Array([c, c])
+	const PER_STOP: int = 12
+	for i: int in _ids.size() - 1:
+		var x0: float = _stop_center(i).x
+		var x1: float = _stop_center(i + 1).x
+		for k: int in PER_STOP:
+			var f: float = float(k) / float(PER_STOP)
+			pts.append(Vector2(lerpf(x0, x1, f), BASE_Y + sin((i + f) * WAVE) * AMPLITUDE))
+	pts.append(_stop_center(_ids.size() - 1))
 	return pts
+
+## Patika içeriğinin genişliği; son durak bir bölüm sonuysa yapı için ek boşluk bırakılır.
+func _content_width() -> float:
+	var last: int = _ids.size() - 1
+	var w: float = PathLayout.stop_x(last, _gaps[last]) + MARGIN
+	if _segment_ends().has(_ids[last]):
+		w += float(MotivationConfig.LANDMARK_GAP_PX)
+	return w
 
 func _path_line(points: PackedVector2Array, color: Color, width: float, offset: Vector2) -> Line2D:
 	var line: Line2D = Line2D.new()
@@ -453,3 +490,137 @@ func _image(key: String) -> Control:
 	var img: Control = (load("res://scenes/components/asset_image.tscn") as PackedScene).instantiate() as Control
 	img.set("key", key)
 	return img
+
+# --- Bölüm yapıları, tabela ve avatar ---
+
+## Eşlenmiş bölümleri okur, durak önü boşluklarını hesaplar. pending_builds çağrısı
+## landmarks_shown alanını ilk girişte tohumlar (sonradan biten bölümler yapı seli yapmaz).
+func _prepare_segments() -> void:
+	app.progress.pending_builds(app.profile_id, app.current_grade(), subject)
+	_segments = app.progress.landmark_segments(app.current_grade(), subject)
+	_gaps = PathLayout.gaps_before(PackedStringArray(_ids), _segment_ends())
+
+## Her bölümün son düğüm kimliği.
+func _segment_ends() -> PackedStringArray:
+	var ends: PackedStringArray = PackedStringArray()
+	for s: Dictionary in _segments:
+		var nodes: PackedStringArray = s["nodes"]
+		if not nodes.is_empty():
+			ends.append(nodes[nodes.size() - 1])
+	return ends
+
+## Eşlenmiş her ünitenin ilk durağının önüne dokunulmaz tabela koyar.
+func _add_signposts(content: Control) -> void:
+	var prev_unit: String = ""
+	for s: Dictionary in _segments:
+		var unit: String = str(s["id"]).get_slice("#", 0)
+		var nodes: PackedStringArray = s["nodes"]
+		if unit == prev_unit or nodes.is_empty() or not _ids.has(nodes[0]):
+			continue
+		prev_unit = unit
+		var sign_node: Control = _image("map.tabela")
+		sign_node.set("min_side", 0.0)
+		sign_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sign_node.custom_minimum_size = Vector2(SIGNPOST_SIZE, SIGNPOST_SIZE)
+		sign_node.size = Vector2(SIGNPOST_SIZE, SIGNPOST_SIZE)
+		sign_node.position = _stop_center(_ids.find(nodes[0])) + SIGNPOST_OFFSET
+		content.add_child(sign_node)
+		_signposts += 1
+
+## Biten ve inşası gösterilmiş bölümlerin yapılarını aralığa koyar. Yapılar durgundur;
+## bitmemiş bölüm için hiçbir şey (silüet bile) çizilmez.
+func _add_landmarks(content: Control) -> void:
+	var shown: PackedStringArray = app.progress.landmarks_shown(app.profile_id)
+	var data: Dictionary = (app.content.landmarks().get("landmarks", {}) as Dictionary)
+	var visitors: PackedStringArray = PackedStringArray(ProfileCreate.AVATARS as Array[String])
+	for s: Dictionary in _segments:
+		var seg_id: String = str(s["id"])
+		var nodes: PackedStringArray = s["nodes"]
+		var info: Variant = data.get(str(s["landmark"]))
+		if nodes.is_empty() or not shown.has(seg_id) or not (info is Dictionary):
+			continue
+		if not UnitRules.is_done(s, func(n: String) -> bool: return app.progress.best_stars(app.profile_id, n) > 0):
+			continue
+		var end: int = _ids.find(nodes[nodes.size() - 1])
+		if end < 0:
+			continue
+		var d: Dictionary = info
+		var toy: Control = LANDMARK_TOY.instantiate() as Control
+		toy.custom_minimum_size = Vector2(LANDMARK_SIZE, LANDMARK_SIZE)
+		toy.size = Vector2(LANDMARK_SIZE, LANDMARK_SIZE)
+		var cx: float = PathLayout.landmark_x(end, _gaps[end])
+		var cy: float = BASE_Y + sin((end + 0.5) * WAVE) * AMPLITUDE
+		toy.position = Vector2(cx, cy) - toy.size / 2.0
+		content.add_child(toy)
+		var steps: Array = d.get("toy", []) if d.get("toy") is Array else []
+		toy.call("setup", str(d.get("image", "")), steps, str(d.get("spin", "")), visitors)
+		_landmarks[seg_id] = toy
+
+## Çocuğun avatarı açık durağın sol üstünde durur; yeni açılan durağa zıplar.
+func _add_avatar(content: Control) -> void:
+	var open_i: int = _open_index()
+	_avatar_target = _avatar_pos(open_i)
+	_avatar = Control.new()
+	_avatar.name = "Avatar"
+	_avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_avatar.size = Vector2(AVATAR_SIZE, AVATAR_SIZE)
+	var img: Control = _image(_avatar_key())
+	img.set("min_side", 0.0)
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	img.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_avatar.add_child(img)
+	content.add_child(_avatar)
+	var from_i: int = open_i - 1
+	var hop: bool = from_i >= 0 and _ids[open_i] == _highlight and not app.reduce_motion() and app.anim_scale > 0.0
+	if not hop:
+		_avatar.position = _avatar_target
+		return
+	_avatar.position = _avatar_pos(from_i)
+	var start: Vector2 = _avatar.position
+	_hop_tween = _avatar.create_tween()
+	_hop_tween.tween_method(func(t: float) -> void:
+		_avatar.position = start.lerp(_avatar_target, t) + Vector2(0.0, -sin(t * PI) * AVATAR_HOP_HEIGHT),
+		0.0, 1.0, MotivationConfig.AVATAR_HOP_S * app.anim_scale)
+	_hop_tween.tween_callback(func() -> void: _avatar.position = _avatar_target)
+
+## İlk açık durağın sırası; hepsi bitmişse son durak.
+func _open_index() -> int:
+	for i: int in _ids.size():
+		if str(_states.get(_ids[i], "")) == "open":
+			return i
+	return _ids.size() - 1
+
+func _avatar_pos(i: int) -> Vector2:
+	return _stop_center(i) + AVATAR_OFFSET
+
+func _avatar_key() -> String:
+	for p: Dictionary in app.progress.profiles():
+		if str(p["id"]) == app.profile_id:
+			return str(p["avatar"])
+	return ""
+
+## Ana satırı söyler; patikada yapı varsa bitince "dokun" satırı profile bir kez söylenir.
+func _say_entry_line(line: String) -> void:
+	if _landmarks.is_empty():
+		app.narrator.say(line)
+		return
+	await NarrationWait.say(self, app.narrator, line)
+	if is_inside_tree() and app.progress.say_once(app.profile_id, TOUCH_LINE):
+		app.narrator.say(TOUCH_LINE)
+
+## Patikada görünen yapıların bölüm kimlikleri.
+func landmark_ids() -> PackedStringArray:
+	return PackedStringArray(_landmarks.keys())
+
+func landmark_toy(id: String) -> Control:
+	return _landmarks.get(id, null) as Control
+
+func signpost_count() -> int:
+	return _signposts
+
+func avatar_view() -> Control:
+	return _avatar
+
+## Avatarın durması gereken sol üst köşe (patika içeriğinde).
+func avatar_target() -> Vector2:
+	return _avatar_target

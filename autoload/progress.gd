@@ -318,6 +318,15 @@ func pending_builds(profile_id: String, grade: int, subject: String) -> PackedSt
 		save.save()
 	return UnitRules.pending_builds(landmark_segments(grade, subject), done, p["landmarks_shown"])
 
+## İnşası gösterilmiş bölüm kimlikleri (henüz tohumlanmadıysa boş).
+func landmarks_shown(profile_id: String) -> PackedStringArray:
+	var res: PackedStringArray = PackedStringArray()
+	var shown: Variant = _profile(profile_id).get("landmarks_shown")
+	if shown is Array:
+		for id: Variant in shown:
+			res.append(str(id))
+	return res
+
 ## Bölümün inşası gösterildi olarak kaydedilir.
 func mark_build_shown(profile_id: String, segment_id: String) -> void:
 	var p: Dictionary = _profile(profile_id)
