@@ -13,10 +13,19 @@ static func fnv1a(s: String) -> int:
 static func selected(node_id: String) -> bool:
 	return fnv1a(node_id) % MotivationConfig.BILGE_SELECT_MOD == 0
 
-## Şablon, ders ve parametreler Bilge'ye uygun mu? (Kip ayrıntısı burada bakılmaz.)
+## Şablon, ders ve parametreler Bilge'ye uygun mu? Tahmin kipi turları (count_choose + estimates,
+## balance + ask == "estimate") uygun değildir.
 static func template_ok(template_id: String, subject: String, params: Dictionary) -> bool:
 	if subject == "matematik":
-		return MotivationConfig.BILGE_TEMPLATES.has(template_id)
+		if not MotivationConfig.BILGE_TEMPLATES.has(template_id):
+			return false
+		# Tahmin kipi oynanamaz: Bilge'nin tek bir doğru cevabı yok.
+		if template_id == "count_choose":
+			var est: Variant = params.get("estimates", null)
+			return not (est is Array and not (est as Array).is_empty())
+		if template_id == "balance":
+			return str(params.get("ask", "")) != "estimate"
+		return true
 	if subject == "fen" and template_id == "sort_bins":
 		var bins: Variant = params.get("bins", null)
 		if not (bins is Array) or (bins as Array).is_empty():
@@ -98,6 +107,7 @@ static func _closest_wrong(answer: int, choices: Array[int]) -> int:
 	return best
 
 ## answer-1, answer+1, sonra en yakın yanlış seçenek.
+## Önkoşul: choices en az bir yanlış seçenek içermeli; yoksa sonuç choices dışında kalabilir.
 static func near_mistake(answer: int, choices: Array[int]) -> int:
 	if choices.has(answer - 1):
 		return answer - 1
@@ -106,6 +116,7 @@ static func near_mistake(answer: int, choices: Array[int]) -> int:
 	return _closest_wrong(answer, choices)
 
 ## Sayarken bir eksik/fazla say; yoksa en yakın yanlış seçenek.
+## Önkoşul: choices en az bir yanlış seçenek içermeli; yoksa sonuç choices dışında kalabilir.
 static func count_mistake(count: int, choices: Array[int]) -> int:
 	return near_mistake(count, choices)
 
@@ -118,7 +129,7 @@ static func arith_mistake(a: int, op: String, b: int, answer: int, choices: Arra
 				cand = answer - 10
 		"-":
 			if a % 10 < b % 10:
-				cand = (a / 10 - b / 10) * 10 + absi(a % 10 - b % 10)
+				cand = (floori(a / 10.0) - floori(b / 10.0)) * 10 + absi(a % 10 - b % 10)
 		"×":
 			cand = (b - 1) * a
 	if cand != answer and choices.has(cand):
@@ -134,6 +145,9 @@ static func relation_mistake(correct: String) -> String:
 	return ">"
 
 ## Tepsideki son öğeyi bir sonraki kutuya koyar: x = öğe sırası, y = yanlış kutu.
+## targets boşsa ya da bin_count < 2 ise Vector2i(-1, -1).
 static func bin_mistake(targets: Array[int], bin_count: int) -> Vector2i:
+	if targets.is_empty() or bin_count < 2:
+		return Vector2i(-1, -1)
 	var last: int = targets.size() - 1
 	return Vector2i(last, (targets[last] + 1) % bin_count)

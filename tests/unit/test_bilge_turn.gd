@@ -59,6 +59,18 @@ func test_template_ok_fen_sort_bins() -> void:
 	assert_false(BilgeTurn.template_ok("sort_bins", "fen", {}))
 	assert_false(BilgeTurn.template_ok("sort_bins", "fen", {"bins": []}))
 
+func test_template_ok_rejects_estimate_mode() -> void:
+	assert_false(BilgeTurn.template_ok("count_choose", "matematik", {"estimates": [10, 20]}))
+	assert_true(BilgeTurn.template_ok("count_choose", "matematik", {"estimates": []}))
+	assert_false(BilgeTurn.template_ok("balance", "matematik", {"ask": "estimate"}))
+	assert_true(BilgeTurn.template_ok("balance", "matematik", {"ask": "count"}))
+
+func test_bilge_index_skips_estimate_round() -> void:
+	var id: String = _find_selected_id("g2.matematik", true)
+	var rounds: Array = _rounds(["match_pairs", "match_pairs", "balloon_pop", "count_choose"])
+	(rounds[3] as Dictionary)["params"] = {"estimates": [5, 10]}
+	assert_eq(BilgeTurn.bilge_index(id, rounds), 2)
+
 func test_template_ok_other_combinations_false() -> void:
 	assert_false(BilgeTurn.template_ok("count_choose", "fen", {}))
 	assert_false(BilgeTurn.template_ok("count_choose", "turkce", {}))
@@ -176,6 +188,10 @@ func test_near_mistake() -> void:
 	assert_eq(BilgeTurn.near_mistake(10, [10, 14, 20] as Array[int]), 14)
 	assert_eq(BilgeTurn.near_mistake(10, [10, 7, 13] as Array[int]), 7, "eşitlikte küçük")
 
+func test_bin_mistake_guards() -> void:
+	assert_eq(BilgeTurn.bin_mistake([] as Array[int], 2), Vector2i(-1, -1))
+	assert_eq(BilgeTurn.bin_mistake([0] as Array[int], 1), Vector2i(-1, -1))
+
 func test_bin_mistake() -> void:
 	assert_eq(BilgeTurn.bin_mistake([0, 1, 0] as Array[int], 2), Vector2i(2, 1))
 	assert_eq(BilgeTurn.bin_mistake([0, 1, 2] as Array[int], 3), Vector2i(2, 0))
@@ -189,6 +205,13 @@ func _collect(dir: String, out: PackedStringArray) -> void:
 			out.append(dir.path_join(f))
 	for d: String in DirAccess.get_directories_at(dir):
 		_collect(dir.path_join(d), out)
+
+func _g2_u04_n08_rounds() -> Array:
+	var u: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/g2/matematik/u04.json"))
+	for n: Variant in (u["nodes"] as Array):
+		if str((n as Dictionary)["id"]) == "g2.matematik.u04.n08":
+			return (n as Dictionary)["rounds"] as Array
+	return []
 
 func test_real_content_selection() -> void:
 	var files: PackedStringArray = PackedStringArray()
@@ -215,3 +238,5 @@ func test_real_content_selection() -> void:
 	assert_gte(int(per_grade.get(2, 0)), 1, "2. sınıfta seçilen durak")
 	assert_gte(int(per_grade.get(3, 0)), 1, "3. sınıfta seçilen durak")
 	assert_eq(per_grade.keys().size(), 2, "yalnızca 2. ve 3. sınıf")
+	assert_eq(int(per_grade.get(2, 0)) + int(per_grade.get(3, 0)), 7, "tahmin kipi elenince 7 durak")
+	assert_eq(BilgeTurn.bilge_index("g2.matematik.u04.n08", _g2_u04_n08_rounds()), -1)
