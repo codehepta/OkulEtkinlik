@@ -47,6 +47,19 @@ func test_limit_reached_emits_once() -> void:
 	_t.tick(10.0)
 	assert_eq(_emitted, 1)
 
+func test_limit_reached_emits_again_after_limit_raised() -> void:
+	_set_limit(10)
+	_t.start()
+	_t.tick(601.0)
+	assert_eq(_emitted, 1)
+	_set_limit(15)
+	_t.tick(1.0)
+	assert_false(_t.is_locked())
+	assert_eq(_emitted, 1)
+	_t.tick(300.0)
+	assert_true(_t.is_locked())
+	assert_eq(_emitted, 2)
+
 func test_tick_ignored_when_not_started() -> void:
 	_set_limit(10)
 	_t.tick(1000.0)

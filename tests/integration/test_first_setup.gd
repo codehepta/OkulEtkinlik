@@ -123,10 +123,31 @@ func test_profile_create_goes_straight_in_when_limit_chosen() -> void:
 	assert_eq(_app.current_scene_name(), "world_map")
 
 func test_old_save_gets_limit_chosen_false() -> void:
-	var old: Dictionary = {"schema_version": 3, "settings": {"daily_limit_min": 15}, "profiles": []}
+	var old: Dictionary = {"schema_version": 3, "settings": {"daily_limit_min": 0}, "profiles": []}
 	var migrated: Dictionary = SaveSchema.migrate(old)
 	assert_false(bool(migrated["settings"]["limit_chosen"]))
+	assert_eq(int(migrated["settings"]["daily_limit_min"]), 0)
+
+func test_old_save_with_limit_counts_as_chosen() -> void:
+	var old: Dictionary = {"schema_version": 3, "settings": {"daily_limit_min": 15}, "profiles": []}
+	var migrated: Dictionary = SaveSchema.migrate(old)
+	assert_true(bool(migrated["settings"]["limit_chosen"]))
 	assert_eq(int(migrated["settings"]["daily_limit_min"]), 15)
+
+func test_stored_limit_chosen_false_stays_false() -> void:
+	var old: Dictionary = {"schema_version": 3, "settings": {"daily_limit_min": 15, "limit_chosen": false}, "profiles": []}
+	var migrated: Dictionary = SaveSchema.migrate(old)
+	assert_false(bool(migrated["settings"]["limit_chosen"]))
+
+func test_choosing_another_limit_unpresses_the_first() -> void:
+	var s: Node = _open_setup([2] as Array[int])
+	s.choose_limit(15)
+	s.choose_limit(20)
+	var pressed: Array[int] = []
+	for b: Node in s.find_children("Limit_*", "Button", true, false):
+		if (b as Button).button_pressed:
+			pressed.append(int(b.name.trim_prefix("Limit_")))
+	assert_eq(pressed, [20] as Array[int])
 
 func test_setup_strings_have_no_blaming_words() -> void:
 	var f: FileAccess = FileAccess.open("res://content/strings.tr.json", FileAccess.READ)

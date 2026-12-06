@@ -75,7 +75,10 @@ func tick(delta_s: float) -> void:
 	if _since_save >= SAVE_INTERVAL_S:
 		_since_save = 0.0
 		save.save()
-	if is_locked():
+	if not is_locked():
+		# Sınır sonradan yükseltildiyse yeniden dolunca sinyal yine yayılabilsin.
+		_emitted_day = -1
+	else:
 		var day: int = _effective_day()
 		if _emitted_day != day:
 			_emitted_day = day

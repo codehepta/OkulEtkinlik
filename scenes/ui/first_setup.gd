@@ -61,7 +61,8 @@ func choose_limit(minutes: int) -> void:
 		return
 	_selected = minutes
 	if _limit_buttons.has(minutes):
-		(_limit_buttons[minutes] as Button).set_pressed_no_signal(true)
+		# ButtonGroup öncekini bırakır; yalnızca "pressed" bağlı olduğundan döngü olmaz.
+		(_limit_buttons[minutes] as Button).button_pressed = true
 	_refresh()
 
 func set_subtitles(on: bool) -> void:

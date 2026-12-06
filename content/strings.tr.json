@@ -253,7 +253,7 @@
 	"parent.home_activities_none_subject": "Bu ders için öneri yok.",
 	"parent.today_title": "Bugün",
 	"parent.today_subjects": "{name} bugün {subjects} çalıştı.",
-	"parent.today_none": "{name} bugün henüz bir durak bitirmedi.",
+	"parent.today_none": "Bugün {name} için kayıtlı bir ders yok.",
 	"parent.today_home": "Evde birlikte deneyebilirsiniz:",
 	"parent.and": "ve",
 	"parent.usage_by_child": "{name}: {min} dk",

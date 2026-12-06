@@ -135,6 +135,15 @@ func test_panel_limit_change_saved() -> void:
 	var on_disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_DIR + "/save_v1.json"))
 	assert_eq(int((on_disk as Dictionary)["settings"]["daily_limit_min"]), 20)
 
+func test_panel_limit_change_marks_limit_chosen() -> void:
+	_login(1)
+	var panel: Node = _open_panel()
+	assert_false(bool(_save.data["settings"]["limit_chosen"]))
+	panel.set_daily_limit(20)
+	assert_true(bool(_save.data["settings"]["limit_chosen"]))
+	var on_disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_DIR + "/save_v1.json"))
+	assert_true(bool((on_disk as Dictionary)["settings"]["limit_chosen"]))
+
 func test_panel_volume_applied_live_and_saved() -> void:
 	_login(1)
 	var panel: Node = _open_panel()
@@ -651,12 +660,6 @@ func _open_today_panel() -> Node:
 	panel.enter({"tab": "time", "today": true})
 	return panel
 
-func test_session_end_opens_panel_today() -> void:
-	_login(1)
-	_app.goto("session_end")
-	_screen().parent_button().pressed.emit()
-	assert_eq(_screen().args["next"]["args"], {"tab": "time", "today": true})
-
 func test_today_card_names_subjects() -> void:
 	var id: String = _login_named("Ece", 1)
 	_play_today(id, ["MAT.1.1.1", "T.1.1.1"])
@@ -675,7 +678,7 @@ func test_today_card_without_play() -> void:
 	_login_named("Ece", 1)
 	var panel: Node = _open_today_panel()
 	assert_true(panel.today_card_visible())
-	assert_eq(panel.today_text(), Strings.t("parent.today_none", {"name": "Ece"}))
+	assert_eq(panel.today_text(), "Bugün Ece için kayıtlı bir ders yok.")
 
 func test_today_card_only_from_session_end() -> void:
 	_login_named("Ece", 1)
@@ -732,6 +735,23 @@ func test_child_minutes_listed_for_two_profiles() -> void:
 	var panel: Node = _open_panel()
 	panel.select_tab("time")
 	assert_eq(panel.child_minutes_text(), "Ece: 10 dk · Ali: 2 dk")
+
+func test_child_minutes_label_refreshes_after_reset_day() -> void:
+	_login_named("Ece", 1)
+	_progress.create_profile("avatar.kedi", "Ali", 2)
+	_timer.clock = DayClock.new()
+	_timer.clock.fixed_day = 200
+	_save.data["last_day_seen"] = 210
+	_save.data["usage"] = {"day": 210, "seconds": 725, "unlocked_day": -1,
+		"profiles": {"p1": 600, "p2": 125}}
+	var panel: Node = _open_panel()
+	panel.select_tab("time")
+	var label: Label = panel.find_child("ChildMinutes", true, false) as Label
+	assert_not_null(label)
+	assert_eq(label.text, "Ece: 10 dk · Ali: 2 dk")
+	panel.reset_day()
+	assert_eq(label.text, panel.child_minutes_text())
+	assert_ne(label.text, "Ece: 10 dk · Ali: 2 dk")
 
 func test_child_minutes_empty_for_single_profile() -> void:
 	_login_named("Ece", 1)

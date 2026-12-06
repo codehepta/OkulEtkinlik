@@ -81,6 +81,7 @@ var _status: String = ""
 var _status_tab: String = ""
 var _status_label: Label = null
 var _usage_label: Label = null
+var _child_minutes_label: Label = null
 ## Oturum sonundan gelindiyse Süre'nin üstünde "Bugün" kartı; kart o çocuk (giriş anındaki
 ## app.profile_id) içindir. Bölüm değişince bayrak kalkar.
 var _today: bool = false
@@ -257,6 +258,8 @@ func select_profile_tab(id: String) -> void:
 
 func set_daily_limit(minutes: int) -> void:
 	_settings()["daily_limit_min"] = minutes
+	# Panelde seçilen süre de veli seçimidir: ilk kurulum bir daha sorulmaz.
+	_settings()["limit_chosen"] = true
 	app.save.save()
 	_refresh_usage()
 
@@ -423,6 +426,8 @@ func _set_status(text: String, tab: String) -> void:
 func _refresh_usage() -> void:
 	if _usage_label != null:
 		_usage_label.text = usage_text()
+	if _child_minutes_label != null:
+		_child_minutes_label.text = child_minutes_text()
 	# Sınır yokken açılacak bir süre de yok: düğme yalnız sınır seçiliyken görünür.
 	if _unlock != null:
 		_unlock.visible = int(_settings().get("daily_limit_min", 0)) > 0
@@ -793,9 +798,9 @@ func _build_time(section: VBoxContainer) -> void:
 	limit_card.add_child(usage_row)
 	var by_child: String = child_minutes_text()
 	if by_child != "":
-		var by_child_label: Label = _wrap_label(by_child, FONT_SMALL, SOFT_COLOR)
-		by_child_label.name = "ChildMinutes"
-		limit_card.add_child(by_child_label)
+		_child_minutes_label = _wrap_label(by_child, FONT_SMALL, SOFT_COLOR)
+		_child_minutes_label.name = "ChildMinutes"
+		limit_card.add_child(_child_minutes_label)
 	_refresh_usage()
 
 	var reset_card: VBoxContainer = _card(c)

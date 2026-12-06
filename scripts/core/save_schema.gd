@@ -131,6 +131,9 @@ static func _fill_defaults(d: Dictionary) -> void:
 	var existing: Variant = d.get("settings")
 	if existing is Dictionary:
 		settings.merge(existing, true)
+		# Eski kayıt: sıfırdan büyük süre ancak velinin seçimi olabilir; ilk kurulum sorulmaz.
+		if not (existing as Dictionary).has("limit_chosen") and int(settings.get("daily_limit_min", 0)) > 0:
+			settings["limit_chosen"] = true
 	d["settings"] = settings
 	if not (d.get("profiles") is Array):
 		d["profiles"] = []
