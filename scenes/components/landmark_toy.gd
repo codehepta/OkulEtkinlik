@@ -67,7 +67,9 @@ func setup(image_key: String, steps: Array, spin_key: String = "", visitors: Pac
 	if _spin_image != null:
 		_spin_image.queue_free()
 		_spin_image = null
-	if spin_key != "":
+	# Dönen katman yalnızca görseli varken kurulur: yer tutucusu yapının yer tutucusunu örtüp
+	# onun üstünde dönmesin. Görsel yokken dönme adımı yapının kendisini döndürür.
+	if spin_key != "" and AssetRegistry.texture(spin_key) != null:
 		_spin_image = ASSET_IMAGE.instantiate() as Control
 		_spin_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_spin_image.set("key", spin_key)

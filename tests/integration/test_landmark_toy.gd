@@ -115,15 +115,16 @@ func test_min_target_size() -> void:
 	var t: Control = _toy(["glow"])
 	assert_true(t.custom_minimum_size.x >= float(MotivationConfig.TOY_MIN_TARGET))
 	assert_true(t.custom_minimum_size.y >= float(MotivationConfig.TOY_MIN_TARGET))
-	await wait_frames(2)
+	await wait_process_frames(2)
 	assert_true(t.size.x >= 128.0 and t.size.y >= 128.0)
 
 func test_spin_image_pivot_follows_size() -> void:
 	var t: Control = TOY_SCENE.instantiate() as Control
 	t.set("audio", fake)
 	add_child_autofree(t)
-	t.call("setup", "landmark.test", ["spin"], "landmark.part")
-	await wait_frames(3)
+	# Dönen katman yalnızca görseli varken kurulur; burada var olan bir görsel kullanılır.
+	t.call("setup", "landmark.test", ["spin"], "ui.home")
+	await wait_process_frames(3)
 	var sp: Control = null
 	for c: Node in t.get_children():
 		if c is Control and c.name != "Image":
@@ -143,7 +144,7 @@ func test_flash_rate_at_most_three_per_second() -> void:
 	while true:
 		t.call("tap")
 		taps += 1
-		await wait_frames(1)
+		await wait_process_frames(1)
 		if Time.get_ticks_msec() - start >= 1000:
 			break
 	assert_true(count[0] <= 3, "adım sayısı: %d" % count[0])
@@ -155,7 +156,7 @@ func test_free_mid_step_no_orphans() -> void:
 	t.call("setup", "landmark.test", ["visitor", "sparkle"], "", PackedStringArray(["avatar.a"]))
 	t.call("tap")
 	t.free()
-	await wait_frames(2)
+	await wait_process_frames(2)
 	assert_no_new_orphans()
 
 func test_setup_rerun_kills_old_tween() -> void:
@@ -174,5 +175,23 @@ func test_setup_mid_visitor_removes_visitor() -> void:
 	t.call("tap")
 	assert_eq(t.get_child_count(), before + 1)
 	t.call("setup", "landmark.test", ["glow"])
-	await wait_frames(2)
+	await wait_process_frames(2)
 	assert_eq(t.get_child_count(), before)
+
+func _extra_layers(t: Control) -> int:
+	var n: int = 0
+	for c: Node in t.get_children():
+		if c is Control and c.name != "Image":
+			n += 1
+	return n
+
+## Kanat görseli yokken dönen katman kurulmaz: yer tutucu, yapının yer tutucusunu örtmez
+## ve onun üstünde dönmez.
+func test_spin_layer_only_when_texture_exists() -> void:
+	var t: Control = TOY_SCENE.instantiate() as Control
+	t.set("audio", fake)
+	add_child_autofree(t)
+	t.call("setup", "landmark.test", ["spin"], "landmark.test.yok_parca")
+	assert_eq(_extra_layers(t), 0, "görsel yok: katman yok")
+	t.call("setup", "landmark.test", ["spin"], "ui.home")
+	assert_eq(_extra_layers(t), 1, "görsel var: katman var")

@@ -3501,6 +3501,8 @@
 	"label.landmark.ruzgargulu": "Rüzgârgülü",
 	"label.landmark.cesme": "Çeşme",
 	"label.landmark.trafik_isigi": "Trafik ışığı",
+	"label.map.yapim_alani": "Yapım alanı",
+	"label.map.tabela": "Tabela",
 	"err.landmarks.unit_unknown": "{id}: yapı eşlemesindeki ünite yok",
 	"err.landmarks.until_missing": "{id}: bölüm sonu düğümü bu ünitede yok: {until}",
 	"err.landmarks.until_order": "{id}: bölüm sonları artan sırada olmalı: {until}",
