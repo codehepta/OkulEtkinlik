@@ -21,7 +21,7 @@
 - Ayrı ✓/✗ yargı adımı yoktur; çocuk şablonun kendi etkileşimiyle düzeltir. Düzeltirken yanlışta "tekrar dene" çalmaz, Bilge "Birlikte bakalım" der ve ipucu akışı başlar.
 - Düzeltme adımı ustalığa normal tur gibi girer; Bilge turunun yanlışları **yıldızın yanlış sayısına girmez**.
 - Bilge'nin hamlesi sırasında seçenekler kilitlidir. Deneme modu görsel olarak ayrıdır: Bilge öne çıkar, `thinking` pozunu alır, yanında kodla çizilmiş küçük bir tahta durur. Mevcut pozlar: `thinking`, `surprised`, `cheer`.
-- B2: balon durgundur, dokunma alanı en az 128 px, içinde yazı yok. Oturum başına en çok bir kez; derste, ilk yönerge çalarken, ön uyarıdan sonra (`SessionTimer.near_end_due()`), süre dolmuşken ve oturum sonunda görünmez. Bilge çocuk dokunmadıkça konuşmaz, isteğini tekrarlamaz, beklemez, yapılmazsa üzülmez. Balon gelecekteki bir ödülü ya da yapılmamış bir yapıyı asla göstermez.
+- B2: balon durgundur, dokunma alanı en az 128 px, içinde yazı yok. Oturum başına en çok bir kez; derste, ilk yönerge çalarken, ön uyarı penceresinde (`BreakAdvisor.near_end(SessionTimer.remaining_seconds())`), süre dolmuşken ve oturum sonunda görünmez. Bilge çocuk dokunmadıkça konuşmaz, isteğini tekrarlamaz, beklemez, yapılmazsa üzülmez. Balon gelecekteki bir ödülü ya da yapılmamış bir yapıyı asla göstermez.
 - Rastgelelik yok: her seçim deterministiktir (durak kimliği, gün, sayaç).
 - Kullanıcıya görünen bütün metin `content/strings.tr.json` / `content/voice_lines.tr.json` içinde; her yönerge seslendirilir. Ders adları tam: Matematik, Türkçe, Hayat Bilgisi, Fen Bilimleri. Bilge satırlarında `özled|bekliyorum|üzüldüm` geçmez; `yarın`, `streak`, `countdown`, "az kaldı", "bir tur daha" geçmez.
 - Bilge turu ve balon günlük süreye sayılır; süre sınırını durdurmaz ya da aşmaz.
@@ -139,7 +139,7 @@
 - Consumes: Görev 3 kancaları; `BilgeTurn.count_mistake`, `BilgeTurn.arith_mistake`.
 - `count_choose`:
   - `supports_bilge()`: yalnızca normal kip (`_phase == ""`, tahmin kipi değil) → true.
-  - `bilge_propose()`: Bilge nesneleri sırayla sayar ama **birini atlar** (atlanan = son nesne; onluk dizilişte birlikler sırasının sonuncusu); her sayılan nesne hafifçe zıplar ve `vo.sayi.<n>` okunur (`MAX_VOICED_COUNT` üstünde ses yok); sonra `count_mistake` seçeneğine `_bilge_mark` konur. Hareket azaltılmışsa zıplama yok, sayma sesi yine okunur.
+  - `bilge_propose()`: Bilge nesneleri sırayla sayar ve `count_mistake` değerine varır: değer `count`'tan küçükse son nesne(ler)i atlar (onluk dizilişte birlikler sırasının sonundakiler), büyükse son nesneyi bir kez daha sayar; her sayılan nesne hafifçe zıplar ve `vo.sayi.<n>` okunur (`MAX_VOICED_COUNT` üstünde ses yok); sonra `count_mistake` seçeneğine `_bilge_mark` konur. Hareket azaltılmışsa zıplama yok, sayma sesi yine okunur.
   - `bilge_explain()`: `_hint_count_aloud()`'ın `_done` iken de çalışan biçimi (bütün nesneler sayılır).
 - `balloon_pop`:
   - `supports_bilge()`: her zaman true.
@@ -201,7 +201,7 @@
   2. `_load_round`: giriş `retry == false` ve `index == _bilge_index` ise ve `BilgeTurn.round_ready(_played_results(), <turun çıktılarının canlı kayıtları>)` ve `progress.bilge_turn_allowed(profile, day)` ise `game.bilge_mode = true` atanır, sonra `setup`. `setup` sonrası `supports_bilge()` false ise `bilge_mode = false` ve tur normal oynar (sayaç artmaz).
   3. Bilge turunda: girdi tutulur (`runner_hold`), turun yönergesi okunur, `progress.note_bilge_turn`, `_bilge.set_trial(true)` + `ben_deneyeyim`, `await game.bilge_propose()`, `_bilge.set_trial(false)`, `sence` okunur, tekrar dinle satırı `sence` olur, girdi bırakılır.
   4. Yanlışlar: 1. yanlış → `sfx.wrong` ve "tekrar dene" yok; `birlikte_bakalim` + `show_hint(1)`; 2. yanlış → `vo.genel.cozum` + `show_hint(2)`, tur yardımlı, **sona yeniden ekleme yok**.
-  5. Doğru (tur bitti): yardımsızsa `surprised` pozu → `hay_aksi.<k>` (k = o günkü Bilge turu sayısına göre sırayla, 1..3) → `cheer` pozu → `await game.bilge_explain()` → `game.bilge_finish()`; yardımlıysa doğrudan `game.bilge_finish()`.
+  5. Doğru (tur bitti): yardımsızsa `surprised` pozu → `hay_aksi.<k>` (k = `((day + o günkü Bilge turu sayısı - 1) % 3) + 1`; sayı `note_bilge_turn` sonrası değerdir) → `cheer` pozu → `await game.bilge_explain()` → `game.bilge_finish()`; yardımlıysa doğrudan `game.bilge_finish()`.
   6. `_on_finished`: sonuç `r.bilge = true`; ustalık normal işlenir.
   7. Ev düğmesi, süre dolması ve `_gen` değişimi her `await` sonrası `_stale` ile kontrol edilir; `set_trial(false)` çıkışta da çağrılır.
 
@@ -238,7 +238,7 @@
 - `WishBalloon`: kodla çizilmiş durgun düşünce balonu; içinde hedefin görseli (bölge simgesi / `ui` Ağaç Evi simgesi / yapının dokusu; yoksa yer tutucu), yazı yok; dokunma alanı ≥ `TOY_MIN_TARGET`. Haritada ve patikada `BilgeCorner` sol altta durur; balon onun üstündedir.
 - Davranış: sahnenin giriş satırı bittikten sonra `can_show` doğruysa balon belirir (sessiz). Çocuk balona ya da Bilge'ye dokununca istek satırı okunur (tekrar dokunuşta yine okunur; kendiliğinden tekrar yok). Çocuk isteği yaparsa (o bölgeye girer, Ağaç Evi'ne girer, o yapıya dokunur) Bilge bir kez `cheer` + `vo.bilge.istek.oldu` (bölge/Ağaç Evi için yeni sahnede değil, sahneden çıkarken değil: yalnızca patikadaki yapı dokunuşunda anında; bölge ve Ağaç Evi isteklerinde teşekkür yok, balon yalnızca kalkar). Balon sahneden çıkınca kalkar ve oturumda yeniden çıkmaz.
 
-- [ ] **Step 1: Testler** — `can_show` tablo testi; `pick_path` kurulmamış yapı asla dönmez, boş listede `{}`; `pick_map` gün 0/1/2'de farklı adaylar sırayla; haritaya girişte balon bir kez görünür, ikinci girişte görünmez; `near_end_due` iken görünmez; balona dokunmak `vo.bilge.istek.*` okutur ve Bilge kendiliğinden hiçbir satır okumaz (5 sn bekle, yalancı anlatıcıda satır yok); patikada kurulmuş yapı yoksa balon yok; istenen yapıya dokununca `vo.bilge.istek.oldu` bir kez ve balon kalkar; balon `Label` içermez.
+- [ ] **Step 1: Testler** — `can_show` tablo testi; `pick_path` kurulmamış yapı asla dönmez, boş listede `{}`; `pick_map` gün 0/1/2'de farklı adaylar sırayla; haritaya girişte balon bir kez görünür, ikinci girişte görünmez; `BreakAdvisor.near_end(remaining)` doğruyken görünmez; balona dokunmak `vo.bilge.istek.*` okutur ve Bilge kendiliğinden hiçbir satır okumaz (5 sn bekle, yalancı anlatıcıda satır yok); patikada kurulmuş yapı yoksa balon yok; istenen yapıya dokununca `vo.bilge.istek.oldu` bir kez ve balon kalkar; balon `Label` içermez.
 - [ ] **Step 2: Çalıştır → FAIL.**
 - [ ] **Step 3: Uygula.**
 - [ ] **Step 4: Bu testler + `test_world_map*` + `test_region*` → PASS.**
