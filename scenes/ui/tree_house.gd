@@ -37,6 +37,8 @@ var _drag_offset: Vector2 = Vector2.ZERO
 var _press_ms: int = 0
 var _travel: Vector2 = Vector2.ZERO
 var _mode: String = ""
+## Raf kaydırmasının tam piksele yuvarlanmamış kısmı (ölçekli ekranda yavaş sürükleme kaybolmasın).
+var _scroll_rem: float = 0.0
 
 func _ready() -> void:
 	_pid = app.profile_id
@@ -201,6 +203,7 @@ func _on_item_input(event: InputEvent, key: String) -> void:
 	_drag_key = key
 	_mode = ""
 	_travel = Vector2.ZERO
+	_scroll_rem = 0.0
 	_press_ms = Time.get_ticks_msec()
 	_drag_offset = mb.position
 	item.accept_event()
@@ -229,12 +232,20 @@ func _on_motion(mm: InputEventMouseMotion) -> void:
 		else:
 			_begin_drag(item, mm.position - _travel)
 		if _mode == "scroll":
-			_shelf_scroll.scroll_horizontal -= int(_travel.x)
+			_scroll_shelf(_travel.x)
 		return
 	if _mode == "scroll":
-		_shelf_scroll.scroll_horizontal -= int(mm.relative.x)
+		_scroll_shelf(mm.relative.x)
 	elif _mode == "drag":
 		item.position = mm.position - _drag_offset
+
+## Rafı parmakla birlikte kaydırır; tam piksele ulaşmayan kesir sonraki harekete taşınır.
+func _scroll_shelf(dx: float) -> void:
+	_scroll_rem -= dx
+	var step: int = int(_scroll_rem)
+	if step != 0:
+		_shelf_scroll.scroll_horizontal += step
+		_scroll_rem -= float(step)
 
 func _begin_drag(item: Control, origin: Vector2) -> void:
 	_mode = "drag"

@@ -575,6 +575,24 @@ func test_tree_house_horizontal_drag_scrolls_shelf() -> void:
 	assert_eq(th.placed_items().size(), 0)
 	assert_eq(item.get_parent(), th.shelf_scroll().get_child(0), "süs raftan kalkmadı")
 
+## Ölçeklenmiş ekranda yavaş sürükleme 1 px'den küçük adımlar verir; kesir kaybolmaz, raf kayar.
+func test_tree_house_slow_shelf_drag_accumulates() -> void:
+	_login(1)
+	_save.data["profiles"][0]["decor_count"] = 30
+	_app.goto("tree_house")
+	await wait_process_frames(3)
+	var th: Node = _screen()
+	var key: String = th.shelf_items()[3]
+	var at: Vector2 = _press_item(th, key)
+	th._input(_motion(at + Vector2(-60, 0), Vector2(-60, 0)))
+	var start: int = th.shelf_scroll().scroll_horizontal
+	var pos: Vector2 = at + Vector2(-60, 0)
+	for i: int in 10:
+		pos += Vector2(-0.4, 0)
+		th._input(_motion(pos, Vector2(-0.4, 0)))
+	th._input(_mouse(false, pos))
+	assert_almost_eq(th.shelf_scroll().scroll_horizontal - start, 4, 1, "on 0,4 px adım ~4 px kaydırır")
+
 func test_tree_house_diagonal_pull_lifts_item() -> void:
 	_login(1)
 	_save.data["profiles"][0]["decor_count"] = 30
