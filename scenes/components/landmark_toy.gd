@@ -68,7 +68,7 @@ func setup(image_key: String, steps: Array, spin_key: String = "", visitors: Pac
 		_image = $Image as Control
 	_image.set("key", image_key)
 	_set_tint(Color.WHITE)
-	_image.rotation = 0.0
+	_set_sway(0.0)
 	if _spin_image != null:
 		_spin_image.queue_free()
 		_spin_image = null
@@ -100,7 +100,9 @@ func set_addons(grades: Array[int], respectful: bool) -> void:
 		_addon_host.name = "Addons"
 		_addon_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_addon_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_addon_host.resized.connect(_center_pivot)
 		add_child(_addon_host)
+		_center_pivot()
 	_raise_addons()
 	_addon_host.modulate = _image.modulate if _image != null else Color.WHITE
 	for g: int in grades:
@@ -162,7 +164,7 @@ func _kill_tween() -> void:
 	_visitor_node = null
 	if _image != null:
 		_set_tint(_base_color())
-		_image.rotation = 0.0
+		_set_sway(0.0)
 	if _spin_image != null:
 		_spin_image.rotation = 0.0
 
@@ -177,6 +179,8 @@ func _center_pivot() -> void:
 		_image.pivot_offset = _image.size / 2.0
 	if _spin_image != null:
 		_spin_image.pivot_offset = _spin_image.size / 2.0
+	if _addon_host != null:
+		_addon_host.pivot_offset = _addon_host.size / 2.0
 	pivot_offset = size / 2.0
 
 func _reduce() -> bool:
@@ -234,8 +238,20 @@ func _rotate(node: Control, angles: Array, seconds: float) -> void:
 	_hold(seconds)
 	var tw: Tween = _new_tween()
 	var each: float = _secs(seconds) / float(angles.size())
+	var from: float = node.rotation
 	for a: Variant in angles:
-		tw.tween_property(node, "rotation", float(a), each)
+		if node == _image:
+			tw.tween_method(_set_sway, from, float(a), each)
+		else:
+			tw.tween_property(node, "rotation", float(a), each)
+		from = float(a)
+
+## Sallanma açısı: görsel ve ek parça kabı birlikte (aynı pivot). Dönme adımı bunu kullanmaz;
+## ek parçalar dönmez.
+func _set_sway(angle: float) -> void:
+	_image.rotation = angle
+	if _addon_host != null:
+		_addon_host.rotation = angle
 
 func _spin() -> void:
 	if _reduce():

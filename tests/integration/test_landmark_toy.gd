@@ -294,3 +294,23 @@ func test_real_press_on_toy_with_addons_emits_tapped() -> void:
 	assert_true(MiniGame.is_press(press))
 	t.gui_input.emit(press)
 	assert_signal_emitted(t, "tapped", "ek parçalı yapı dokunuşa tepki verir")
+
+## Sallanma (wobble, swing) ek parçaları görselle aynı dönme ve pivotla taşır (kopuk görünmesin);
+## dönme adımı ise onları durgun bırakır (yukarıdaki iki spin testi).
+func test_sway_moves_addons_with_image() -> void:
+	for step: String in ["wobble", "swing"]:
+		var t: Control = _toy([step])
+		t.set("time_scale", 1.0)
+		t.size = Vector2(240, 240)
+		t.call("set_addons", [2] as Array[int], false)
+		await wait_process_frames(2)
+		t.call("tap")
+		await wait_seconds(0.1)
+		var image: Control = t.get_node("Image") as Control
+		var host: Control = _addon_layers(t)[0].get_parent() as Control
+		assert_ne(image.rotation, 0.0, "%s: görsel sallanır" % step)
+		assert_eq(host.rotation, image.rotation, "%s: ek parça görselle birlikte" % step)
+		assert_eq(host.pivot_offset, image.pivot_offset, "%s: aynı pivot" % step)
+		await wait_seconds(0.8)
+		assert_eq(host.rotation, 0.0, "%s: sonunda düz" % step)
+		assert_eq(image.rotation, 0.0)
