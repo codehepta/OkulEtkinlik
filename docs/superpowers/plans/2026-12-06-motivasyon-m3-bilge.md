@@ -1,6 +1,6 @@
 # Motivasyon M3: Bilge'nin deneme turu ve küçük istekleri — Uygulama Planı
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 2. ve 3. sınıf Matematik ve Fen Bilimleri duraklarında Bilge ara sıra bir turu dener, tipik bir çocuk hatası yapar ve çocuk doğrusunu gösterir (B1). Haritada ve patikada Bilge oturumda en çok bir kez sözsüz bir balonla hemen yapılabilecek küçük bir şey ister (B2). Veli panelinde deneme turları kapatılabilir.
 
@@ -69,11 +69,11 @@
 - `near_mistake`: answer-1, answer+1, sonra en yakın yanlış seçenek (eşitlikte küçük olan).
 - `bin_mistake`: öğe = tepsideki son öğe (`targets.size()-1`), yanlış kutu = `(targets[last] + 1) % bin_count`.
 
-- [ ] **Step 1: Testleri yaz** — `tests/unit/test_bilge_turn.gd`: yukarıdaki her kural için en az bir test; ayrıca gerçek içerik testi: `content/g2` ve `content/g3` içindeki bütün düğümler için `bilge_index` hesaplanır; seçilen durak sayısı ≥ 1 olan sınıflar {2, 3}; seçilenlerin hiçbiri `hayat_bilgisi` / `turkce` değil; `fnv1a("a") == 0xe40c292c`.
-- [ ] **Step 2: Çalıştır, başarısız olduğunu gör** — `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gselect=test_bilge_turn.gd -gexit` → FAIL (sınıf yok).
-- [ ] **Step 3: `bilge_turn.gd` ve sabitleri yaz.**
-- [ ] **Step 4: Aynı komut → PASS.**
-- [ ] **Step 5: Commit** — `feat(bilge): deneme turu uygunluğu, sıklığı ve tipik hata kuralları`
+- [x] **Step 1: Testleri yaz** — `tests/unit/test_bilge_turn.gd`: yukarıdaki her kural için en az bir test; ayrıca gerçek içerik testi: `content/g2` ve `content/g3` içindeki bütün düğümler için `bilge_index` hesaplanır; seçilen durak sayısı ≥ 1 olan sınıflar {2, 3}; seçilenlerin hiçbiri `hayat_bilgisi` / `turkce` değil; `fnv1a("a") == 0xe40c292c`.
+- [x] **Step 2: Çalıştır, başarısız olduğunu gör** — `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gselect=test_bilge_turn.gd -gexit` → FAIL (sınıf yok).
+- [x] **Step 3: `bilge_turn.gd` ve sabitleri yaz.**
+- [x] **Step 4: Aynı komut → PASS.**
+- [x] **Step 5: Commit** — `feat(bilge): deneme turu uygunluğu, sıklığı ve tipik hata kuralları`
 
 ---
 
@@ -93,11 +93,11 @@
   - Yıldız: `Progress._stars_of` `bilge == true` sonuçların yanlışını saymaz; ustalık (`_apply_outcomes`) bu sonuçları normal işler.
   - Gün değeri her yerde `SessionTimer.effective_day()`'den gelir (çağıran verir; Progress gün hesaplamaz).
 
-- [ ] **Step 1: Testler** — eski (alanları olmayan) kayıt yüklenince iki alan varsayılanla gelir ve sürüm 3 kalır; `bilge_turn_allowed` ayar kapalıyken false; aynı gün 2 notdan sonra false, ertesi gün true; `record_node` aynı sonuç listesinde Bilge turunun 3 yanlışı varken 3 yıldız verir (diğer turlar hatasız), aynı yanlışlar `bilge=false` olunca daha az yıldız verir; Bilge turunun ustalığa işlendiği (`n` arttığı) doğrulanır.
-- [ ] **Step 2: Çalıştır → FAIL.**
-- [ ] **Step 3: Uygula.**
-- [ ] **Step 4: İlgili test dosyaları → PASS.**
-- [ ] **Step 5: Commit** — `feat(bilge): kayıt alanları, günlük sınır ve yıldızdan muafiyet`
+- [x] **Step 1: Testler** — eski (alanları olmayan) kayıt yüklenince iki alan varsayılanla gelir ve sürüm 3 kalır; `bilge_turn_allowed` ayar kapalıyken false; aynı gün 2 notdan sonra false, ertesi gün true; `record_node` aynı sonuç listesinde Bilge turunun 3 yanlışı varken 3 yıldız verir (diğer turlar hatasız), aynı yanlışlar `bilge=false` olunca daha az yıldız verir; Bilge turunun ustalığa işlendiği (`n` arttığı) doğrulanır.
+- [x] **Step 2: Çalıştır → FAIL.**
+- [x] **Step 3: Uygula.**
+- [x] **Step 4: İlgili test dosyaları → PASS.**
+- [x] **Step 5: Commit** — `feat(bilge): kayıt alanları, günlük sınır ve yıldızdan muafiyet`
 
 ---
 
@@ -121,11 +121,11 @@
   - `func set_trial(on: bool) -> void` — açılınca figür köşeden ekranın sol orta bölgesine (oyun alanının sol kenar boşluğu: x 24–300, dikey ortası 540) kayar, yanında `BilgeBoard` belirir, poz `thinking` olur; kapanınca köşeye döner ve tahta kalkar. Hareket azaltılmışsa anında. `func is_trial() -> bool`.
   - Konum sabitleri `bilge_corner.gd` içinde; tahta 1920×1080 tabanda en çok 220×160 px.
 
-- [ ] **Step 1: Testler** — yalancı şablon (`MiniGame` alt sınıfı, tek doğru düğmeli) ile: `bilge_mode` iken doğru cevapta `finished` kendiliğinden gelmez ve `last_praise_id == ""`; `bilge_finish()` iki kez çağrılınca `finished` bir kez gelir; `bilge_mode` kapalıyken davranış eskisi gibi (övgü + `finished`); `_bilge_mark` işareti eklenmiş ve dokunmayı yutmuyor; `BilgeCorner.set_trial(true)` sonrası `is_trial()` true, tahta görünür, `set_trial(false)` sonrası tahta yok; hareket azaltılmışken `set_trial` aynı karede son konuma geçer.
-- [ ] **Step 2: Çalıştır → FAIL.**
-- [ ] **Step 3: Uygula.**
-- [ ] **Step 4: Test → PASS; ayrıca `-gselect=test_mini_game` (varsa) ve bütün `tests/integration/test_*template*` dosyaları değişmeden PASS.**
-- [ ] **Step 5: Commit** — `feat(bilge): şablon kancaları, Bilge işareti ve deneme tahtası`
+- [x] **Step 1: Testler** — yalancı şablon (`MiniGame` alt sınıfı, tek doğru düğmeli) ile: `bilge_mode` iken doğru cevapta `finished` kendiliğinden gelmez ve `last_praise_id == ""`; `bilge_finish()` iki kez çağrılınca `finished` bir kez gelir; `bilge_mode` kapalıyken davranış eskisi gibi (övgü + `finished`); `_bilge_mark` işareti eklenmiş ve dokunmayı yutmuyor; `BilgeCorner.set_trial(true)` sonrası `is_trial()` true, tahta görünür, `set_trial(false)` sonrası tahta yok; hareket azaltılmışken `set_trial` aynı karede son konuma geçer.
+- [x] **Step 2: Çalıştır → FAIL.**
+- [x] **Step 3: Uygula.**
+- [x] **Step 4: Test → PASS; ayrıca `-gselect=test_mini_game` (varsa) ve bütün `tests/integration/test_*template*` dosyaları değişmeden PASS.**
+- [x] **Step 5: Commit** — `feat(bilge): şablon kancaları, Bilge işareti ve deneme tahtası`
 
 ---
 
@@ -147,11 +147,11 @@
   - `bilge_explain()`: toplama/çıkarma ve küçük sayılarda (`MODEL_MAX`) somut model (`_show_model`) gösterilir; diğerlerinde boş döner.
 - Bilge'nin işaretlediği seçeneğe çocuk dokunursa bu normal bir yanlış cevaptır (`_submit_answer(false)`); işaret yerinde kalır.
 
-- [ ] **Step 1: Testler** — her şablon için: Bilge kipinde `bilge_propose` sonrası işaretli seçenek beklenen hata değeri (ör. 7 nesne + seçenekler [6,7,8] → 6; `27+15` → 32 balonu), `attempts == 0`, `answered` yayılmamış; doğru seçeneğe dokunulunca `finished` gelmez, `bilge_explain` sonra `bilge_finish` ile gelir; işaretli seçeneğe dokunmak `answered(false)` yayar; tahmin kipindeki `count_choose` için `supports_bilge() == false`; hareket azaltılmışken `bilge_propose` 3 sn içinde biter.
-- [ ] **Step 2: Çalıştır → FAIL.**
-- [ ] **Step 3: Uygula.**
-- [ ] **Step 4: Bu test ve şablonların mevcut test dosyaları → PASS.**
-- [ ] **Step 5: Commit** — `feat(bilge): say-seç ve balon şablonlarında Bilge'nin denemesi`
+- [x] **Step 1: Testler** — her şablon için: Bilge kipinde `bilge_propose` sonrası işaretli seçenek beklenen hata değeri (ör. 7 nesne + seçenekler [6,7,8] → 6; `27+15` → 32 balonu), `attempts == 0`, `answered` yayılmamış; doğru seçeneğe dokunulunca `finished` gelmez, `bilge_explain` sonra `bilge_finish` ile gelir; işaretli seçeneğe dokunmak `answered(false)` yayar; tahmin kipindeki `count_choose` için `supports_bilge() == false`; hareket azaltılmışken `bilge_propose` 3 sn içinde biter.
+- [x] **Step 2: Çalıştır → FAIL.**
+- [x] **Step 3: Uygula.**
+- [x] **Step 4: Bu test ve şablonların mevcut test dosyaları → PASS.**
+- [x] **Step 5: Commit** — `feat(bilge): say-seç ve balon şablonlarında Bilge'nin denemesi`
 
 ---
 
@@ -173,11 +173,11 @@
   - Çocuk o öğeyi doğru kutuya bırakınca tur biter (Bilge kipinde `finished` runner'ı bekler); başka yanlış kutuya bırakırsa normal yanlıştır, öğe bırakıldığı yerden değil Bilge'nin kutusundan sürüklenmeye devam edebilir ya da tepsiye döner (uygulayıcı mevcut geri sekme davranışına en yakın olanı seçer ve testte sabitler).
   - `bilge_explain()`: öğe ve kutusu parlar (`_glow`), kutunun etiket sesi okunur.
 
-- [ ] **Step 1: Testler** — compare `3 < 5` → işaret `>` kartında; `=` → `>`; missing doğru 7 seçenekler [6,7,9] → 6; place doğru çentik 0 → işaret 1. çentikte; sort_bins 4 öğe 2 kutu: `bilge_propose` sonrası 3 öğe doğru kutuda, `open_items()` tek öğe ve görünümü yanlış kutunun içinde; o öğeyi doğru kutuya bırakmak (`_debug_drop`) doğru cevap; `attempts` öneri sırasında 0; `scale/estimate` için `supports_bilge() == false`.
-- [ ] **Step 2: Çalıştır → FAIL.**
-- [ ] **Step 3: Uygula.**
-- [ ] **Step 4: Bu test ve şablonların mevcut test dosyaları → PASS.**
-- [ ] **Step 5: Commit** — `feat(bilge): terazi, sayı doğrusu ve kutulara ayırmada Bilge'nin denemesi`
+- [x] **Step 1: Testler** — compare `3 < 5` → işaret `>` kartında; `=` → `>`; missing doğru 7 seçenekler [6,7,9] → 6; place doğru çentik 0 → işaret 1. çentikte; sort_bins 4 öğe 2 kutu: `bilge_propose` sonrası 3 öğe doğru kutuda, `open_items()` tek öğe ve görünümü yanlış kutunun içinde; o öğeyi doğru kutuya bırakmak (`_debug_drop`) doğru cevap; `attempts` öneri sırasında 0; `scale/estimate` için `supports_bilge() == false`.
+- [x] **Step 2: Çalıştır → FAIL.**
+- [x] **Step 3: Uygula.**
+- [x] **Step 4: Bu test ve şablonların mevcut test dosyaları → PASS.**
+- [x] **Step 5: Commit** — `feat(bilge): terazi, sayı doğrusu ve kutulara ayırmada Bilge'nin denemesi`
 
 ---
 
@@ -205,7 +205,7 @@
   6. `_on_finished`: sonuç `r.bilge = true`; ustalık normal işlenir.
   7. Ev düğmesi, süre dolması ve `_gen` değişimi her `await` sonrası `_stale` ile kontrol edilir; `set_trial(false)` çıkışta da çağrılır.
 
-- [ ] **Step 1: Testler** (yalancı anlatıcı ve `step_delay = 0`; fikstür: `tests/fixtures/bilge_lesson/` altında seçilen bir 2. sınıf matematik düğümü kimliğiyle 4 turlu küçük ders, son tur `count_choose`; ustalık kayıtları test içinde hazırlanır):
+- [x] **Step 1: Testler** (yalancı anlatıcı ve `step_delay = 0`; fikstür: `tests/fixtures/bilge_lesson/` altında seçilen bir 2. sınıf matematik düğümü kimliğiyle 4 turlu küçük ders, son tur `count_choose`; ustalık kayıtları test içinde hazırlanır):
   - koşullar sağlanınca son tur Bilge turu olur, satır sırası `ben_deneyeyim`, `sence`, (doğru) `hay_aksi.1`; sonuç `bilge == true`;
   - önceki turlardan birinde 2 yanlış varsa Bilge turu yok;
   - ayar kapalıyken yok; aynı gün 2 turdan sonra üçüncü durakta yok;
@@ -213,10 +213,10 @@
   - Bilge turunda 1 yanlış: "tekrar dene" satırı çalmaz, `birlikte_bakalim` çalar; 2 yanlış: kuyruk uzunluğu değişmez;
   - Bilge turunda yanlışlar olsa da durak 3 yıldız (diğer turlar hatasız);
   - Bilge hamlesi sırasında ev düğmesi: hata yok, `set_trial` kapalı, ustalık kaydedilir.
-- [ ] **Step 2: Çalıştır → FAIL.**
-- [ ] **Step 3: Uygula; `ContentValidator` içerik testleri PASS kalır.**
-- [ ] **Step 4: Bu test + `test_lesson_runner*` + `test_content*` → PASS.**
-- [ ] **Step 5: Commit** — `feat(bilge): derste Bilge'nin deneme turu akışı`
+- [x] **Step 2: Çalıştır → FAIL.**
+- [x] **Step 3: Uygula; `ContentValidator` içerik testleri PASS kalır.**
+- [x] **Step 4: Bu test + `test_lesson_runner*` + `test_content*` → PASS.**
+- [x] **Step 5: Commit** — `feat(bilge): derste Bilge'nin deneme turu akışı`
 
 ---
 
@@ -238,11 +238,11 @@
 - `WishBalloon`: kodla çizilmiş durgun düşünce balonu; içinde hedefin görseli (bölge simgesi / `ui` Ağaç Evi simgesi / yapının dokusu; yoksa yer tutucu), yazı yok; dokunma alanı ≥ `TOY_MIN_TARGET`. Haritada ve patikada `BilgeCorner` sol altta durur; balon onun üstündedir.
 - Davranış: sahnenin giriş satırı bittikten sonra `can_show` doğruysa balon belirir (sessiz). Çocuk balona ya da Bilge'ye dokununca istek satırı okunur (tekrar dokunuşta yine okunur; kendiliğinden tekrar yok). Çocuk isteği yaparsa (o bölgeye girer, Ağaç Evi'ne girer, o yapıya dokunur) Bilge bir kez `cheer` + `vo.bilge.istek.oldu` (bölge/Ağaç Evi için yeni sahnede değil, sahneden çıkarken değil: yalnızca patikadaki yapı dokunuşunda anında; bölge ve Ağaç Evi isteklerinde teşekkür yok, balon yalnızca kalkar). Balon sahneden çıkınca kalkar ve oturumda yeniden çıkmaz.
 
-- [ ] **Step 1: Testler** — `can_show` tablo testi; `pick_path` kurulmamış yapı asla dönmez, boş listede `{}`; `pick_map` gün 0/1/2'de farklı adaylar sırayla; haritaya girişte balon bir kez görünür, ikinci girişte görünmez; `BreakAdvisor.near_end(remaining)` doğruyken görünmez; balona dokunmak `vo.bilge.istek.*` okutur ve Bilge kendiliğinden hiçbir satır okumaz (5 sn bekle, yalancı anlatıcıda satır yok); patikada kurulmuş yapı yoksa balon yok; istenen yapıya dokununca `vo.bilge.istek.oldu` bir kez ve balon kalkar; balon `Label` içermez.
-- [ ] **Step 2: Çalıştır → FAIL.**
-- [ ] **Step 3: Uygula.**
-- [ ] **Step 4: Bu testler + `test_world_map*` + `test_region*` → PASS.**
-- [ ] **Step 5: Commit** — `feat(bilge): haritada ve patikada Bilge'nin küçük istekleri`
+- [x] **Step 1: Testler** — `can_show` tablo testi; `pick_path` kurulmamış yapı asla dönmez, boş listede `{}`; `pick_map` gün 0/1/2'de farklı adaylar sırayla; haritaya girişte balon bir kez görünür, ikinci girişte görünmez; `BreakAdvisor.near_end(remaining)` doğruyken görünmez; balona dokunmak `vo.bilge.istek.*` okutur ve Bilge kendiliğinden hiçbir satır okumaz (5 sn bekle, yalancı anlatıcıda satır yok); patikada kurulmuş yapı yoksa balon yok; istenen yapıya dokununca `vo.bilge.istek.oldu` bir kez ve balon kalkar; balon `Label` içermez.
+- [x] **Step 2: Çalıştır → FAIL.**
+- [x] **Step 3: Uygula.**
+- [x] **Step 4: Bu testler + `test_world_map*` + `test_region*` → PASS.**
+- [x] **Step 5: Commit** — `feat(bilge): haritada ve patikada Bilge'nin küçük istekleri`
 
 ---
 
@@ -260,8 +260,8 @@
 - QA: "Motivasyon M3" bölümü: Bilge turu görme yolu (2. sınıf profil, seçilen duraklardan biri, önceki turlar hatasız), yanlış düzeltme, ayar kapalı, günlük 2 sınırı, hareketi azalt, balon bir kez, balonun sessizliği.
 - Ekran görüntüleri: `19_bilge_trial` (deneme tahtası ve işaret), `20_wish_balloon_map`.
 
-- [ ] **Step 1: Önce test** — ayar görünürlüğü (yalnızca 1. sınıf profiller varken gizli, 2. sınıf eklenince görünür), aç/kapa kaydı; yasak taraması.
-- [ ] **Step 2: Çalıştır → FAIL.**
-- [ ] **Step 3: Uygula, belgeleri yaz, ekran görüntülerini al ve bak.**
-- [ ] **Step 4: Tam test paketi** — `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit` → hepsi PASS, uyarı yok. `godot --headless --path . -s res://tools/missing_assets.gd` yeni satırları eksik ses olarak listeler (beklenen).
-- [ ] **Step 5: Commit** — `feat(bilge): veli ayarı, yasak taraması, 105 partisi ve QA`
+- [x] **Step 1: Önce test** — ayar görünürlüğü (yalnızca 1. sınıf profiller varken gizli, 2. sınıf eklenince görünür), aç/kapa kaydı; yasak taraması.
+- [x] **Step 2: Çalıştır → FAIL.**
+- [x] **Step 3: Uygula, belgeleri yaz, ekran görüntülerini al ve bak.**
+- [x] **Step 4: Tam test paketi** — `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit` → hepsi PASS, uyarı yok. `godot --headless --path . -s res://tools/missing_assets.gd` yeni satırları eksik ses olarak listeler (beklenen).
+- [x] **Step 5: Commit** — `feat(bilge): veli ayarı, yasak taraması, 105 partisi ve QA`

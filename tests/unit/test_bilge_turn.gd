@@ -172,6 +172,11 @@ func test_arith_mistake_subtraction_borrow() -> void:
 	assert_eq(BilgeTurn.arith_mistake(42, "-", 15, 27, [27, 33, 37] as Array[int]), 33)
 	assert_eq(BilgeTurn.arith_mistake(48, "-", 15, 33, [32, 33, 40] as Array[int]), 32, "onluk bozma yok: near")
 
+func test_arith_mistake_every_column() -> void:
+	assert_eq(BilgeTurn.arith_mistake(608, "-", 259, 349, [349, 451, 359] as Array[int]), 451, "her basamakta küçük-büyük")
+	assert_eq(BilgeTurn.arith_mistake(58, "+", 67, 125, [15, 125, 135] as Array[int]), 15, "her basamakta eldesiz")
+	assert_eq(BilgeTurn.arith_mistake(58, "+", 67, 125, [124, 125, 135] as Array[int]), 124, "aday seçenekte yok: near")
+
 func test_arith_mistake_multiplication_and_division() -> void:
 	assert_eq(BilgeTurn.arith_mistake(4, "×", 3, 12, [8, 12, 16] as Array[int]), 8)
 	assert_eq(BilgeTurn.arith_mistake(4, "×", 3, 12, [11, 12, 16] as Array[int]), 11, "aday seçenekte yok")

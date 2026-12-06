@@ -125,16 +125,32 @@ static func arith_mistake(a: int, op: String, b: int, answer: int, choices: Arra
 	var cand: int = answer
 	match op:
 		"+":
-			if a % 10 + b % 10 >= 10:
-				cand = answer - 10
+			# Her basamakta eldeyi unutmak: basamak basamak toplam, mod 10.
+			cand = _column_wise(a, b, true)
 		"-":
-			if a % 10 < b % 10:
-				cand = (floori(a / 10.0) - floori(b / 10.0)) * 10 + absi(a % 10 - b % 10)
+			# Her basamakta küçük rakamı büyükten çıkarmak (onluk bozmayı unutmak).
+			cand = _column_wise(a, b, false)
 		"×":
 			cand = (b - 1) * a
 	if cand != answer and choices.has(cand):
 		return cand
 	return near_mistake(answer, choices)
+
+## Basamak basamak işlem: toplamada eldesiz (mod 10), çıkarmada küçük rakamı büyükten çıkarma.
+static func _column_wise(a: int, b: int, add: bool) -> int:
+	var result: int = 0
+	var place: int = 1
+	var x: int = a
+	var y: int = b
+	while x > 0 or y > 0:
+		var dx: int = x % 10
+		var dy: int = y % 10
+		var d: int = (dx + dy) % 10 if add else absi(dx - dy)
+		result += d * place
+		place *= 10
+		x = floori(x / 10.0)
+		y = floori(y / 10.0)
+	return result
 
 ## Karşılaştırma işaretini ters (ya da eşitte ">") söyler.
 static func relation_mistake(correct: String) -> String:

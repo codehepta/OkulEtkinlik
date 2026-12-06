@@ -231,8 +231,8 @@ func _place(item: int, animate: bool = true) -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if item == _bilge_item and is_instance_valid(_bilge_mark_view):
 		# Çocuk düzeltti: Bilge'nin işareti doğru kutuda kalmasın.
-		v.remove_child(_bilge_mark_view)
-		_bilge_mark_view.queue_free()
+		# Anında serbest bırak: ağaçta kalmadığı için kuyrukta yetim düğüm bırakmaz.
+		_bilge_mark_view.free()
 		_bilge_mark_view = null
 	_shrink_to(v, _slot_pos(bin, slot), animate)
 
