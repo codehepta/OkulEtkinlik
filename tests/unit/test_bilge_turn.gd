@@ -128,7 +128,8 @@ func test_round_ready_last_two_must_be_clean() -> void:
 func test_round_ready_records() -> void:
 	var two: Array[RoundResult] = [_rr(), _rr()]
 	assert_false(BilgeTurn.round_ready(two, [] as Array[Dictionary]))
-	assert_false(BilgeTurn.round_ready(two, [{"mastery": 0.95, "n": 3, "adj": 1}] as Array[Dictionary]), "n < 4")
+	assert_false(BilgeTurn.round_ready(two, [{"mastery": 0.95, "n": 2, "adj": 1}] as Array[Dictionary]), "n < 3")
+	assert_true(BilgeTurn.round_ready(two, [{"mastery": 0.95, "n": 3, "adj": 1}] as Array[Dictionary]), "n = 3 yeter")
 	assert_false(BilgeTurn.round_ready(two, [{"mastery": 0.3, "n": 6, "adj": 0}] as Array[Dictionary]), "düşük ustalık")
 	assert_false(BilgeTurn.round_ready(two, [
 		{"mastery": 0.95, "n": 6, "adj": 1}, {"mastery": 0.3, "n": 6, "adj": 0}] as Array[Dictionary]), "her kayıt")

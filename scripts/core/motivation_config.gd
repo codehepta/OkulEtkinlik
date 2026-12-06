@@ -82,8 +82,9 @@ const BILGE_MIN_ROUNDS: int = 4
 const BILGE_MIN_INDEX: int = 2
 
 ## Bilge turu için her çıktı kaydında en az ustalık tahmini ve oynanan tur sayısı.
+## n eşiği zorluk artışının en az tur sayısıyla aynıdır (AdaptiveConfig.MIN_ROUNDS_UP = 3; S14, B).
 const BILGE_MASTERY_AT: float = 0.9
-const BILGE_MASTERY_N: int = 4
+const BILGE_MASTERY_N: int = 3
 
 ## Durakların kimlik özetine göre her MOD'dan biri seçilir (rastgelelik yok).
 const BILGE_SELECT_MOD: int = 3
