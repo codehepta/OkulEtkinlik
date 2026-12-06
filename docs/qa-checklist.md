@@ -446,15 +446,18 @@ Otomatik denetimler her PR'da çalışır: dokunma hedefleri bütün ekranlarda 
 
 ## Motivasyon M2a — ada yapıları pilotu (Emrah, cihazda)
 Önkoşul: 1. sınıf profili, Türkçe. Bütün görseller gelmediyse yer tutucular görünür; adımlar yine geçerlidir.
-1. **İnşa:** Türkçe ünite 1'in ilk bölümünü bitir (u01'in 3. durağı). Sonuç ekranından patikaya dönünce kamera boş aralığa kayar, "Burada bir şey yapalım! Dokun, birlikte kuralım." söylenir, yapı inşaya hazır belirir.
+1. **İnşa:** Türkçe ünite 1'in ilk bölümünü bitir (u01'in 3. durağı). Sonuç ekranından patikaya dönünce kamera boş aralığa kayar, "Burada bir şey yapalım! Dokun, birlikte kuralım." söylenir. İlk dokunuştan önce aralıkta yalnızca yapım alanı görünür; yapının kendisi (silüeti bile) görünmez.
 2. **Üç dokunuş:** Yapıya üç kez dokun: her dokunuşta yapı biraz daha belirir, üçüncüde biter. Bilge yapının adını ve "ne işe yarar" cümlesini söyler, kamera açık durağa döner. Çok hızlı dokunuşlar (0,25 sn'den sık) sayılmaz.
 3. **Dokunmadan bekle:** Başka bir bölümün inşasında hiç dokunma: yapı kendiliğinden kurulur ve tamamlanır.
 4. **Hareketi azalt:** Ayarlarda "Hareketi azalt" açıkken inşa 1 dokunuşta biter; toz ve kayma animasyonu yok, yapı yine görünür.
 5. **Oyuncak döngüsü:** Kurulmuş bir yapıya dokun: yapıya göre sallanma, parıltı, dönme ya da ses oynar. Aynı yapıya art arda dokununca döngü sırayla ilerler. Rüzgârgülünün kanatları döner; hareket azaltılınca dönmez.
-6. **Bayrak direği:** Dokununca oyuncak hareketi yok, Bilge'nin saygılı satırı ve kurulumda kayma/dokunma olmadan yavaşça beliren yapı. Bayrak doğru oranda ve doğru renkte.
+6. **Bayrak direği:** Kurulumda dokunma yok: kamera aralığa kayarken bayrak direği yavaşça belirir, kutlama sesi yok, ardından Bilge'nin saygılı satırı. Kurulduktan sonra dokununca oyuncak hareketi yok. Bayrak direğin tepesinde, doğru oranda ve doğru renkte.
 7. **Yapım alanı:** Yalnızca o anki bölümün aralığında görünür; gelecekteki bölümlerde yok. Süre ön uyarısı ("Önce bu durak, sonra dinleniyoruz") geldikten sonra patikaya girince alan görünmez. Alana dokununca "Burada bir şey yapılacak." söylenir.
 8. **Ağaç Evi'nde sayaç yok:** Rafta "x/y" ya da "kaç yıldız kaldı" yazısı yok; kilitli yuva yok.
 9. **Boş Ağaç Evi:** Hiç süsü olmayan profilde Bilge "Burası bizim ağaç evimiz. Sessiz ve sakin bir yer." der; yıldızdan söz edilmez.
 10. **Yeni süs:** Yeni açılan süs rafın en başında, yıldız rozetiyle görünür. Rozet bir kez görünür; Ağaç Evi'ni kapatıp açınca kalkar.
 11. **Dokunma ve sürükleme:** Rafta bir süse dokununca oyuncak oynar; parmağı sürükleyince süs odaya taşınır (dokunma sürüklemeyle karışmaz). Telefonda dokunmatik sürükleme de çalışır (fare değil, gerçek parmak). Raf yatay kaydırılabilir; süse basılı tutup kaydırma takılı kalmaz.
 12. **Eski kayıt:** Güncellemeden önceki profille aç: odaya yerleştirdiğin süsler yerinde. Eskiden bitmiş bölümlerin yapıları patikada hazır görünür (inşa seli yok).
+13. **İnşa sırasında ev düğmesi:** Bir inşa sürerken (dokunuşlar bitmeden) sağ üstteki ev düğmesine bas: harita açılır. Aynı derse yeniden girince o inşa baştan yeniden oynar; yapı kaybolmaz.
+14. **Bölüm sonunda yumuşak kapanış:** Süre ön uyarısından sonra bir bölümün son durağını bitir; oturum sonu ekranı gelir. Ertesi girişte (süre yeniden varken) patikaya girince o bölümün inşası oynar.
+15. **Türkçe'nin son bölümü:** Türkçe'nin son bölümünü bitirip patikaya dön: kamera patikanın başından sona hızla süpürmez; son duraklar ve aralık yakında görünür, inşa oradan başlar.
