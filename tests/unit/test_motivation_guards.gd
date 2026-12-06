@@ -81,3 +81,53 @@ func test_no_streak_or_countdown_in_code() -> void:
 			var m: RegExMatch = re.search(FileAccess.get_file_as_string(file))
 			assert_null(m, "%s: yasak tanımlayıcı %s" % [file, m.get_string() if m != null else ""])
 	assert_gt(scanned, 10, "kod dosyaları taranmalı")
+
+func test_bilge_voice_lines_have_no_tomorrow_or_pressure() -> void:
+	var data: Dictionary = _load_json(VOICE_PATH)
+	var checked: int = 0
+	for key: String in data:
+		if key.begins_with("vo.bilge."):
+			checked += 1
+			var text: String = _text_of(data[key]).to_lower()
+			assert_false(_has_guilt_phrase(text), "%s: suçluluk dili yasak" % key)
+			assert_false(text.contains("yarın"), "%s: 'yarın' yasak" % key)
+			for phrase: String in PRESSURE_PHRASES:
+				assert_false(text.contains(phrase), "%s: '%s' yasak" % [key, phrase])
+	assert_gt(checked, 9, "vo.bilge.* satırları bulunmalı (deneme 6 + istek 4)")
+
+func test_bilge_trial_and_wish_lines_all_in_voice_json() -> void:
+	var data: Dictionary = _load_json(VOICE_PATH)
+	var trial: int = 0
+	var wish: int = 0
+	for key: String in data:
+		if key.begins_with("vo.bilge.deneme."):
+			trial += 1
+		elif key.begins_with("vo.bilge.istek."):
+			wish += 1
+	assert_eq(trial, 6, "vo.bilge.deneme.* 6 satır")
+	assert_eq(wish, 4, "vo.bilge.istek.* 4 satır")
+
+## Bilge'nin isteği yalnızca var olan ya da kurulmuş şeyi anar; gelecekteki yapı göstermez.
+func test_bilge_wish_code_never_points_to_future_structures() -> void:
+	var src: String = FileAccess.get_file_as_string("res://scripts/core/bilge_wish.gd")
+	assert_ne(src, "", "bilge_wish.gd okunmalı")
+	var code_only: String = ""
+	for line: String in src.split("\n"):
+		if not line.strip_edges().begins_with("##") and not line.strip_edges().begins_with("#"):
+			code_only += line + "\n"
+	for word: String in ["gelecek", "yakında", "yapılacak", "next_structure", "upcoming", "locked_structure", "unbuilt"]:
+		assert_false(code_only.to_lower().contains(word), "bilge_wish.gd: '%s' yasak" % word)
+
+func test_bilge_wish_voice_lines_do_not_name_future_things() -> void:
+	var data: Dictionary = _load_json(VOICE_PATH)
+	for key: String in data:
+		if key.begins_with("vo.bilge.istek."):
+			var text: String = _text_of(data[key]).to_lower()
+			for word: String in ["gelecek", "yakında", "yapılacak", "sonra", "yarın"]:
+				assert_false(text.contains(word), "%s: '%s' yasak" % [key, word])
+
+func test_new_bilge_strings_exist_and_have_no_pressure() -> void:
+	var data: Dictionary = _load_json(STRINGS_PATH)
+	for key: String in ["parent.bilge_turns", "parent.bilge_turns_desc"]:
+		assert_true(data.has(key), key + " strings.tr.json'da olmalı")
+		assert_false(_has_guilt_phrase(str(data.get(key, ""))), key)

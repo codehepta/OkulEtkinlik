@@ -158,6 +158,13 @@ Hiçbir özellik oturumu uzatmak için tasarlanmaz. Yalnızca oturumu uzattığ�
 - **Görsel:** Mevcut pozlar kullanılır (`thinking`, `surprised`, `cheer`). Tahta kodla çizilir.
 - **Dayanak:** Protégé etkisi (Chase ve ark. 2009) 5. ve 8. sınıfta bulundu. 6–9 yaşa taşınması bir varsayımdır ve pilotta gözlemle sınanır.
 
+**Uygulama notu (M3, 2026-12-06).** B1 ve B2 şu kararlarla uygulandı:
+- **Bilge turu durağın "son uygun" turudur.** "Son turda" ifadesi, durağın indeksi ≥ 2 olan son uygun turu diye uygulandı. Gerekçe, içerik sayımı: ders içeriğinde son turu Bilge turuna uygun yalnızca 11 durak var ve 2. sınıftaki seçilen duraklardan hiçbiri bunlar arasında değil; kesin "son tur" kuralı 2. sınıfta pilotu hiç çalıştırmazdı. Seçilen duraklar (`fnv1a(durak kimliği) % 3 == 0`) 7 tanedir: 2. sınıfta 2, 3. sınıfta 5. Kapsam dışı: tahmin kipindeki turlar ve yeniden sorulan turlar. Gözlemde "mutlaka son tur olsun" istenirse tek satırlık değişiklik (`bilge_index`) yeter.
+- **`sort_bins` süzgeci.** Yalnızca Fen Bilimleri'nin madde hâli (katı, sıvı, gaz) kutuları Bilge turu olabilir; diğer sınıflama turlarında Bilge yanılmaz.
+- **Yanlış düzeltme.** Bilge turunda çocuğun ilk yanlışında "Birlikte bakalım." ve ilk ipucu gelir; `sfx.wrong` ve "tekrar dene" çalmaz. İkinci yanlışta çözüm gösterilir, tur yeniden sıraya girmez. "Birlikte bakalım." satırının ardından `vo.genel.cozum` ("Gel, birlikte bakalım…") çalar; sözcükler tekrar eder, öğretmen gözden geçirmesine bırakıldı (105. parti). `RoundResult.bilge` yıldız sayımına girmez. Teşekkür satırı günlük sayıya göre `hay_aksi.1..3` arasında döner (rastgelelik yok). Günde en çok 2 kez.
+- **Ayar cihaz geneldir.** `settings.bilge_turns_enabled` profile değil cihaza bağlıdır (spec "veli panelinde aç/kapa" diyor, çocuk başına ayrım istemiyor); Ayarlar sekmesinde yalnızca en az bir profil 2. ya da 3. sınıfsa görünür. Çocuk başına istenirse alan profile taşınır.
+- **B2 hedefleri.** Balon yalnızca haritada ve ders patikasında, oturum başına en çok bir kez (`AppState.wish_shown`) görünür. Bilge figürü yalnızca balonla birlikte belirir (boşta sessiz bir figür yok). Haritada hedefler bölgeler ve Ağaç Evi'dir. Patikada hedef yalnızca kurulmuş, saygı gerektirmeyen (bayrak direği değil) yapı oyuncağıdır; gelecekteki yapı hiçbir zaman gösterilmez. Teşekkür ("Ne güzel oldu!") yalnızca patikada yapı oyuncağına dokunulunca çalar, ardından Bilge çekilir. Balonda ve tahtada yazı yoktur; çocuk dokunmadıkça Bilge konuşmaz.
+
 **B2 — Bilge'nin küçük istekleri** [PSY-M-01, OYN-02, VEL-05, UX-07]
 - Haritada ve patikada Bilge ara sıra sözsüz bir düşünce balonuyla **hemen yapılabilecek** bir şey ister. Örnekler:
   - "Feneri yaksana" (tamamlanmış bir yapı).

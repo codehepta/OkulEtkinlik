@@ -774,3 +774,48 @@ func test_child_minutes_empty_for_single_profile() -> void:
 
 func test_fen_subject_full_name() -> void:
 	assert_eq(Strings.t("subject.fen"), "Fen Bilimleri")
+
+# --- Bilge'nin deneme turları ayarı ---
+
+func _bilge_toggle(panel: Node) -> CheckButton:
+	return panel.find_child("Toggle_bilge_turns_enabled", true, false) as CheckButton
+
+func test_bilge_turns_toggle_hidden_with_only_grade1_profiles() -> void:
+	_login(1)
+	var panel: Node = _open_panel()
+	panel.select_tab("sound")
+	assert_null(_bilge_toggle(panel), "yalnızca 1. sınıf profiller varken gizli")
+
+func test_bilge_turns_toggle_visible_when_a_grade2_profile_exists() -> void:
+	_login(1)
+	_progress.create_profile("avatar.kedi", "B", 2)
+	var panel: Node = _open_panel()
+	panel.select_tab("sound")
+	var cb: CheckButton = _bilge_toggle(panel)
+	assert_not_null(cb, "2. sınıf profil varken görünür")
+	if cb != null:
+		assert_true(cb.button_pressed, "varsayılan açık")
+		assert_eq(cb.text, Strings.t("parent.bilge_turns"))
+
+func test_bilge_turns_toggle_saved_both_ways() -> void:
+	_login(3)
+	var panel: Node = _open_panel()
+	panel.select_tab("sound")
+	var cb: CheckButton = _bilge_toggle(panel)
+	assert_not_null(cb)
+	if cb == null:
+		return
+	cb.button_pressed = false
+	assert_false(bool(_save.data["settings"]["bilge_turns_enabled"]))
+	cb.button_pressed = true
+	assert_true(bool(_save.data["settings"]["bilge_turns_enabled"]))
+
+func test_bilge_turns_description_is_one_sentence_under_toggle() -> void:
+	_login(2)
+	var panel: Node = _open_panel()
+	panel.select_tab("sound")
+	var found: bool = false
+	for n: Node in (panel as Control).find_children("*", "Label", true, false):
+		if (n as Label).text == Strings.t("parent.bilge_turns_desc"):
+			found = true
+	assert_true(found, "açıklama görünür")

@@ -854,6 +854,25 @@ func _build_sound(c: VBoxContainer) -> void:
 		cb.button_pressed = bool(_settings().get(key, false))
 		cb.toggled.connect(func(on: bool) -> void: set_toggle(key, on))
 		card.add_child(cb)
+	if _any_profile_grade_at_least(2):
+		var bcb: CheckButton = CheckButton.new()
+		bcb.name = "Toggle_bilge_turns_enabled"
+		bcb.text = Strings.t("parent.bilge_turns")
+		bcb.add_theme_font_size_override("font_size", FONT_BODY)
+		bcb.custom_minimum_size = Vector2(VOLUME_LABEL_W + GAP + SLIDER_W, MIN_TOUCH)
+		bcb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		bcb.focus_mode = Control.FOCUS_NONE
+		bcb.button_pressed = bool(_settings().get("bilge_turns_enabled", true))
+		bcb.toggled.connect(func(on: bool) -> void: set_toggle("bilge_turns_enabled", on))
+		card.add_child(bcb)
+		card.add_child(_wrap_label(Strings.t("parent.bilge_turns_desc"), FONT_SMALL))
+
+## Bilge'nin deneme turları yalnızca 2. ve 3. sınıfta olur; ayar o zaman gösterilir.
+func _any_profile_grade_at_least(grade: int) -> bool:
+	for p: Dictionary in app.progress.profiles():
+		if int(p.get("grade", 0)) >= grade:
+			return true
+	return false
 
 func _build_profile(c: VBoxContainer) -> void:
 	var row: HBoxContainer = HBoxContainer.new()

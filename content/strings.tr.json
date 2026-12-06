@@ -207,6 +207,8 @@
 	"parent.volume_sfx": "Efekt sesi",
 	"parent.show_text_g1": "Altyazıyı her zaman göster (1. sınıf dahil)",
 	"parent.reduce_motion": "Hareketi azalt",
+	"parent.bilge_turns": "Bilge'nin deneme turları",
+	"parent.bilge_turns_desc": "2. ve 3. sınıfta Matematik ve Fen Bilimleri duraklarında Bilge ara sıra bir soruyu dener ve yanılır; çocuk doğrusunu gösterir.",
 	"parent.grade": "Sınıf",
 	"parent.grade_n": "{n}. sınıf",
 	"parent.delete_profile": "Profili sil",

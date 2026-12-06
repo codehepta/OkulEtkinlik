@@ -461,3 +461,16 @@ Otomatik denetimler her PR'da çalışır: dokunma hedefleri bütün ekranlarda 
 13. **İnşa sırasında ev düğmesi:** Bir inşa sürerken (dokunuşlar bitmeden) sağ üstteki ev düğmesine bas: harita açılır. Aynı derse yeniden girince o inşa baştan yeniden oynar; yapı kaybolmaz.
 14. **Bölüm sonunda yumuşak kapanış:** Süre ön uyarısından sonra bir bölümün son durağını bitir; oturum sonu ekranı gelir. Ertesi girişte (süre yeniden varken) patikaya girince o bölümün inşası oynar.
 15. **Türkçe'nin son bölümü:** Türkçe'nin son bölümünü bitirip patikaya dön: kamera patikanın başından sona hızla süpürmez; son duraklar ve aralık yakında görünür, inşa oradan başlar.
+
+## Motivasyon M3 — Bilge'nin deneme turları ve istekleri (Emrah, cihazda)
+Önkoşul: 2. sınıf profili, Türkçe. Ayarlarda "Bilge'nin deneme turları" açık.
+1. **Bilge turunu görme:** 2. sınıf Matematik ünite 3'te seçilen duraklardan birini aç (ör. `g2.matematik.u03.n03`). Önceki turları hatasız oyna (uygunluk için). Bilge turunda Bilge ortaya gelir, "Ben deneyeyim!" der, yanında tahta belirir ve cevabını yavaşça, yanlış verir; seçenekler o sırada kilitlidir. Anlatıcı "Sence Bilge doğru mu yaptı? Doğrusunu sen göster!" der.
+2. **Doğru düzeltme:** Doğru seçeneğe dokun: Bilge "Hay aksi, karıştırdım! Sağ ol!" benzeri bir teşekkür söyler (günlük sayıya göre üç satır sırayla döner), doğru cevap ipucuyla gösterilir. Bilge turu yıldızın yanlış sayısına girmez.
+3. **Yanlış düzeltme:** Bilge turunda yanlış seçeneğe dokun: "Birlikte bakalım." ve ilk ipucu gelir; yanlış sesi ve "tekrar dene" çalmaz. İkinci yanlışta çözüm gösterilir, tur yeniden sorulmaz. "Birlikte bakalım" sözcüklerinin çözüm satırında yeniden geçmesi çocuğa yadırgatıcı geliyor mu, not al (öğretmen gözden geçirmesi).
+4. **Fen Bilimleri:** 3. sınıf Fen Bilimleri'nde seçilen bir durakta madde hâli sınıflama (katı, sıvı, gaz) turunda Bilge yanlış kutuya koyar; çocuk doğru kutuyu gösterir.
+5. **Ayar kapalı:** Veli panelinde Ayarlar'da "Bilge'nin deneme turları"nı kapat (1. sınıf profilleri varken bu ayar görünmez; 2. ya da 3. sınıf profil ekleyince görünür). Aynı durağı yeniden aç: Bilge turu gelmez. Ayarı aç, tekrar gelir. Ayar cihaz geneli: farklı profile geçince de aynıdır.
+6. **Günlük 2 sınırı:** Aynı gün içinde Bilge turu olan üç farklı durak oyna: ilk ikisinde Bilge turu gelir, üçüncüde gelmez.
+7. **Hareketi azalt:** "Hareketi azalt" açıkken Bilge turu yine anlaşılır: Bilge'nin cevabı anında yerleşir, işaret ve tahta görünür, zıplama ve kaydırma animasyonu yoktur.
+8. **Balon bir kez:** Haritaya girince (ya da patikada) Bilge bir düşünce balonuyla görünür; balonda ve Bilge'nin yanında yazı yoktur. Balon oturum başına en çok bir kez çıkar: haritadan patikaya geçince ya da geri dönünce ikinci bir balon açılmaz. Uygulamayı yeniden başlatınca yeniden çıkabilir.
+9. **Balonun sessizliği:** Balona dokunmadıkça Bilge konuşmaz, isteğini tekrarlamaz; balon ders sırasında, süre ön uyarısından sonra ve oturum sonunda görünmez. Balona dokununca bölgeye ya da Ağaç Evi'ne gidilir; patikada balon, kurulmuş bir yapı oyuncağını gösterir, gelecekteki yapıyı hiç göstermez.
+10. **Teşekkür:** Patikada oyuncağa dokununca Bilge "Ne güzel oldu!" der ve çekilir. Haritada bölgeye gidince teşekkür satırı çalmaz.

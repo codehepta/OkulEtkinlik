@@ -148,6 +148,8 @@ func _run() -> void:
 	# --- Motivasyon M2a: ada yapıları (patika), inşa ortası, 30 süslü raf ---
 	await _landmark_shots(pid)
 	await _full_shelf_shot(pid)
+	# --- Motivasyon M3: Bilge'nin deneme turu ve haritadaki isteği ---
+	await _bilge_shots(pid)
 
 	# --- Ders ekranları: ek kareler (yanlış cevap + ipucu 1, kalabalık sayma, eşleşme ortası) ---
 	await _lesson_extras()
@@ -233,6 +235,65 @@ func _full_shelf_shot(pid: String) -> void:
 	_app.select_profile(pid)
 	await _show("tree_house", {})
 	await _shot("18_tree_house_full_shelf")
+
+## Bilge'nin deneme turu (2. sınıf, seçilen durak) ve haritada Bilge'nin sözsüz isteği.
+## Profil geçici olarak 2. sınıf yapılır; sonunda eski sınıfa ve oturum durumuna döner.
+func _bilge_shots(pid: String) -> void:
+	var progress: Node = root.get_node("Progress")
+	var node_id: String = "g2.matematik.u03.n03"
+	var node: Dictionary = root.get_node("ContentDB").node(node_id)
+	if node.is_empty():
+		print("ui_screenshots: %s bulunamadı; Bilge kareleri atlandı" % node_id)
+		return
+	var prof: Dictionary = _profile_of(pid)
+	var old_grade: int = int(prof["grade"])
+	progress.set_grade(pid, 2)
+	var today: int = int(root.get_node("Progress").clock.today())
+	for code: Variant in node.get("outcomes", []):
+		prof["outcomes"][str(code)] = {"mastery": 0.97, "box": 3, "due": today + 5, "n": 10, "adj": 0}
+	_app.select_profile(pid)
+	await _show("lesson", {"node_id": node_id})
+	# Önceki turları hatasız oyna; Bilge turunda Bilge'nin işareti belirince (deneme görünümü
+	# hâlâ açıkken: Bilge ortada, yanında tahta) görüntü alınır.
+	var trial: bool = false
+	for i: int in 12:
+		# Gerçek giriş sesi uzun sürebilir (sanal süre ölçeği yalnızca sessiz satırlara uygulanır).
+		var t0: int = Time.get_ticks_msec()
+		var g: Node = _runner_game()
+		while Time.get_ticks_msec() - t0 < 60000:
+			g = _runner_game()
+			if g != null and (bool(g.get("bilge_mode")) or bool(g.call("_can_input"))):
+				break
+			await process_frame
+		if g == null:
+			break
+		if bool(g.get("bilge_mode")):
+			var bilge: Node = _app.current_scene().get_node("Bilge")
+			while Time.get_ticks_msec() - t0 < 60000 and not (bool(bilge.call("is_trial")) and g.find_child("BilgeMark", true, false) != null):
+				await process_frame
+			await create_timer(0.45).timeout
+			trial = bool(bilge.call("is_trial"))
+			await _shot("19_bilge_trial")
+			break
+		await _frames(20)
+		g.call("_debug_choose", int(g.call("_debug_correct_index")))
+		await _frames(60)
+	if not trial:
+		print("ui_screenshots: Bilge turu oluşmadı; 19_bilge_trial atlandı")
+	# Haritada balon: oturum başına bir kez; bayrak sıfırlanır.
+	_app.wish_shown = false
+	await _show("world_map", {})
+	# Balon giriş satırı bitince belirir; gerçek ses uzun sürebilir.
+	var t1: int = Time.get_ticks_msec()
+	while _app.current_scene().call("wish_view") == null and Time.get_ticks_msec() - t1 < 60000:
+		await process_frame
+	await _frames(60)
+	if _app.current_scene().call("wish_view") == null:
+		print("ui_screenshots: balon belirmedi; 20_wish_balloon_map boş harita")
+	await _shot("20_wish_balloon_map")
+	progress.set_grade(pid, old_grade)
+	_app.select_profile(pid)
+	_app.wish_shown = false
 
 func _profile_of(pid: String) -> Dictionary:
 	for p: Variant in root.get_node("SaveService").data["profiles"]:
