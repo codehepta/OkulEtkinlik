@@ -309,14 +309,16 @@ func bilge_turn_allowed(profile_id: String, day: int) -> bool:
 	var rec: Variant = p.get("bilge_turns")
 	return BilgeTurn.under_daily_cap(rec if rec is Dictionary else {}, day)
 
-## Bir deneme turu yapıldığını kaydeder.
-func note_bilge_turn(profile_id: String, day: int) -> void:
+## Bir deneme turu yapıldığını kaydeder; o günkü yeni tur sayısını döner (bilinmeyen profil: 0).
+func note_bilge_turn(profile_id: String, day: int) -> int:
 	var p: Dictionary = _profile(profile_id)
 	if p.is_empty():
-		return
+		return 0
 	var rec: Variant = p.get("bilge_turns")
-	p["bilge_turns"] = BilgeTurn.noted(rec if rec is Dictionary else {}, day)
+	var noted: Dictionary = BilgeTurn.noted(rec if rec is Dictionary else {}, day)
+	p["bilge_turns"] = noted
 	save.save()
+	return int(noted.get("count", 0))
 
 # --- Ada yapıları ---
 

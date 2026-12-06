@@ -170,6 +170,15 @@ func test_bilge_turn_happens_and_result_is_bilge() -> void:
 	assert_eq(int(_done_summary.get("stars", 0)), 3)
 	assert_false(bool(_runner.get_node("Bilge").call("is_trial")), "deneme görünümü kapandı")
 
+func test_second_turn_of_day_uses_second_thanks_line() -> void:
+	_progress._profile(_pid)["bilge_turns"] = {"day": DAY, "count": 1}
+	var g: MiniGame = await _play_to_bilge_round()
+	await _until_child_turn(g)
+	assert_eq(int(_bilge_turns().get("count", 0)), 2, "sayaç 2'ye çıktı")
+	g.call("_debug_choose", _correct_index(g))
+	await _until_done()
+	assert_eq(_bilge_lines(), [BEN, SENCE, "vo.bilge.deneme.hay_aksi.2"] as Array[String])
+
 func test_explain_counts_after_thanks() -> void:
 	var g: MiniGame = await _play_to_bilge_round()
 	await _until_child_turn(g)

@@ -389,9 +389,9 @@ func _start_bilge_turn(game: MiniGame, round_voice: String, gen: int) -> void:
 	if _stale(gen) or _game != game:
 		return
 	var day: int = session_timer.effective_day()
-	progress.note_bilge_turn(_profile_id, day)
+	var turns_today: int = progress.note_bilge_turn(_profile_id, day)
 	# Satır sırası güne ve o günkü tur sayısına bağlıdır; rastgele değil.
-	_bilge_thanks = ((day + _bilge_turns_today(day) - 1) % BILGE_THANKS_COUNT) + 1
+	_bilge_thanks = ((day + turns_today - 1) % BILGE_THANKS_COUNT) + 1
 	_set_trial(true)
 	await _say(BILGE_LINE_TRY)
 	if _stale(gen) or _game != game:
@@ -407,16 +407,6 @@ func _start_bilge_turn(game: MiniGame, round_voice: String, gen: int) -> void:
 	if _stale(gen) or _game != game:
 		return
 	_release(game)
-
-## Profilin bugünkü Bilge turu sayısı (kayıt başka güne aitse 0).
-func _bilge_turns_today(day: int) -> int:
-	for p: Dictionary in progress.profiles():
-		if str(p.get("id", "")) != _profile_id:
-			continue
-		var rec: Variant = p.get("bilge_turns")
-		if rec is Dictionary and int((rec as Dictionary).get("day", -1)) == day:
-			return int((rec as Dictionary).get("count", 0))
-	return 0
 
 ## Bilge'nin deneme görünümü (köşedeki Bilge ortaya gelir, `thinking` pozunu tutar).
 func _set_trial(on: bool) -> void:

@@ -73,6 +73,13 @@ func test_note_saves_and_unknown_profile_safe() -> void:
 	_p.note_bilge_turn("yok", 100)
 	assert_false(_p.bilge_turn_allowed("yok", 100))
 
+func test_note_returns_new_count() -> void:
+	var id: String = _p.create_profile("a", "n", 1)
+	assert_eq(_p.note_bilge_turn(id, 100), 1)
+	assert_eq(_p.note_bilge_turn(id, 100), 2)
+	assert_eq(_p.note_bilge_turn(id, 101), 1, "yeni gün sayacı sıfırdan başlatır")
+	assert_eq(_p.note_bilge_turn("yok", 100), 0, "bilinmeyen profil 0 döner")
+
 func test_bilge_wrongs_do_not_cost_stars() -> void:
 	var id: String = _p.create_profile("a", "n", 1)
 	var out: Dictionary = _p.record_node(id, N1, _res([_rr(0), _rr(3, true), _rr(0)]))
