@@ -12,6 +12,14 @@ const BG_TOLERANCE: float = 0.10
 const SWAY_DEGREES: float = 4.0
 const SWAY_SECONDS: float = 0.45
 
+## Deneme görünümü (1920×1080 tabanı): figür oyun alanının sol kenar boşluğunda, dikey ortada.
+const TRIAL_LEFT: float = 24.0
+const TRIAL_CENTER_Y: float = 540.0
+const TRIAL_MOVE_S: float = 0.5
+const TRIAL_POSE: String = "thinking"
+const BOARD_GAP: float = 8.0
+const BOARD_SCRIPT: GDScript = preload("res://scenes/components/bilge_board.gd")
+
 static var _cutout: Texture2D = null
 
 var _figure: TextureRect
@@ -21,6 +29,10 @@ var _talking: bool = false
 var _pose: String = ""
 var _pose_gen: int = 0
 var _default_texture: Texture2D = null
+var _trial: bool = false
+var _saved_offsets: Array[float] = []
+var _move_tween: Tween = null
+var _board: Control = null
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -172,3 +184,79 @@ func current_pose() -> String:
 
 func _reduce_motion() -> bool:
 	return ClayStyle.reduce_motion()
+
+func is_trial() -> bool:
+	return _trial
+
+## Deneme görünümü: açılınca figür köşeden sol orta bölgeye kayar, yanında tahta belirir ve poz
+## tüm deneme boyunca `thinking` kalır; kapanınca köşeye döner, tahta kalkar, varsayılan doku gelir.
+## Hareket azaltılmışsa anında.
+func set_trial(on: bool) -> void:
+	if on == _trial or _figure == null:
+		return
+	_trial = on
+	if _move_tween != null and _move_tween.is_valid():
+		_move_tween.kill()
+	_move_tween = null
+	if on:
+		_saved_offsets = [offset_left, offset_top, offset_right, offset_bottom]
+		_hold_pose(TRIAL_POSE)
+		_add_board()
+		_move_to(_trial_offsets())
+	else:
+		_remove_board()
+		_pose_gen += 1
+		_pose = ""
+		_figure.texture = _default_texture
+		_move_to(_saved_offsets)
+
+func _trial_offsets() -> Array[float]:
+	var w: float = _saved_offsets[2] - _saved_offsets[0]
+	var h: float = _saved_offsets[3] - _saved_offsets[1]
+	var parent_h: float = 1080.0
+	var parent: Control = get_parent() as Control
+	if parent != null and parent.size.y > 0.0:
+		parent_h = parent.size.y
+	# Üst çıpa 1.0 (alt): ofset = mutlak y - üst boyutu; dikey orta TRIAL_CENTER_Y.
+	var top: float = TRIAL_CENTER_Y - h / 2.0 - parent_h * anchor_top
+	return [TRIAL_LEFT, top, TRIAL_LEFT + w, top + h]
+
+func _move_to(target: Array[float]) -> void:
+	if _reduce_motion() or not is_inside_tree():
+		offset_left = target[0]
+		offset_top = target[1]
+		offset_right = target[2]
+		offset_bottom = target[3]
+		return
+	_move_tween = create_tween().set_parallel(true)
+	var names: PackedStringArray = ["offset_left", "offset_top", "offset_right", "offset_bottom"]
+	for i: int in 4:
+		_move_tween.tween_property(self, names[i], target[i], TRIAL_MOVE_S) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+## Pozu süresiz tutar (geçici 1.2 sn pozu değil); doku yoksa mevcut kalır.
+func _hold_pose(pose: String) -> void:
+	var key: String = "char.bilge.%s" % pose
+	if not ResourceLoader.exists(AssetPaths.image_path(key)):
+		return
+	var tex: Texture2D = AssetRegistry.texture(key)
+	if tex == null:
+		return
+	_pose_gen += 1
+	_pose = pose
+	_figure.texture = tex
+
+func _add_board() -> void:
+	if _board != null:
+		return
+	_board = BOARD_SCRIPT.new()
+	_board.name = "BilgeBoard"
+	var w: float = _saved_offsets[2] - _saved_offsets[0]
+	_board.position = Vector2(w + BOARD_GAP, 0.0)
+	add_child(_board)
+
+func _remove_board() -> void:
+	if _board != null and is_instance_valid(_board):
+		remove_child(_board)
+		_board.queue_free()
+	_board = null
