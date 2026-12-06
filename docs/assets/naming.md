@@ -20,6 +20,7 @@ Oyun, asset dosyalarını **mantıksal anahtardan** otomatik olarak bulur. Dosya
 | `ui.` | `ui.star` | `assets/images/ui/star.png` |
 | `st.` | `st.matematik.elma` | `assets/images/stickers/matematik/elma.png` |
 | `decor.` | `decor.lamba` | `assets/images/decor/lamba.png` |
+| `landmark.` | `landmark.okul_cani` | `assets/images/landmarks/okul_cani.png` |
 | `vo.` | `vo.genel.aferin_1` | `assets/audio/voice/genel/aferin_1.ogg` |
 | `music.` | `music.sayi_ormani` | `assets/audio/music/sayi_ormani.ogg` |
 | `sfx.` | `sfx.correct` | `assets/audio/sfx/correct.ogg` |

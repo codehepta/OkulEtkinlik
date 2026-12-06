@@ -44,3 +44,23 @@ const SUGGESTED_LIMIT_G23: int = 20
 
 ## Veli kurulumunda seçilebilen günlük süreler (dk); 0 = Sınırsız, en sonda.
 const SETUP_LIMITS: Array[int] = [10, 15, 20, 30, 0]
+
+## Ada yapıları (patika): iki yapı arası boşluk (px).
+const LANDMARK_GAP_PX: int = 300
+
+## İnşa kipinde yapıyı tamamlayan dokunuş sayısı; hareket azaltılmışsa tek dokunuş.
+const BUILD_TAPS: int = 3
+const BUILD_TAPS_REDUCED: int = 1
+
+## Çocuk dokunmazsa inşa bu kadar sn sonra kendiliğinden biter.
+const BUILD_AUTO_S: float = 6.0
+
+## Kameranın yapıya kayma süresi (sn) ve avatarın bir sıçrama süresi (sn).
+const CAMERA_SLIDE_S: float = 1.0
+const AVATAR_HOP_S: float = 0.5
+
+## Oyuncak dokunma hedefinin en küçük kenarı (px).
+const TOY_MIN_TARGET: int = 128
+
+## Yapı efektlerinde saniyede en çok yanıp sönme (ışık hassasiyeti sınırı).
+const MAX_FLASH_HZ: int = 3

@@ -1,0 +1,14 @@
+{
+	"landmarks": {
+		"yapi_a": {"image": "landmark.yapi_a", "voice": "vo.yapi.yapi_a", "toy": ["glow", "sound:sfx.toy_bell"], "respectful": false, "spin": ""},
+		"yapi_b": {"image": "landmark.yapi_b", "voice": "vo.yapi.yapi_b", "toy": ["spin", "visitor"], "respectful": false, "spin": "landmark.yapi_b.parca"},
+		"yapi_c": {"image": "landmark.yapi_c", "voice": "vo.yapi.yapi_c", "toy": [], "respectful": true, "spin": ""}
+	},
+	"units": {
+		"g1.turkce.u01": [{"until": "g1.turkce.u01.n02", "landmark": "yapi_a"}],
+		"g1.turkce.u02": [
+			{"until": "g1.turkce.u02.n02", "landmark": "yapi_b"},
+			{"until": "g1.turkce.u02.n04", "landmark": "yapi_c"}
+		]
+	}
+}

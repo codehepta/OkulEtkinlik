@@ -12,6 +12,7 @@ const VOICE_LINES_PATH: String = "res://content/voice_lines.tr.json"
 
 var errors: Array[String] = []
 var outcomes_path: String = "res://docs/curriculum/outcomes.json"
+var landmarks_path: String = "res://content/landmarks.json"
 var debug_build: bool = OS.is_debug_build()
 ## (key: String) -> bool; testlerde değiştirilebilir.
 var has_string: Callable = func(k: String) -> bool:
@@ -21,6 +22,8 @@ var has_voice: Callable = func(k: String) -> bool:
 
 var _voice_cache: Dictionary = {}
 var _voice_loaded: bool = false
+var _landmarks_cache: Dictionary = {}
+var _landmarks_loaded: bool = false
 var _outcomes_cache: Dictionary = {}
 var _outcomes_loaded: bool = false
 ## "g1.matematik" -> Array[Dictionary] (id'ye göre sıralı)
@@ -67,6 +70,21 @@ func outcome_info(code: String) -> Dictionary:
 			_outcomes_cache = parsed
 	var e: Variant = _outcomes_cache.get(code)
 	return e if e is Dictionary else {}
+
+## Ada yapıları verisi ({"landmarks": {...}, "units": {...}}); dosya yoksa ya da okunamazsa boş.
+## İlk okumadan sonra önbellekten gelir.
+func landmarks() -> Dictionary:
+	if not _landmarks_loaded:
+		_landmarks_loaded = true
+		_landmarks_cache = {"landmarks": {}, "units": {}}
+		if FileAccess.file_exists(landmarks_path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(landmarks_path))
+			if parsed is Dictionary:
+				_landmarks_cache = _normalize(parsed)
+				for k: String in ["landmarks", "units"]:
+					if not (_landmarks_cache.get(k) is Dictionary):
+						_landmarks_cache[k] = {}
+	return _landmarks_cache
 
 func units(grade: int, subject: String) -> Array[Dictionary]:
 	var res: Array[Dictionary] = []

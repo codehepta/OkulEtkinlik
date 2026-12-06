@@ -156,3 +156,59 @@ static func _matches(pattern: String, s: String) -> bool:
 	var re: RegEx = RegEx.new()
 	re.compile(pattern)
 	return re.search(s) != null
+
+## Ada yapıları verisini doğrular (content/landmarks.json).
+## `units_by_id`: ünite kimliği -> ünite sözlüğü; `has_voice`: (key: String) -> bool.
+static func validate_landmarks(data: Dictionary, units_by_id: Dictionary, has_voice: Callable) -> Array[String]:
+	var errs: Array[String] = []
+	var defs: Dictionary = data.get("landmarks", {}) if data.get("landmarks") is Dictionary else {}
+	var map: Dictionary = data.get("units", {}) if data.get("units") is Dictionary else {}
+	for id: String in defs:
+		var d: Variant = defs[id]
+		if not (d is Dictionary):
+			errs.append(msg("err.landmarks.bad_entry", {"id": id}))
+			continue
+		var toy: Array = (d as Dictionary).get("toy", []) if (d as Dictionary).get("toy") is Array else []
+		if bool((d as Dictionary).get("respectful", false)) and not toy.is_empty():
+			errs.append(msg("err.landmarks.respectful_toy", {"id": id}))
+		for step: Variant in toy:
+			if not (step is String) or not UnitRules.is_valid_step(step):
+				errs.append(msg("err.landmarks.bad_step", {"id": id, "step": str(step)}))
+		if toy.has("spin") and str((d as Dictionary).get("spin", "")).is_empty():
+			errs.append(msg("err.landmarks.spin_missing", {"id": id}))
+		var voice: String = str((d as Dictionary).get("voice", ""))
+		if voice.is_empty() or not bool(has_voice.call(voice)):
+			errs.append(msg("err.landmarks.voice_missing", {"id": id, "voice": voice}))
+	for unit_id: String in map:
+		if not units_by_id.has(unit_id):
+			errs.append(msg("err.landmarks.unit_unknown", {"id": unit_id}))
+			continue
+		var ids: PackedStringArray = PackedStringArray()
+		for n: Variant in (units_by_id[unit_id] as Dictionary).get("nodes", []):
+			if n is Dictionary:
+				ids.append(str((n as Dictionary).get("id", "")))
+		var entries: Variant = map[unit_id]
+		if not (entries is Array) or (entries as Array).is_empty():
+			errs.append(msg("err.landmarks.bad_entry", {"id": unit_id}))
+			continue
+		var prev: int = -1
+		var last: int = -1
+		for e: Variant in entries:
+			if not (e is Dictionary):
+				errs.append(msg("err.landmarks.bad_entry", {"id": unit_id}))
+				continue
+			var until: String = str((e as Dictionary).get("until", ""))
+			var pos: int = ids.find(until)
+			if pos < 0:
+				errs.append(msg("err.landmarks.until_missing", {"id": unit_id, "until": until}))
+			elif pos <= prev:
+				errs.append(msg("err.landmarks.until_order", {"id": unit_id, "until": until}))
+			else:
+				prev = pos
+			last = pos
+			var lm: String = str((e as Dictionary).get("landmark", ""))
+			if not defs.has(lm):
+				errs.append(msg("err.landmarks.undefined", {"id": unit_id, "landmark": lm}))
+		if last != ids.size() - 1:
+			errs.append(msg("err.landmarks.until_last", {"id": unit_id}))
+	return errs

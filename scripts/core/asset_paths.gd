@@ -15,6 +15,7 @@ const IMAGE_PREFIXES: Dictionary = {
 	"ui": "ui",
 	"st": "stickers",
 	"decor": "decor",
+	"landmark": "landmarks",
 }
 
 ## Ses anahtar önekleri -> audio altındaki kök klasör.
