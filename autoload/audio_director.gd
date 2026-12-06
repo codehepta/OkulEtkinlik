@@ -36,16 +36,19 @@ func play_music(key: String) -> void:
 	_music_player.stream = stream
 	_music_player.play()
 
-func play_sfx(key: String) -> void:
+## pitch: perde çarpanı (1.0 = özgün); her çağrıda seçilen oynatıcıya yeniden yazılır.
+func play_sfx(key: String, pitch: float = 1.0) -> void:
 	var stream: AudioStream = AssetRegistry.audio(key)
 	if stream == null:
 		return
 	for p: AudioStreamPlayer in _sfx_players:
 		if not p.playing:
 			p.stream = stream
+			p.pitch_scale = pitch
 			p.play()
 			return
 	_sfx_players[0].stream = stream
+	_sfx_players[0].pitch_scale = pitch
 	_sfx_players[0].play()
 
 ## Anlatım sırasında müziği −12 dB kısar.

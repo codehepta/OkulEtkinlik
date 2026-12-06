@@ -1,20 +1,23 @@
 extends Control
-## Oturum sonu: süre dolduğunda sakin gece zemininde büyük, uykulu Bilge; tekrar dinle ve
-## tek düğme "Bir büyüğünü çağır" (veli kapısı -> panel). Çocuğu bir yetişkine yönlendirir.
+## Oturum sonu: gündüz zemininde (ağaç ev) el sallayan Bilge, bugün kazanılan çıkartmalar,
+## sırayla okunan kapanış satırları; tek düğme "Bir büyüğünü çağır" (veli kapısı -> panel).
+## Çocuğu bir yetişkine yönlendirir. Ceza ya da "yarın" baskısı yok.
 ## Oyun ekranı değildir; AppState kilit koruması burayı yönlendirmez.
 
-const NIGHT_KEY: String = "ui.bg_night"
+const NarrationWait: GDScript = preload("res://scripts/ui/narration_wait.gd")
+const DAY_KEY: String = "region.agac_ev.bg"
+const VEIL_COLOR: Color = Color(ClayStyle.CREAM, 0.35)
 const CALL_ICON_KEY: String = "ui.call_grownup"
-const BILGE_KEY: String = "char.bilge.sleepy"
-## sleepy.png 799×1024: yükseklik 660 px.
-const BILGE_SIZE: Vector2 = Vector2(516, 660)
+const BILGE_KEY: String = "char.bilge.wave"
+const BILGE_FALLBACK_KEY: String = "char.bilge.sleepy"
+const STICKER_SIZE: float = 160.0
+const MAX_STICKERS: int = 6
+## wave.png 750×836: yükseklik 660 px, en 592 px (en-boy oranı korunur).
+const BILGE_SIZE: Vector2 = Vector2(592, 660)
 const BUTTON_SIZE: Vector2 = Vector2(760, 200)
 const BUTTON_COLOR: Color = ClayStyle.BUTTER
 const BUTTON_TEXT_COLOR: Color = ClayStyle.INK
 const BUTTON_FONT_SIZE: int = 52
-const SKY_TOP: Color = ClayStyle.NIGHT_TOP
-const SKY_MID: Color = ClayStyle.NIGHT_MID
-const SKY_BOTTOM: Color = ClayStyle.NIGHT_BOTTOM
 const BREATH_SECONDS: float = 2.6
 
 var app: Node = AppState
@@ -22,11 +25,21 @@ var args: Dictionary = {}
 
 var _parent_button: Button = null
 var _bilge: Control = null
-var _night: Control = null
+var _backdrop: Control = null
+var _breath_tween: Tween = null
+var _leaving: bool = false
+## Tekrar dinle düğmesinin çaldığı satır: söylenen ilk satır.
+var _replay_id: String = ""
 
 func _ready() -> void:
-	_night = _make_backdrop()
-	add_child(_night)
+	_backdrop = _make_backdrop()
+	add_child(_backdrop)
+	var veil: ColorRect = ColorRect.new()
+	veil.name = "Veil"
+	veil.color = VEIL_COLOR
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(veil)
 
 	var row: HBoxContainer = HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -39,15 +52,22 @@ func _ready() -> void:
 	add_child(row)
 
 	_bilge = (load("res://scenes/components/asset_image.tscn") as PackedScene).instantiate() as Control
-	_bilge.name = "SleepyBilge"
-	_bilge.set("key", BILGE_KEY)
+	_bilge.name = "Bilge"
+	_bilge.set("key", BILGE_KEY if AssetRegistry.texture(BILGE_KEY) != null else BILGE_FALLBACK_KEY)
 	row.add_child(_bilge)
 	_bilge.custom_minimum_size = BILGE_SIZE
 	_bilge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_bilge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	var column: VBoxContainer = VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 48)
+	row.add_child(column)
+	var stickers: Control = _make_stickers_row()
+	if stickers != null:
+		column.add_child(stickers)
 	var holder: CenterContainer = CenterContainer.new()
-	row.add_child(holder)
+	column.add_child(holder)
 	_parent_button = _make_call_button()
 	holder.add_child(_parent_button)
 
@@ -57,11 +77,60 @@ func _ready() -> void:
 	replay.position = Vector2(24, 24)
 	add_child(replay)
 
-	app.narrator.say("vo.genel.uyku_zamani")
 	_start_breathing.call_deferred()
 
+## args: "soft" (süre bitmeden, son durağın ardından yumuşak kapanış; sayaç kilitli değil),
+## "saved" (süre durak ortasında doldu, oynanan turlar kaydedildi). İkisi de yoksa süre doldu.
 func enter(a: Dictionary) -> void:
 	args = a
+	_narrate()
+
+## Satırlar sırayla okunur; tekrar dinle düğmesi kapanışın ilk satırını yineler.
+## Özet her profile günde en çok bir kez söylenir; sonraki girişlerde dinlenme (ve saklandı).
+func _narrate() -> void:
+	var timer: Node = app.session_timer
+	var lines: PackedStringArray = DaySummary.lines(_subjects_today(), bool(args.get("saved", false)),
+		bool(args.get("soft", false)), timer.summary_said_today(app.profile_id))
+	timer.mark_summary_said(app.profile_id)
+	_replay_id = lines[0]
+	app.narrator.set_replay_line(_replay_id)
+	for id: String in lines:
+		if _leaving or not is_inside_tree():
+			return
+		await NarrationWait.say(self, app.narrator, id)
+
+func _exit_tree() -> void:
+	_leaving = true
+	if app != null and is_instance_valid(app.narrator) and app.narrator.has_method("clear_replay_line"):
+		app.narrator.clear_replay_line(_replay_id)
+
+func _today() -> int:
+	return app.progress.clock.today()
+
+func _subjects_today() -> PackedStringArray:
+	return app.progress.subjects_on_day(app.profile_id, _today())
+
+func is_breathing() -> bool:
+	return _breath_tween != null and _breath_tween.is_valid()
+
+## Bugün kazanılan çıkartmalar: küçük resimler, en çok 6, sayı yok, dokunulmaz.
+func _make_stickers_row() -> Control:
+	var keys: PackedStringArray = app.progress.stickers_on_day(app.profile_id, _today())
+	if keys.is_empty():
+		return null
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "TodayStickers"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i: int in mini(keys.size(), MAX_STICKERS):
+		var img: Control = (load("res://scenes/components/asset_image.tscn") as PackedScene).instantiate() as Control
+		img.set("key", keys[i])
+		img.set("min_side", 0.0)
+		img.custom_minimum_size = Vector2(STICKER_SIZE, STICKER_SIZE)
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(img)
+	return row
 
 func parent_button() -> Button:
 	return _parent_button
@@ -70,6 +139,7 @@ func bilge_view() -> Control:
 	return _bilge
 
 func open_parent_gate() -> void:
+	_leaving = true
 	app.goto("parent_gate", {"next": {"scene": "parent_panel", "args": {"tab": "time"}}, "back": "profile_select"})
 
 ## Büyük kil düğme: solda "büyüğünü çağır" simgesi, sağda strings'ten gelen metin.
@@ -115,9 +185,9 @@ func _make_call_button() -> Button:
 	box.add_child(label)
 	return btn
 
-## Gece zemini: görsel varsa o; yoksa gece gradyanı + ay + yıldızlar + kil tepeler (sabit, yanıp sönmez).
+## Gündüz zemini: ağaç ev görseli, ekranı kaplar; görsel yoksa sıcak düz zemin.
 func _make_backdrop() -> Control:
-	var tex: Texture2D = AssetRegistry.texture(NIGHT_KEY)
+	var tex: Texture2D = AssetRegistry.texture(DAY_KEY)
 	if tex != null:
 		var rect: TextureRect = TextureRect.new()
 		rect.texture = tex
@@ -125,72 +195,24 @@ func _make_backdrop() -> Control:
 		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rect.name = "NightBackdrop"
+		rect.name = "DayBackdrop"
 		return rect
-	var sky: NightSky = NightSky.new()
-	sky.name = "NightBackdrop"
-	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sky.top = SKY_TOP
-	sky.mid = SKY_MID
-	sky.bottom = SKY_BOTTOM
-	return sky
+	var flat: ColorRect = ColorRect.new()
+	flat.name = "DayBackdrop"
+	flat.color = ClayStyle.WARM_TOP
+	flat.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return flat
 
-## Uykulu Bilge yavaşça nefes alır; "hareketi azalt" açıkken durağan.
+## Bilge yavaşça nefes alır; "hareketi azalt" açıkken durağan.
 func _start_breathing() -> void:
 	if not is_inside_tree() or app.reduce_motion():
 		return
 	_bilge.pivot_offset = Vector2(_bilge.size.x / 2.0, _bilge.size.y)
 	var tw: Tween = create_tween().set_loops()
+	_breath_tween = tw
 	tw.tween_property(_bilge, "scale", Vector2(1.015, 1.03), BREATH_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(_bilge, "scale", Vector2.ONE, BREATH_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-## Yer tutucu gece gökyüzü (ui.bg_night gelene kadar).
-class NightSky:
-	extends Control
-	const STAR_COUNT: int = 46
-	const STAR_SEED: int = 20261004
-	var top: Color = Color.BLACK
-	var mid: Color = Color.BLACK
-	var bottom: Color = Color.BLACK
-
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_RESIZED:
-			queue_redraw()
-
-	func _draw() -> void:
-		var w: float = size.x
-		var h: float = size.y
-		# Dikey gradyan: şeritlerle yumuşak geçiş.
-		var bands: int = 48
-		for i: int in bands:
-			var t: float = float(i) / float(bands - 1)
-			var c: Color = top.lerp(mid, t * 2.0) if t < 0.5 else mid.lerp(bottom, (t - 0.5) * 2.0)
-			draw_rect(Rect2(0, h * i / bands, w, h / bands + 1.0), c)
-		# Yıldızlar: sabit konumlar, yumuşak hale.
-		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-		rng.seed = STAR_SEED
-		for i: int in STAR_COUNT:
-			var p: Vector2 = Vector2(rng.randf() * w, rng.randf() * h * 0.62)
-			var r: float = rng.randf_range(2.5, 6.0)
-			draw_circle(p, r * 2.6, Color(1, 0.95, 0.75, 0.10))
-			draw_circle(p, r, Color(1, 0.96, 0.8, 0.9))
-		# Ay: hale + dolgun kil disk + krater benekleri.
-		var moon: Vector2 = Vector2(w * 0.84, h * 0.2)
-		for k: int in 4:
-			draw_circle(moon, 110.0 + k * 34.0, Color(1, 0.95, 0.7, 0.07))
-		draw_circle(moon, 96.0, Color(1, 0.93, 0.68))
-		draw_circle(moon + Vector2(-26, -18), 18.0, Color(0.95, 0.85, 0.58))
-		draw_circle(moon + Vector2(30, 24), 13.0, Color(0.95, 0.85, 0.58))
-		draw_circle(moon + Vector2(8, -44), 9.0, Color(0.95, 0.85, 0.58))
-		# Kil tepeler: üst üste yuvarlak tümsekler.
-		var far: Color = Color(0.24, 0.24, 0.5)
-		var near: Color = Color(0.17, 0.2, 0.4)
-		draw_circle(Vector2(w * 0.12, h * 1.12), w * 0.3, far)
-		draw_circle(Vector2(w * 0.55, h * 1.2), w * 0.34, far)
-		draw_circle(Vector2(w * 0.95, h * 1.1), w * 0.26, far)
-		draw_circle(Vector2(w * 0.32, h * 1.3), w * 0.32, near)
-		draw_circle(Vector2(w * 0.8, h * 1.32), w * 0.3, near)
 
 ## Yer tutucu "büyüğünü çağır" simgesi (ui.call_grownup gelene kadar): el ele büyük ve küçük figür.
 class GrownupIcon:

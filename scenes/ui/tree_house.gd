@@ -4,6 +4,7 @@ extends Control
 ## Konumlar profilde 0–1 oranıyla saklanır. Sıradaki süsün yerinde kilit ve yıldız
 ## sayacı görünür; kilide dokununca Bilge biraz daha yıldız toplamayı önerir.
 
+const BreakNotice: GDScript = preload("res://scripts/ui/break_notice.gd")
 const ITEM_SIZE: Vector2 = Vector2(TreeHouseRules.ITEM_SIZE, TreeHouseRules.ITEM_SIZE)
 const SHELF_HEIGHT: float = TreeHouseRules.SHELF_HEIGHT
 const SHELF_GAP: float = 24.0
@@ -77,7 +78,7 @@ func _ready() -> void:
 
 	app.session_timer.limit_reached.connect(_on_limit_reached)
 	app.audio.play_music("music.agac_ev")
-	app.narrator.say("vo.genel.agac_ev_giris" if not _items.is_empty() else "vo.genel.agac_ev_bos")
+	BreakNotice.intro(self, app, "vo.genel.agac_ev_giris" if not _items.is_empty() else "vo.genel.agac_ev_bos")
 
 func _exit_tree() -> void:
 	if app != null and app.session_timer.limit_reached.is_connected(_on_limit_reached):

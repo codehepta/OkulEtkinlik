@@ -170,6 +170,7 @@ func _on_item_input(event: InputEvent, index: int) -> void:
 			return
 		_drag_index = index
 		_drag_offset = v.get_global_mouse_position() - v.global_position
+		_notify_input_started()
 		v.move_to_front()
 		_tap_feedback(v)
 	elif event is InputEventMouseMotion and _drag_index == index:

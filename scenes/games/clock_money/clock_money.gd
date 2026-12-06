@@ -112,6 +112,9 @@ var _total_tile: Control = null
 var _hinted_wallet: String = ""
 var _hinted_tray: int = -1
 
+func _praise_mode() -> String:
+	return _mode
+
 func setup(params: Dictionary, difficulty_value: int, context: RoundContext) -> void:
 	_init_round(difficulty_value, context)
 	_mode = str(params["mode"])

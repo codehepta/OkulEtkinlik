@@ -2,6 +2,8 @@ class_name SaveSchema
 ## Kayıt dosyası şeması, varsayılanlar ve sürüm göçü. Saf mantık, sahnesiz.
 ## v2: günlük süre kullanımı profilden cihaza (kök "usage") taşındı; profile "decor" eklendi.
 ## v3: Ağaç Evi odası ekranın en üstünden başlıyor; süslerin dikey oranı yeni odaya çevrildi.
+## v3'e profile "heard" (genel satır dinleme sayacı) ve "sticker_days" (çıkartma -> kazanılan gün)
+## eklendi; eksik alanlar new_profile varsayılanlarıyla dolar, mevcut veriye dokunulmaz.
 
 const VERSION: int = 3
 
@@ -13,6 +15,7 @@ const _SETTINGS_INTS: Array[String] = ["daily_limit_min"]
 const _PROFILE_INTS: Array[String] = ["grade", "created_day"]
 const _NODE_INTS: Array[String] = ["best_stars", "plays"]
 const _OUTCOME_INTS: Array[String] = ["box", "due", "last_day", "n", "adj"]
+const _HEARD_INTS: Array[String] = ["n", "day"]
 const _USAGE_INTS: Array[String] = ["day", "seconds", "unlocked_day"]
 
 static func default_settings() -> Dictionary:
@@ -50,6 +53,10 @@ static func new_profile(id: String, avatar: String, nickname: String, grade: int
 		"stickers": [],
 		## Ağaç Evi: yerleştirilen süs anahtarı -> [x, y] (oda içinde 0–1 oranı).
 		"decor": {},
+		## Genel satır kimliği -> {"n": dinleme sayısı, "day": son gün} (NarrationPolicy).
+		"heard": {},
+		## Çıkartma anahtarı -> kazanıldığı gün.
+		"sticker_days": {},
 	}
 
 ## Veriyi güncel sürüme taşır. Gelecek sürüm (> VERSION) olduğu gibi döner.
@@ -143,6 +150,15 @@ static func _normalize(d: Dictionary) -> void:
 			for n: Variant in p["nodes"].values():
 				if n is Dictionary:
 					_to_int(n, _NODE_INTS)
+		if p["heard"] is Dictionary:
+			for h: Variant in p["heard"].values():
+				if h is Dictionary:
+					_to_int(h, _HEARD_INTS)
+		if p["sticker_days"] is Dictionary:
+			var days: Dictionary = p["sticker_days"]
+			for k: Variant in days.keys():
+				if days[k] is float:
+					days[k] = int(days[k])
 		if p["outcomes"] is Dictionary:
 			for o: Variant in p["outcomes"].values():
 				if o is Dictionary:

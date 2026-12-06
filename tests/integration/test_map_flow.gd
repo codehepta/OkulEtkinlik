@@ -159,8 +159,8 @@ func test_lesson_result_continue_opens_second_stop() -> void:
 	await wait_until(func() -> bool: return _screen().is_sequence_done(), 6.0)
 	assert_eq(_progress.best_stars(pid, N1), 3)
 	assert_eq(_fake.sfx.count("sfx.star"), 3)
-	assert_true(_fake.said.has("vo.genel.yildiz_3"))
-	assert_true(_fake.said.has("vo.genel.cikartma"), "yeni çıkartma sesi")
+	assert_true(_fake.said.has("vo.genel.yildizlar_3"))
+	assert_true(_fake.said.any(func(l: String) -> bool: return l.begins_with("vo.genel.cikartma_")), "yeni çıkartma sesi")
 	assert_true(_fake.sfx.has("sfx.sticker"))
 	_screen().continue_button().pressed.emit()
 	assert_eq(_app.current_scene_name(), "region_path")
@@ -172,8 +172,8 @@ func test_result_replay_starts_same_node() -> void:
 	_login(1)
 	_app.goto("result", {"stars": 2, "new_sticker": "", "unlocked": N2, "node_id": N1, "time_up": false, "subject": "matematik"})
 	await wait_until(func() -> bool: return _screen().is_sequence_done(), 6.0)
-	assert_true(_fake.said.has("vo.genel.yildiz_2"))
-	assert_false(_fake.said.has("vo.genel.cikartma"))
+	assert_true(_fake.said.has("vo.genel.yildizlar_2"))
+	assert_false(_fake.said.any(func(l: String) -> bool: return l.begins_with("vo.genel.cikartma")))
 	_screen().replay_button().pressed.emit()
 	assert_eq(_app.current_scene_name(), "lesson")
 
@@ -347,13 +347,17 @@ func test_path_stops_numbered_and_open_stop_pulses() -> void:
 	assert_eq(_screen().stop_number(N1), 1)
 	assert_eq(_screen().stop_number(N2), 2)
 	assert_true(_screen().stop_pulsing(N1))
+	assert_true(_screen().stop_marked(N1))
 	assert_false(_screen().stop_pulsing(N2))
+	assert_false(_screen().stop_marked(N2))
 
 func test_open_stop_does_not_pulse_with_reduce_motion() -> void:
 	_login(1)
 	_save.data["settings"]["reduce_motion"] = true
 	_app.goto("region_path", {"subject": "matematik"})
 	assert_false(_screen().stop_pulsing(N1))
+	assert_true(_screen().stop_marked(N1), "hareketsiz kalın halka")
+	assert_false(_screen().stop_marked(N2))
 
 const REPLAY_SCRIPT: String = "res://scenes/components/replay_voice_button.gd"
 

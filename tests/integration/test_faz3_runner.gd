@@ -109,7 +109,7 @@ func test_faz3_three_wrong_hint_and_requeue() -> void:
 			g.call("_debug_answer", false)
 			await wait_process_frames(2)
 			if k == 1:
-				assert_true(_fake.said.has("vo.genel.ipucu"), name + ": 2. yanlışta ipucu")
+				assert_true(_fake.said.has("vo.genel.ipucu") or _fake.said.has("vo.genel.ipucu.kisa"), name + ": 2. yanlışta ipucu")
 		var moved: bool = await wait_until(func() -> bool: return _runner.current_round_index() != idx, 10.0)
 		assert_true(moved, name + ": çözüm turu bitirmeli")
 		assert_eq(_runner.round_count(), ROUNDS + i + 1, name + ": tur bir kez sona eklenir")

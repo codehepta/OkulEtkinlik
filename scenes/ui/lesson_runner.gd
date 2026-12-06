@@ -2,9 +2,11 @@ extends Control
 ## Bir durağın (düğümün) turlarını sırayla oynatır; hata akışını (tekrar dinle, ipucu,
 ## çözüm, sona yeniden ekleme) yönetir ve bitişte ilerlemeyi kaydeder (spec §4, §6).
 
-## `Progress.record_node` (tekrarda `record_review`) dönüşü + node_id + time_up + review.
+## `Progress.record_node` (tekrarda `record_review`) dönüşü + node_id + time_up + review +
+## partial (süre dolduğu için kuyruk bitmeden duruldu) + saved (partial ve en az bir tur
+## gerçekten oynandı: oturum sonu "saklandı" der) + last_stop (durak süre uyarısıyla başladı).
 signal lesson_completed(summary: Dictionary)
-## Ev düğmesi: onaysız çıkış, ilerleme kaydedilmez.
+## Ev düğmesi: onaysız çıkış. Oynanan turların ustalığı kaydedilir (yıldız, çıkartma, kilit açma yok).
 signal home_requested
 
 const RETRY_VOICE_COUNT: int = 3
@@ -29,8 +31,12 @@ var step_delay: float = 0.8
 
 var _profile_id: String = ""
 var _node_id: String = ""
+## Düğümün ya da Tekrar Bulutu'nun dersi (övgü anahtarı için).
+var _subject: String = ""
 ## Tekrar Bulutu oturumu: turlar vadesi gelen çıktılardan seçilir, düğüm kaydı yapılmaz.
 var _review: bool = false
+## Tekrar dinle için en son ayarlanan satır (çıkışta yalnızca bu temizlenir).
+var _replay_id: String = ""
 var _node: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Her öğe: {"index": özgün tur sırası, "round": Dictionary, "retry": bool}
@@ -52,12 +58,19 @@ var _active: bool = false
 var _gen: int = 0
 var _feedback_busy: bool = false
 var _pending_later: bool = false
+## İlk yanlıştan sonra (2.–3. sınıf) girdi açıkken okunan, kesilebilir yönerge; "" = yok (R1).
+var _interruptible_voice: String = ""
+## Durak başlarken kalan süre bu durağa yetmiyordu: "önce bu durak" denildi, son durak (R6).
+var _warned: bool = false
+## "Son soru" bu durakta söylendi mi? (Sona yeniden eklenen turda tekrarlanmaz.)
+var _last_round_said: bool = false
 
 @onready var _area: Control = $Host/GameArea as Control
 @onready var _home: Button = $TopBar/HomeButton as Button
 @onready var _background: TextureRect = $Background as TextureRect
 @onready var _dots: Control = $TopBar/RoundDots as Control
 @onready var _bilge: Control = $Bilge as Control
+@onready var _replay: Button = $TopBar/ReplayButton as Button
 ## Bilge'nin konuşma hareketi için dinlenen anlatıcı.
 var _talk_source: Node = null
 
@@ -70,6 +83,7 @@ func _exit_tree() -> void:
 	if session_timer != null and session_timer.limit_reached.is_connected(_on_limit_reached):
 		session_timer.limit_reached.disconnect(_on_limit_reached)
 	_listen_narrator(null)
+	_clear_replay_line()
 
 ## AppState.goto("lesson", {"node_id": id}) giriş noktası: servisleri uygulamadan alır,
 ## bitişte sonuç ekranına, ev düğmesinde patikaya geçer.
@@ -121,6 +135,7 @@ func _seed(rng_seed: int) -> void:
 func _begin(profile_id: String, node_id: String, node: Dictionary, subject: String) -> void:
 	_profile_id = profile_id
 	_node_id = node_id
+	_subject = subject
 	_node = node
 	_queue.clear()
 	_requeued.clear()
@@ -135,9 +150,20 @@ func _begin(profile_id: String, node_id: String, node: Dictionary, subject: Stri
 	var rounds: Array = _node.get("rounds", [])
 	for i: int in rounds.size():
 		_queue.append({"index": i, "round": rounds[i], "retry": false})
+	# Uyarı durak başında bir kez kararlaştırılır; tur sayısına yeniden eklenenler girmez (R6).
+	_warned = BreakAdvisor.should_warn(int(session_timer.remaining_seconds()), rounds.size())
+	_last_round_said = false
 	_apply_region(subject)
 	_listen_narrator(narrator)
+	_replay.set("narrator", narrator)
 	_update_dots()
+	if _dots != null:
+		_dots.call("set_rest_marker", _warned)
+	_bilge_pose("wave")
+	if _warned:
+		await _say("vo.mola.once_bu_durak")
+		if _stale(gen):
+			return
 	await _say(str(_node.get("intro_voice", "")))
 	if _stale(gen):
 		return
@@ -256,6 +282,12 @@ func _advance() -> void:
 	if _time_up:
 		_complete(true, true)
 		return
+	if _warned and not _last_round_said and _pos == _queue.size() - 1:
+		_last_round_said = true
+		var gen: int = _gen
+		await _say("vo.mola.son_soru")
+		if _stale(gen):
+			return
 	_load_round(_queue[_pos])
 
 func _load_round(entry: Dictionary) -> void:
@@ -264,6 +296,7 @@ func _load_round(entry: Dictionary) -> void:
 	_last_answer_frame = -1
 	_feedback_busy = false
 	_pending_later = false
+	_interruptible_voice = ""
 	var gen: int = _gen
 	var rd: Dictionary = entry["round"]
 	var template_id: String = str(rd.get("template", ""))
@@ -283,11 +316,17 @@ func _load_round(entry: Dictionary) -> void:
 	ctx.rng.seed = _rng.randi()
 	ctx.voice_id = str(rd.get("voice", ""))
 	ctx.outcomes = outcomes
-	ctx.grade = grade_of(_node_id)
+	ctx.grade = _lesson_grade()
+	ctx.template_id = template_id
+	ctx.subject = _subject
+	ctx.round_index = _pos
 	_area.add_child(game)
 	_game = game
 	game.answered.connect(_on_answered)
 	game.finished.connect(_on_finished)
+	game.input_started.connect(_on_input_started)
+	# Tekrar dinle her zaman turun yönergesini çalar (son satırı değil).
+	_set_replay(ctx.voice_id)
 	if SPEAKS_ON_SETUP.has(template_id):
 		game.input_locked = true
 		await _say(ctx.voice_id)
@@ -310,6 +349,16 @@ static func grade_of(node_id: String) -> int:
 		return clampi(int(head.substr(1)), 1, 3)
 	return 1
 
+## Dersin sınıfı: düğüm kimliğinden; Tekrar Bulutu'nda (düğüm kimliği yok) profilin sınıfı.
+## Bulunamazsa 1.
+func _lesson_grade() -> int:
+	if _node_id != "":
+		return grade_of(_node_id)
+	for p: Dictionary in progress.profiles():
+		if str(p.get("id", "")) == _profile_id:
+			return clampi(int(p.get("grade", 1)), 1, 3)
+	return 1
+
 func _instantiate(template_id: String) -> MiniGame:
 	if not TemplateRegistry.has(template_id):
 		return null
@@ -328,9 +377,18 @@ func _skip_round() -> void:
 	_game = null
 	_after_round()
 
+## Bilge'ye geçici poz verir (süre MotivationConfig.POSE_SECONDS).
+func _bilge_pose(pose: String) -> void:
+	if _bilge != null and is_instance_valid(_bilge) and _bilge.has_method("set_pose"):
+		_bilge.call("set_pose", pose, MotivationConfig.POSE_SECONDS)
+
 func _on_answered(correct: bool) -> void:
 	if _active and correct and _bilge != null:
 		_bilge.call("cheer")
+		# Tur sırasına göre sırayla cheer / happy (rastgele değil, deterministik).
+		_bilge_pose("cheer" if _pos % 2 == 0 else "happy")
+	# Kesen dokunuş cevap olarak da işlenir (R1).
+	_interrupt_instruction()
 	if not _active or correct or _feedback_busy:
 		return
 	var frame: int = Engine.get_process_frames()
@@ -346,19 +404,14 @@ func _on_answered(correct: bool) -> void:
 	# bitene kadar dokunmaları runner tutar (ipucu adımları atlanmasın).
 	game.runner_hold = true
 	if _round_wrong == 1:
-		audio.play_sfx("sfx.wrong")
-		await _say("vo.genel.tekrar_dene_%d" % _rng.randi_range(1, RETRY_VOICE_COUNT))
-		if _stale(gen) or _game != game:
-			return
-		await _say(round_voice)
-		if _stale(gen) or _game != game:
-			return
-		_release(game)
+		await _first_wrong(game, round_voice, gen)
 	elif _round_wrong == WRONG_FOR_HINT_1:
-		await _say("vo.genel.ipucu")
+		_bilge_pose("point_right")
+		await _say(progress.general_line(_profile_id, "vo.genel.ipucu"))
 		if _stale(gen) or _game != game:
 			return
 		game.show_hint(1)
+		_set_replay(round_voice)
 		_release(game)
 	else:
 		_round_helped = true
@@ -369,12 +422,69 @@ func _on_answered(correct: bool) -> void:
 			_queue.append({"index": idx, "round": entry["round"], "retry": true})
 			_pending_later = true
 			_update_dots()
-		await _say("vo.genel.cozum")
+		await _say(progress.general_line(_profile_id, "vo.genel.cozum"))
 		if _stale(gen) or _game != game:
 			return
 		# Çözümü şablon kendisi gösterip turu bitirir; tutma bırakılmaz.
 		game.show_hint(2)
 		_feedback_busy = false
+
+## R1 ilk yanlış: "tekrar dene" kesilmez ve beklenir. 1. sınıfta yönerge ve hedef uyaran
+## bitince bırakılır; 2.–3. sınıfta yönerge başlar, release_delay sonra bırakılır ve yönerge
+## sürerken gelen cevap ya da sürükleme başlangıcı onu keser.
+func _first_wrong(game: MiniGame, round_voice: String, gen: int) -> void:
+	_bilge_pose("thinking")
+	audio.play_sfx("sfx.wrong")
+	await _say("vo.genel.tekrar_dene_%d" % _rng.randi_range(1, RETRY_VOICE_COUNT))
+	if _stale(gen) or _game != game:
+		return
+	var grade: int = _lesson_grade()
+	var delay: float = InterruptPolicy.release_delay(grade)
+	if delay < 0.0:
+		await _say(round_voice)
+		if _stale(gen) or _game != game:
+			return
+		if InterruptPolicy.replays_stimulus(grade):
+			await game.replay_stimulus()
+			if _stale(gen) or _game != game:
+				return
+	elif round_voice != "":
+		# Yönerge bitince de dolu kalır: tekrar dinle ile yeniden çalınan yönergeyi de sonraki
+		# cevap keser (R1'e uygun); is_speaking yalnızca gerçekten çalan satırı kestirir.
+		_interruptible_voice = round_voice
+		_set_talking(true)
+		narrator.say(round_voice)
+		if is_inside_tree():
+			await get_tree().create_timer(delay).timeout
+		if _stale(gen) or _game != game:
+			return
+	_set_replay(round_voice)
+	_release(game)
+
+## Şablon sürükleme ya da izleme başlattı: süren yönerge kesilir (R1).
+func _on_input_started() -> void:
+	_interrupt_instruction()
+
+## Kesilebilir yönerge hâlâ okunuyorsa keser. Girdi tutulurken (geri bildirim sürerken) hiçbir
+## satır kesilmez; yönerge kendiliğinden bitmiş ya da başka satırla değişmişse dokunulmaz.
+func _interrupt_instruction() -> void:
+	if not _active or _feedback_busy or _interruptible_voice == "":
+		return
+	var id: String = _interruptible_voice
+	_interruptible_voice = ""
+	if narrator.is_speaking(id):
+		narrator.interrupt()
+
+## Dersten çıkınca tekrar dinle yeniden son satırı çalar (diğer ekranlar kendi satırını).
+## Yalnızca bu sahnenin ayarladığı satır temizlenir; yeni sahne kendi satırını koymuş olabilir.
+func _clear_replay_line() -> void:
+	if narrator != null and is_instance_valid(narrator) and narrator.has_method("clear_replay_line"):
+		narrator.clear_replay_line(_replay_id)
+	_replay_id = ""
+
+func _set_replay(id: String) -> void:
+	_replay_id = id
+	narrator.set_replay_line(id)
 
 func _release(game: MiniGame) -> void:
 	_feedback_busy = false
@@ -393,17 +503,22 @@ func _on_finished(result: RoundResult) -> void:
 	var value: float = Mastery.result_value(r.wrong + 1, r.helped)
 	for code: String in r.outcomes:
 		Mastery.apply_result(_live_record(code), value)
-	_after_round()
+	_after_round(_game.last_praise_id if _game != null else "")
 
-func _after_round() -> void:
+## praise_id: turun övgü satırı; bitmesi (en çok PRAISE_WAIT_MAX_S) beklenir, sonraki satır
+## onu kesmez (R3). Sözsüz turda ("") beklenmez.
+func _after_round(praise_id: String = "") -> void:
 	var gen: int = _gen
+	await _wait_praise(praise_id)
+	if _stale(gen):
+		return
 	if _time_up:
 		_remove_game()
 		_complete(true, _pos + 1 < _queue.size())
 		return
 	if _pending_later:
 		_pending_later = false
-		await _say("vo.genel.sonra_tekrar")
+		await _say(progress.general_line(_profile_id, "vo.genel.sonra_tekrar"))
 		if _stale(gen):
 			return
 	await _pause()
@@ -411,6 +526,16 @@ func _after_round() -> void:
 		return
 	_remove_game()
 	_advance()
+
+## Övgü satırı hâlâ okunuyorsa bitmesini bekler (üst sınır MotivationConfig.PRAISE_WAIT_MAX_S).
+func _wait_praise(id: String) -> void:
+	if id == "" or not is_inside_tree():
+		return
+	var gen: int = _gen
+	var waited: float = 0.0
+	while narrator.is_speaking(id) and waited < MotivationConfig.PRAISE_WAIT_MAX_S and gen == _gen and is_inside_tree():
+		await get_tree().process_frame
+		waited += get_process_delta_time()
 
 func _remove_game() -> void:
 	if _game != null and is_instance_valid(_game):
@@ -421,9 +546,18 @@ func _on_limit_reached() -> void:
 	_time_up = true
 
 func _on_home_pressed() -> void:
+	if not _active:
+		return
 	_active = false
 	_gen += 1
 	_remove_game()
+	_clear_replay_line()
+	# Oynanan turların ustalığı kaybolmaz; yıldız ve ödül yalnızca tam derste verilir (R8).
+	if _any_played():
+		if _review:
+			progress.record_review(_profile_id, _played_results(), true)
+		else:
+			progress.record_partial(_profile_id, _node_id, _played_results())
 	home_requested.emit()
 
 ## partial: süre dolduğu için kuyruk bitmeden duruldu; yalnızca ustalık kaydedilir.
@@ -441,7 +575,11 @@ func _complete(time_up: bool, partial: bool) -> void:
 		summary = progress.record_node(_profile_id, _node_id, _results)
 	summary["node_id"] = _node_id
 	summary["time_up"] = time_up
+	summary["partial"] = partial
+	summary["saved"] = partial and _any_played()
 	summary["review"] = _review
+	summary["last_stop"] = _warned
+	_clear_replay_line()
 	lesson_completed.emit(summary)
 
 ## En az bir tur gerçekten oynandı mı? (Hepsi atlandıysa yıldız/çıkartma/kilit açma yok.)

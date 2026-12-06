@@ -82,7 +82,7 @@ func adopt_scene(scene_name: String, node: Node) -> void:
 const PLAY_SCENES: Array[String] = ["world_map", "region_path", "lesson", "result", "album", "tree_house"]
 
 func goto(scene: String, args: Dictionary = {}) -> void:
-	if PLAY_SCENES.has(scene) and profile_id != "" and session_timer.is_locked():
+	if PLAY_SCENES.has(scene) and profile_id != "" and session_timer.is_locked() and not _is_final_result(scene, args):
 		scene = "session_end"
 		args = {}
 	if not scenes.has(scene):
@@ -108,6 +108,12 @@ func goto(scene: String, args: Dictionary = {}) -> void:
 	_current_name = scene
 	if node.has_method("enter"):
 		node.call("enter", args)
+
+## Süre dolduğu için biten dersin sonucu (R6) kilitliyken de açılır; sonuç ekranı kendisi
+## oturum sonuna geçer: durak tamamlandıysa sırayı oynatıp, yarım kaldıysa hemen
+## ({"saved": ...} ile). Düğmeleri başka oyun ekranına geçemez (kilit korur).
+func _is_final_result(scene: String, args: Dictionary) -> bool:
+	return scene == "result" and bool(args.get("time_up", false))
 
 ## Ayarlardaki "hareketi azalt" seçeneği.
 func reduce_motion() -> bool:

@@ -1,0 +1,27 @@
+extends GutTest
+## Kayıt şeması: heard / sticker_days alanları ve göç (R2).
+
+func test_migrate_v2_adds_heard_and_sticker_days_keeps_nodes() -> void:
+	var v2: Dictionary = {"schema_version": 2, "profiles": [
+		{"id": "p1", "grade": 1, "nodes": {"n": {"best_stars": 3.0, "plays": 2.0}}, "stickers": ["s1"]},
+	]}
+	var m: Dictionary = SaveSchema.migrate(v2)
+	var p: Dictionary = m["profiles"][0]
+	assert_eq(p["heard"], {})
+	assert_eq(p["sticker_days"], {})
+	assert_eq(p["nodes"], {"n": {"best_stars": 3, "plays": 2}})
+	assert_eq(p["stickers"], ["s1"])
+	assert_eq(m["schema_version"], SaveSchema.VERSION)
+
+func test_new_profile_has_heard_and_sticker_days() -> void:
+	var p: Dictionary = SaveSchema.new_profile("p1", "a", "b", 1)
+	assert_eq(p["heard"], {})
+	assert_eq(p["sticker_days"], {})
+
+func test_heard_entries_become_ints() -> void:
+	var d: Dictionary = {"schema_version": 3, "profiles": [
+		{"id": "p1", "heard": {"vo.genel.ipucu": {"n": 3.0, "day": 100.0}}},
+	]}
+	var e: Dictionary = SaveSchema.migrate(d)["profiles"][0]["heard"]["vo.genel.ipucu"]
+	assert_typeof(e["n"], TYPE_INT)
+	assert_typeof(e["day"], TYPE_INT)

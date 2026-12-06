@@ -47,6 +47,11 @@
 		"text": "Parlayan taşa dokun, başlayalım!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.durak_sec.kisa": {
+		"text": "Hadi başlayalım!",
+		"subtitle": "Parlayan taşa dokun, başlayalım!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.aferin_1": {
 		"text": "Aferin!",
 		"speaker": "BILGE"
@@ -67,6 +72,214 @@
 		"text": "İşte bu!",
 		"speaker": "BILGE"
 	},
+	"vo.ovgu.ses.1": {
+		"text": "Sesi doğru duydun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.ses.2": {
+		"text": "Bu sesi tanıdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.ses.3": {
+		"text": "Kulakların çok iyi dinledi!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.trace.1": {
+		"text": "Harfi doğru yönden yazdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.trace.2": {
+		"text": "Rakamı yazdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.trace.3": {
+		"text": "Çizgiyi baştan sona izledin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.syllable_build.1": {
+		"text": "Heceleri birleştirdin, sözcük oldu!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.syllable_build.2": {
+		"text": "Sözcüğü hecelerden kurdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.syllable_build.3": {
+		"text": "Heceleri doğru sıraya koydun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.count_choose.1": {
+		"text": "Tek tek saydın, doğru buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.count_choose.2": {
+		"text": "Hepsini saydın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.count_choose.3": {
+		"text": "Saydın ve doğru sayıyı seçtin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sort_bins.1": {
+		"text": "Benzerleri bir araya topladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sort_bins.2": {
+		"text": "Her birini doğru kutuya koydun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sort_bins.3": {
+		"text": "Grupları doğru ayırdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.drag_match.1": {
+		"text": "Her birini eşiyle buluşturdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.drag_match.2": {
+		"text": "Eşleri doğru buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.drag_match.3": {
+		"text": "Hepsini doğru eşleştirdin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sequence.1": {
+		"text": "Önce ne, sonra ne, buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sequence.2": {
+		"text": "Kartları doğru sıraya dizdin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.sequence.3": {
+		"text": "Sırayı baştan sona kurdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.pattern.1": {
+		"text": "Örüntünün kuralını buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.pattern.2": {
+		"text": "Sırada ne geleceğini buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.pattern.3": {
+		"text": "Örüntüyü tamamladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balance.1": {
+		"text": "İki tarafı karşılaştırdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balance.2": {
+		"text": "Teraziyi doğru okudun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balance.3": {
+		"text": "Hangisinin daha çok olduğunu buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.saat.1": {
+		"text": "Saati doğru kurdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.saat.2": {
+		"text": "Saati doğru okudun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.saat.3": {
+		"text": "Akrebi ve yelkovanı doğru yerleştirdin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.para.1": {
+		"text": "Parayı doğru saydın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.para.2": {
+		"text": "Tutarı doğru buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.para.3": {
+		"text": "Paraları doğru topladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.fraction_pizza.1": {
+		"text": "Bütünü eş parçalara ayırdın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.fraction_pizza.2": {
+		"text": "Doğru parçayı seçtin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.fraction_pizza.3": {
+		"text": "Parçaları doğru saydın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.grid.1": {
+		"text": "Yolu planladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.grid.2": {
+		"text": "Kareleri doğru boyadın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.grid.3": {
+		"text": "Yönleri doğru kullandın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.chart_build.1": {
+		"text": "Verileri grafiğe yerleştirdin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.chart_build.2": {
+		"text": "Grafiği doğru okudun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.chart_build.3": {
+		"text": "Tabloyu doğru doldurdun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balloon_pop.1": {
+		"text": "Zihninden hesapladın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balloon_pop.2": {
+		"text": "Doğru sonucu buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.balloon_pop.3": {
+		"text": "İşlemi kafandan yaptın!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.story.1": {
+		"text": "Hikâyede bunu fark ettin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.story.2": {
+		"text": "Hikâyeyi dikkatle dinledin!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.story.3": {
+		"text": "Hikâyedeki ipucunu buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.surec.1": {
+		"text": "Bir daha baktın ve buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.surec.2": {
+		"text": "Vazgeçmedin, buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.surec.3": {
+		"text": "Dikkatle baktın, buldun!",
+		"speaker": "BILGE"
+	},
+	"vo.ovgu.birlikte": {
+		"text": "Birlikte bulduk!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.tekrar_dene_1": {
 		"text": "Hımm, bir daha deneyelim mi?",
 		"speaker": "BILGE"
@@ -83,12 +296,59 @@
 		"text": "Sana bir ipucu vereyim. Parlayan yere bak!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.ipucu.kisa": {
+		"text": "Parlayan yere bak!",
+		"subtitle": "Sana bir ipucu vereyim. Parlayan yere bak!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.cozum": {
 		"text": "Gel, birlikte bakalım. Doğru cevap bu!",
 		"speaker": "BILGE"
 	},
+	"vo.genel.cozum.kisa": {
+		"text": "Birlikte bakalım.",
+		"subtitle": "Gel, birlikte bakalım. Doğru cevap bu!",
+		"speaker": "BILGE"
+	},
 	"vo.genel.sonra_tekrar": {
 		"text": "Bunu birazdan yine soracağım, hazır ol!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.sonra_tekrar.kisa": {
+		"text": "Bunu birazdan yine soracağım.",
+		"subtitle": "Bunu birazdan yine soracağım, hazır ol!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.yildizlar_1": {
+		"text": "Durağı bitirdin, bir yıldız senin!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.yildizlar_2": {
+		"text": "Durağı bitirdin, iki yıldız senin!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.yildizlar_3": {
+		"text": "Durağı bitirdin, üç yıldız senin!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_1": {
+		"text": "Yeni bir çıkartma kazandın! Albümüne ekledim.",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_2": {
+		"text": "Albümüne yeni bir çıkartma geldi!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_3": {
+		"text": "Bu çıkartmayı albümüne koydum!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_4": {
+		"text": "Çıkartman albümünde yerini aldı!",
+		"speaker": "BILGE"
+	},
+	"vo.genel.cikartma_5": {
+		"text": "İşte yeni çıkartman! Albümüne ekledim.",
 		"speaker": "BILGE"
 	},
 	"vo.genel.yildiz_1": {
@@ -119,6 +379,11 @@
 		"text": "Tekrar Bulutu geldi! Öğrendiklerimizi hatırlayalım mı?",
 		"speaker": "BILGE"
 	},
+	"vo.genel.tekrar_bulutu.kisa": {
+		"text": "Tekrar Bulutu geldi!",
+		"subtitle": "Tekrar Bulutu geldi! Öğrendiklerimizi hatırlayalım mı?",
+		"speaker": "BILGE"
+	},
 	"vo.genel.album": {
 		"text": "Çıkartma albümün.",
 		"speaker": "ANLATICI"
@@ -141,6 +406,54 @@
 	},
 	"vo.genel.uyku_zamani": {
 		"text": "Bugünlük bu kadar! Uyku zamanı. Yarın yine oynarız, görüşürüz!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.dinlenme": {
+		"text": "Bugünlük bu kadar! Şimdi dinlenme zamanı.",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.saklandi": {
+		"text": "Yaptıkların saklandı.",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.ogrendin.matematik": {
+		"text": "Bugün Matematik'te yeni şeyler öğrendin!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.ogrendin.turkce": {
+		"text": "Bugün Türkçe'de yeni şeyler öğrendin!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.ogrendin.hayat_bilgisi": {
+		"text": "Bugün Hayat Bilgisi'nde yeni şeyler öğrendin!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.ogrendin.fen": {
+		"text": "Bugün Fen Bilimleri'nde yeni şeyler öğrendin!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.genel": {
+		"text": "Bugün birlikte oynadık, çok keyifliydi!",
+		"speaker": "BILGE"
+	},
+	"vo.oturum.anlat": {
+		"text": "Bugün öğrendiklerini bir büyüğüne anlatabilirsin.",
+		"speaker": "BILGE"
+	},
+	"vo.mola.once_bu_durak": {
+		"text": "Önce bu durak, sonra dinleniyoruz.",
+		"speaker": "BILGE"
+	},
+	"vo.mola.son_soru": {
+		"text": "Son soru, sonra dinleniyoruz.",
+		"speaker": "BILGE"
+	},
+	"vo.mola.birazdan": {
+		"text": "Birazdan dinlenme zamanı.",
+		"speaker": "BILGE"
+	},
+	"vo.mola.burada_duralim": {
+		"text": "Bugünlük burada duralım.",
 		"speaker": "BILGE"
 	},
 	"vo.genel.veli_cagir": {

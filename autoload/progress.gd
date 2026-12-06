@@ -81,6 +81,57 @@ func best_stars(profile_id: String, node_id: String) -> int:
 func stickers(profile_id: String) -> PackedStringArray:
 	return PackedStringArray(_profile(profile_id).get("stickers", []))
 
+## O gün kazanılan çıkartmalar (kazanma sırasıyla).
+func stickers_on_day(profile_id: String, day: int) -> PackedStringArray:
+	var res: PackedStringArray = PackedStringArray()
+	var p: Dictionary = _profile(profile_id)
+	var days: Variant = p.get("sticker_days")
+	if p.is_empty() or not (days is Dictionary):
+		return res
+	for s: Variant in p.get("stickers", []):
+		if int((days as Dictionary).get(s, -1)) == day:
+			res.append(str(s))
+	return res
+
+## Bugün (last_day == day) oynanan dersler, kod önekinden: MAT. matematik, T. turkce,
+## HB. hayat_bilgisi, FB. fen. Gün içi sıra kayıtlı olmadığından sabit sıra: matematik, turkce,
+## hayat_bilgisi, fen.
+func subjects_on_day(profile_id: String, day: int) -> PackedStringArray:
+	var found: Dictionary = {}
+	var outs: Variant = _profile(profile_id).get("outcomes")
+	if outs is Dictionary:
+		for code: Variant in (outs as Dictionary):
+			var e: Variant = (outs as Dictionary)[code]
+			if not (e is Dictionary) or int((e as Dictionary).get("last_day", 0)) != day:
+				continue
+			var prefix: String = str(code).get_slice(".", 0)
+			match prefix:
+				"MAT": found["matematik"] = true
+				"T": found["turkce"] = true
+				"HB": found["hayat_bilgisi"] = true
+				"FB": found["fen"] = true
+	var res: PackedStringArray = PackedStringArray()
+	for subject: String in ["matematik", "turkce", "hayat_bilgisi", "fen"]:
+		if found.has(subject):
+			res.append(subject)
+	return res
+
+## Genel satırın dinlendiğini kaydeder ve söylenecek kimliği döner (tekrarlarda "<id>.kisa").
+## Profil yoksa ya da satır kısaltılabilir değilse kimlik olduğu gibi döner, kayıt yapılmaz.
+func general_line(profile_id: String, id: String) -> String:
+	var p: Dictionary = _profile(profile_id)
+	if p.is_empty() or not MotivationConfig.SHORTENABLE.has(id):
+		return id
+	if not (p.get("heard") is Dictionary):
+		p["heard"] = {}
+	var heard: Dictionary = p["heard"]
+	var entry: Dictionary = heard.get(id, {}) if heard.get(id) is Dictionary else {}
+	var today: int = clock.today()
+	var chosen: String = NarrationPolicy.choose(id, entry, today)
+	heard[id] = NarrationPolicy.record(entry, today)
+	save.save()
+	return chosen
+
 func outcome_mastery(profile_id: String, code: String) -> float:
 	var outs: Dictionary = _profile(profile_id).get("outcomes", {})
 	var e: Variant = outs.get(code)
@@ -115,6 +166,9 @@ func record_node(profile_id: String, node_id: String, results: Array[RoundResult
 		if not sticker.is_empty() and not owned.has(sticker):
 			owned.append(sticker)
 			out["new_sticker"] = sticker
+			if not (p.get("sticker_days") is Dictionary):
+				p["sticker_days"] = {}
+			(p["sticker_days"] as Dictionary)[sticker] = clock.today()
 	var unlocked_now: PackedStringArray = decor_unlocked(profile_id)
 	if unlocked_now.size() > unlocked_before:
 		out["new_decor"] = unlocked_now[unlocked_now.size() - 1]

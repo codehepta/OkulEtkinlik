@@ -255,3 +255,45 @@ func test_outcome_record_tracks_rounds_and_adjust() -> void:
 	assert_eq(int(rec["adj"]), 1, "üç kusursuz tur zorluğu artırır")
 	rec["adj"] = -1
 	assert_eq(int(_p.outcome_record(pid, "TEST.1")["adj"]), 1, "dönen kayıt kopyadır")
+
+func test_general_line_records_and_saves() -> void:
+	var id: String = _p.create_profile("a", "n", 1)
+	var line: String = "vo.genel.ipucu"
+	for i: int in 3:
+		assert_eq(_p.general_line(id, line), line, "ilk üç dinleme tam")
+	assert_eq(_p.general_line(id, line), line + ".kisa", "dördüncü kısa")
+	var heard: Dictionary = _p._profile(id)["heard"]
+	assert_eq(heard[line], {"n": 4, "day": 100})
+	var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE_DIR.path_join("save_v1.json")))
+	assert_eq(int(disk["profiles"][0]["heard"][line]["n"]), 4, "diske yazıldı")
+	_p.clock.fixed_day = 108
+	assert_eq(_p.general_line(id, line), line, "7 gün sonra yine tam")
+	assert_eq(_p._profile(id)["heard"][line], {"n": 1, "day": 108})
+
+func test_general_line_unknown_profile_or_unlisted_unchanged() -> void:
+	assert_eq(_p.general_line("yok", "vo.genel.ipucu"), "vo.genel.ipucu")
+	var id: String = _p.create_profile("a", "n", 1)
+	assert_eq(_p.general_line(id, "vo.genel.aferin_1"), "vo.genel.aferin_1")
+	assert_false((_p._profile(id)["heard"] as Dictionary).has("vo.genel.aferin_1"))
+
+func test_stickers_on_day() -> void:
+	var id: String = _p.create_profile("a", "n", 1)
+	_p.record_node(id, N1, _res([_rr(0)]))
+	assert_eq(_p.stickers_on_day(id, 100), PackedStringArray(["st.matematik.elma"]))
+	assert_eq(_p.stickers_on_day(id, 99), PackedStringArray())
+	_p.clock.fixed_day = 101
+	_p.record_node(id, N1, _res([_rr(0)]))
+	assert_eq(_p.stickers_on_day(id, 100).size(), 1, "tekrar oynamak günü değiştirmez")
+	assert_eq(_p.stickers_on_day("yok", 100), PackedStringArray())
+
+func test_subjects_on_day_fixed_order_by_prefix() -> void:
+	var id: String = _p.create_profile("a", "n", 1)
+	var outs: Dictionary = _save.data["profiles"][0]["outcomes"]
+	outs["FB.1.1.1"] = {"mastery": 0.5, "last_day": 100}
+	outs["T.1.1.1"] = {"mastery": 0.5, "last_day": 100}
+	outs["MAT.1.1.1"] = {"mastery": 0.5, "last_day": 99}
+	outs["HB.1.1.1"] = {"mastery": 0.5, "last_day": 100}
+	assert_eq(_p.subjects_on_day(id, 100), PackedStringArray(["turkce", "hayat_bilgisi", "fen"]))
+	assert_eq(_p.subjects_on_day(id, 99), PackedStringArray(["matematik"]))
+	assert_eq(_p.subjects_on_day(id, 5), PackedStringArray())
+	assert_eq(_p.subjects_on_day("yok", 100), PackedStringArray())

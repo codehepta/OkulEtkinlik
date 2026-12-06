@@ -128,6 +128,7 @@ func _on_card_input(event: InputEvent, index: int) -> void:
 			return
 		_drag_index = index
 		_drag_offset = card.get_global_mouse_position() - card.global_position
+		_notify_input_started()
 		card.move_to_front()
 		_tap_feedback(card)
 	elif event is InputEventMouseMotion and _drag_index == index:

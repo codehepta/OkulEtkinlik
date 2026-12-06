@@ -422,3 +422,15 @@ Otomatik denetimler her PR'da çalışır: dokunma hedefleri bütün ekranlarda 
 4. Hayat Kasabası patikasında okul tabelası yazısız.
 5. iOS: veli paneli → Profil ve yedek → "Yedeği dışa aktar", sonra Dosyalar → "Bu iPhone'da" → Bilgi Adası klasöründe yedek dosyası görünür.
 6. Mağaza ekran görüntüleri (`fastlane/metadata/android/en-US/images/`, `fastlane/screenshots/tr/`) güncel arayüzle aynı.
+
+## Motivasyon M1 — dersin içi (Emrah, cihazda)
+1. **Yanlış sonrası kesme:** 2. ya da 3. sınıfta bir turda yanlış cevap ver. "Tekrar dene" satırından sonra yönerge tekrar okunurken (en az 1 sn sonra) bir cevaba dokun: ses kesilir ve dokunuş cevap olarak değerlendirilir. 1. sınıfta aynı adımda hedef uyaran (ses ya da sözcük) yeniden çalar. Yanlıştan hemen sonraki çift dokunuş yok sayılır.
+2. **Hareketi azalt:** Ayarlarda "Hareketi azalt" açık, ses kapalıyken doğru cevap ver. Bilge'nin sevinç pozu ve doğru seçilen öğede onay işareti yine görünür.
+3. **Günlük sınır ve yumuşak kapanış:** Veli panelinden günlük sınırı 10 dk yap. Süre dolmaya yaklaşınca durak başlamadan "Önce bu durak, sonra dinleniyoruz" uyarısı gelir. Durağı bitir: "Bugünlük burada duralım" söylenir ve dinlenme ekranı açılır. Uygulamayı kapatıp yeniden aç: kilitli değil, oyun açılır.
+4. **Süre son turda biterse:** Son turda süreyi bitir. Önce sonuç ekranı görünür, ardından dinlenme ekranı gelir; durak yarıda kesilmez.
+5. **Oturum sonu ekranı:** Arka planda Ağaç Evi, Bilge el sallıyor, bugün kazanılan çıkartmalar görünür. Metinlerde "yarın" ifadesi yok. Tekrar dinleme düğmesi çalışır.
+6. **Ev düğmesi:** Bir durağın ortasında ev düğmesine bas. Öğrenme (ustalık) ilerlemesi kaydedilmiş kalır; durağı yeniden açınca durak baştan başlar. Düğmeye art arda basınca çift kayıt olmaz.
+7. **Sonuç ekranı:** Yalnızca kazanılan yıldızlar görünür (boş yuva yok). Arka plana dokunmak sonuç animasyonunu hızlandırır.
+8. **Sayma turunda onay işareti:** Bir `count_choose` turunda (ör. 1. sınıf Matematik, sayma) doğru sayıya dokun. Yeşil onay işareti seçilen sayının üstünü örtmez; sayı okunur kalır.
+9. **Ev düğmesinin yeri:** Her ders ekranında (bütün şablonlar) sağ üstteki ev düğmesi en yakın cevap hedefinden (seçenek, sürükleme kartı, yuva) en az 24 px uzakta durur. Cevap verirken yanlışlıkla kolayca basılmaz.
+10. **Yumuşak kapanıştan dönüş:** 3. adımdaki yumuşak kapanıştan sonra "Bir büyüğünü çağır" ile veli kapısını aç ve Geri'ye bas: profil seçimine dönülür ve çocuk oynamaya devam edebilir. Bu beklenen davranıştır (yumuşak kapanış süreyi kilitlemez).

@@ -18,6 +18,9 @@ var _figure: TextureRect
 var _shadow: Control
 var _talk_tween: Tween = null
 var _talking: bool = false
+var _pose: String = ""
+var _pose_gen: int = 0
+var _default_texture: Texture2D = null
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -32,6 +35,7 @@ func _ready() -> void:
 	_figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_figure.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_figure.texture = _pick_texture()
+	_default_texture = _figure.texture
 	add_child(_figure)
 	resized.connect(_on_resized)
 	_on_resized()
@@ -138,6 +142,33 @@ func cheer() -> void:
 	var tw: Tween = create_tween()
 	tw.tween_property(_figure, "position:y", -36.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_figure, "position:y", 0.0, 0.22).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+## Geçici poz: char.bilge.<poz> dokusuna geçer, süre dolunca varsayılana döner.
+## Hareket azaltılmışken de çalışır (doku değişimi hareket sayılmaz). Poz dokusu yoksa mevcut kalır.
+func set_pose(pose: String, seconds: float) -> void:
+	if _figure == null:
+		return
+	var key: String = "char.bilge.%s" % pose
+	if not ResourceLoader.exists(AssetPaths.image_path(key)):
+		return
+	var tex: Texture2D = AssetRegistry.texture(key)
+	if tex == null:
+		return
+	_pose_gen += 1
+	var gen: int = _pose_gen
+	_pose = pose
+	_figure.texture = tex
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(maxf(seconds, 0.0)).timeout
+	if gen != _pose_gen or _figure == null or not is_instance_valid(_figure):
+		return
+	_pose = ""
+	_figure.texture = _default_texture
+
+## Şu anki geçici poz; varsayılan görünümde boş metin.
+func current_pose() -> String:
+	return _pose
 
 func _reduce_motion() -> bool:
 	return ClayStyle.reduce_motion()
