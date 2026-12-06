@@ -41,8 +41,13 @@ static func collect_from_json(v: Variant, out: Dictionary) -> void:
 	elif v is Array:
 		for x: Variant in v:
 			collect_from_json(x, out)
-	elif v is String and is_asset_key(v as String):
-		out[v] = true
+	elif v is String:
+		# Oyuncak adımı "sound:<sfx>" ise önek atılır (ToySteps); düz adımlar anahtar değildir.
+		var k: String = v as String
+		if k.begins_with(ToySteps.SOUND_PREFIX):
+			k = str(ToySteps.parse(k)["sfx"])
+		if is_asset_key(k):
+			out[k] = true
 
 ## Kaynak koddaki tırnaklı anahtarlar; metin anahtarları (strings.tr.json) ve
 ## biçimlendirilmiş/yarım anahtarlar atlanır. Sıra korunur, yinelenenler atılır.
