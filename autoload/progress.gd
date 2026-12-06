@@ -184,7 +184,10 @@ func record_node(profile_id: String, node_id: String, results: Array[RoundResult
 	var unit_done: bool = not was_done and UnitRules.unit_done(unit, done_checker(profile_id))
 	out["unit_done"] = unit_done
 	if unit_done:
-		p["decor_count"] = mini(int(p.get("decor_count", 0)) + 1, decor_items().size())
+		# Katalog okunamadıysa (boş) üst sınır uygulanmaz; yoksa açılmış süsler silinirdi.
+		var count: int = int(p.get("decor_count", 0)) + 1
+		var catalog: int = decor_items().size()
+		p["decor_count"] = mini(count, catalog) if catalog > 0 else count
 	var unlocked_now: PackedStringArray = decor_unlocked(profile_id)
 	if unlocked_now.size() > unlocked_before:
 		out["new_decor"] = unlocked_now[unlocked_now.size() - 1]

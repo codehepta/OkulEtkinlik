@@ -320,6 +320,18 @@ func test_decor_new_keys_and_mark_seen() -> void:
 	assert_eq(_p.decor_new_keys(id), PackedStringArray())
 	assert_eq(_save.data["profiles"][0]["decor_seen"], 2)
 
+## Katalog okunamazsa (boş) ünite bitişi süs sayısını sıfırlamaz; sayı yine bir artar.
+## "items" dizisi olmayan geçerli bir JSON, bozuk katalog yerine geçer.
+func test_decor_count_kept_when_catalog_fails_to_load() -> void:
+	_p.decor_path = "res://tests/fixtures/landmarks.json"
+	var id: String = _p.create_profile("a", "n", 1)
+	_save.data["profiles"][0]["decor_count"] = 5
+	_p.record_node(id, N1, _res([_rr(0)]))
+	var r: Dictionary = _p.record_node(id, N2, _res([_rr(0)]))
+	assert_true(r["unit_done"])
+	assert_eq(_save.data["profiles"][0]["decor_count"], 6, "katalog yokken sayı silinmez")
+	assert_push_error_count(1)
+
 func _use_landmarks() -> void:
 	_db.landmarks_path = "res://tests/fixtures/landmarks.json"
 	_db.load_all("res://tests/fixtures/landmark_lesson")
@@ -363,6 +375,20 @@ func test_mark_build_shown() -> void:
 	assert_eq(_p.pending_builds(id, 1, "turkce"), PackedStringArray())
 	_p.mark_build_shown(id, "g1.turkce.u01#1")
 	assert_eq((_save.data["profiles"][0]["landmarks_shown"] as Array).count("g1.turkce.u01#1"), 1)
+
+func test_landmarks_shown() -> void:
+	_use_landmarks()
+	var id: String = _p.create_profile("a", "n", 1)
+	assert_eq(_p.landmarks_shown(id), PackedStringArray(), "tohumlanmamış: boş")
+	assert_eq(_p.landmarks_shown("yok"), PackedStringArray(), "bilinmeyen profil: boş")
+	_save.data["profiles"][0]["landmarks_shown"] = "bozuk"
+	assert_eq(_p.landmarks_shown(id), PackedStringArray(), "dizi değilse boş")
+	_save.data["profiles"][0].erase("landmarks_shown")
+	_finish(id, U1)
+	_p.pending_builds(id, 1, "turkce")
+	assert_eq(_p.landmarks_shown(id), PackedStringArray(["g1.turkce.u01#1"]), "tohum bitmiş bölümü içerir")
+	_p.mark_build_shown(id, "g1.turkce.u02#1")
+	assert_eq(_p.landmarks_shown(id), PackedStringArray(["g1.turkce.u01#1", "g1.turkce.u02#1"]))
 
 func test_say_once() -> void:
 	var id: String = _p.create_profile("a", "n", 1)
