@@ -32,6 +32,8 @@ const THUMB_GAP: float = 12.0
 const ITEM_COLOR: Color = ClayStyle.PEACH
 const EXAMPLE_COLOR: Color = ClayStyle.IVORY
 const AUTO_STEP_SECONDS: float = 0.35
+## Hareket azaltılmışken Bilge'nin yerleştirme adımı.
+const BILGE_REDUCED_STEP_S: float = 0.25
 
 var _bins: Array = []
 var _items: Array = []
@@ -48,6 +50,9 @@ var _contents: Array = []
 var _tray_order: Array[int] = []
 var _drag_index: int = -1
 var _drag_offset: Vector2 = Vector2.ZERO
+## Bilge'nin yanlış kutuya koyduğu öğe (-1: yok). Mantıkta yerleşmemiştir; evi Bilge'nin kutusudur.
+var _bilge_item: int = -1
+var _bilge_mark_view: Control = null
 
 func setup(params: Dictionary, difficulty_value: int, context: RoundContext) -> void:
 	_init_round(difficulty_value, context)
@@ -202,14 +207,14 @@ func _drop(item: int, bin: int) -> void:
 	if not _can_input() or item < 0 or item >= _item_views.size() or _placed[item]:
 		return
 	if bin < 0 or bin >= _bin_views.size():
-		_move_to(_item_views[item], _item_home[item])
+		_return_home(item)
 		return
 	if bin == _target[item]:
 		_place(item)
 		audio.play_sfx("sfx.drop")
 		_submit_answer(true, open_items().is_empty())
 	else:
-		_move_to(_item_views[item], _item_home[item])
+		_return_home(item)
 		_submit_answer(false, false)
 
 ## Öğeyi kutusunun iç bölmesinde sıradaki küçük yere taşır.
@@ -220,13 +225,25 @@ func _place(item: int, animate: bool = true) -> void:
 	(_contents[bin] as Array).append(item)
 	var v: Control = _item_views[item]
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Boyut yerine ölçek küçülür: görsel yer tutucunun 128 px alt sınırı kartı taşırmasın.
-	v.pivot_offset = Vector2.ZERO
-	var k: float = THUMB / _side
+	if item == _bilge_item and is_instance_valid(_bilge_mark_view):
+		# Çocuk düzeltti: Bilge'nin işareti doğru kutuda kalmasın.
+		v.remove_child(_bilge_mark_view)
+		_bilge_mark_view.queue_free()
+		_bilge_mark_view = null
+	_shrink_to(v, _slot_pos(bin, slot), animate)
+
+## Kutunun iç bölmesinde `slot` sırasındaki küçük yerin konumu.
+func _slot_pos(bin: int, slot: int) -> Vector2:
 	var cols: int = maxi(1, int((_bin_w - BIN_PAD * 2.0 + THUMB_GAP) / (THUMB + THUMB_GAP)))
 	var row_w: float = cols * THUMB + (cols - 1) * THUMB_GAP
 	var origin: Vector2 = _bin_views[bin].position + Vector2((_bin_w - row_w) / 2.0, HEADER_H + 12.0)
-	var pos: Vector2 = origin + Vector2((slot % cols) * (THUMB + THUMB_GAP), (slot / cols) * (THUMB + THUMB_GAP))
+	return origin + Vector2((slot % cols) * (THUMB + THUMB_GAP), (slot / cols) * (THUMB + THUMB_GAP))
+
+## Öğeyi kutu içindeki küçük boyutuyla `pos`'a taşır.
+func _shrink_to(v: Control, pos: Vector2, animate: bool) -> void:
+	# Boyut yerine ölçek küçülür: görsel yer tutucunun 128 px alt sınırı kartı taşırmasın.
+	v.pivot_offset = Vector2.ZERO
+	var k: float = THUMB / _side
 	if animate and not _reduce_motion() and is_inside_tree():
 		var tw: Tween = v.create_tween().set_parallel(true)
 		tw.tween_property(v, "position", pos, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -234,6 +251,14 @@ func _place(item: int, animate: bool = true) -> void:
 	else:
 		v.position = pos
 		v.scale = Vector2(k, k)
+
+## Yanlış kutu ya da kutu dışı: öğe sürüklemenin başladığı yere geri seker. Bilge'nin öğesinin
+## evi Bilge'nin kutusudur; oraya küçük boyutuyla döner.
+func _return_home(item: int) -> void:
+	if item == _bilge_item:
+		_shrink_to(_item_views[item], _item_home[item], true)
+	else:
+		_move_to(_item_views[item], _item_home[item])
 
 func _move_to(view: Control, pos: Vector2, seconds: float = 0.25) -> void:
 	if _reduce_motion() or not is_inside_tree():
@@ -310,6 +335,65 @@ func _auto_complete() -> void:
 		_submit_answer(true, open_items().is_empty())
 		await _wait(AUTO_STEP_SECONDS)
 	_busy = false
+
+# --- Bilge kipi ---
+
+## Ders/kutu süzgeci runner'da (BilgeTurn.template_ok); burada yalnızca yanlış koyulacak bir öğe
+## bulunup bulunmadığına bakılır (geçerli içerikte her zaman bulunur).
+func supports_bilge() -> bool:
+	return _bilge_plan().x >= 0
+
+## Bilge'nin planı: x = yanlış koyulacak öğe (tepsideki son açık öğe), y = yanlış kutu; yoksa (-1, -1).
+func _bilge_plan() -> Vector2i:
+	var order: Array[int] = _open_in_tray_order()
+	var targets: Array[int] = []
+	for i: int in order:
+		targets.append(_target[i])
+	var m: Vector2i = BilgeTurn.bin_mistake(targets, _bins.size())
+	if m.x < 0:
+		return Vector2i(-1, -1)
+	return Vector2i(order[m.x], m.y)
+
+func _open_in_tray_order() -> Array[int]:
+	var res: Array[int] = []
+	for i: int in _tray_order:
+		if not _placed[i]:
+			res.append(i)
+	return res
+
+## Bilge tepsideki öğeleri sırayla doğru kutularına koyar, sonuncuyu yanlış kutuya koyar ve
+## işaretler. O öğe mantıkta yerleşmemiştir ve oradan sürüklenebilir. Cevap sayılmaz, ses çalmaz.
+func bilge_propose() -> void:
+	var plan: Vector2i = _bilge_plan()
+	if plan.x < 0 or _done:
+		return
+	var step_s: float = BILGE_REDUCED_STEP_S if _reduce_motion() else MotivationConfig.BILGE_SLOW_STEP_S
+	_busy = true
+	for i: int in _open_in_tray_order():
+		if i == plan.x:
+			continue
+		_place(i)
+		await _wait(step_s)
+	var v: Control = _item_views[plan.x]
+	_bilge_item = plan.x
+	_item_home[plan.x] = _slot_pos(plan.y, (_contents[plan.y] as Array).size())
+	_shrink_to(v, _item_home[plan.x], true)
+	v.move_to_front()
+	_bilge_mark_view = _bilge_mark(v)
+	await _wait(step_s)
+	_busy = false
+
+## Doğru cevaptan sonra (`_done` iken de) düzeltilen öğe ve kutusu parlar, kutunun etiketi okunur.
+func bilge_explain() -> void:
+	if _bilge_item < 0:
+		return
+	var bin: int = _target[_bilge_item]
+	_glow(_item_views[_bilge_item])
+	_glow(_bin_views[bin])
+	var voice: String = Token.voice_of((_bins[bin] as Dictionary)["label"] as Dictionary)
+	if voice != "":
+		narrator.say(voice)
+	await _wait(0.6)
 
 # --- Test kancaları ---
 

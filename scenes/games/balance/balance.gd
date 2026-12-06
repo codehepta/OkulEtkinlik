@@ -103,6 +103,7 @@ var _supports: Array[Control] = []
 var _missing_tile: Control = null
 var _missing_side: int = -1
 var _hint_total: int = -1
+var _total_tile: Control = null
 var _tilt_tween: Tween = null
 var _item_count: int = 0
 ## Kefe başına nesne görüntüleri (bire bir eşleme ipucu için).
@@ -524,13 +525,8 @@ func _hint_estimate() -> void:
 			_glow(_diff_tile)
 	elif _phase == "check" and not _calc:
 		_glow(_add_button)
-	elif _phase == "check" and _hint_total < 0:
-		var full_side: int = 1 - _missing_side
-		_hint_total = _sum(_left if full_side == 0 else _right)
-		var pan: Control = _pans[full_side]
-		var t: Control = Widgets.make_tile(pan, str(_hint_total), Rect2(Vector2((PAN_SIZE.x - 170.0) / 2.0 + (-110.0 if full_side == 0 else 110.0), -150.0), Vector2(170, 130)), 72, ClayStyle.BUTTER)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_glow(t)
+	elif _phase == "check":
+		_show_full_total()
 
 func _debug_estimate(index: int) -> void:
 	_pick_estimate(index)
@@ -766,23 +762,89 @@ func _hint_one() -> void:
 		_lower_supports(0.5)
 		_tilt_to(_tilt_for(_sum(_left), _sum(_right)) * 0.5)
 	elif _mode == "scale":
-		if _hint_total >= 0:
-			return
-		var full_side: int = 1 - _missing_side
-		_hint_total = _sum(_left if full_side == 0 else _right)
-		var pan: Control = _pans[full_side]
-		var t: Control = Widgets.make_tile(pan, str(_hint_total), Rect2(Vector2((PAN_SIZE.x - 170.0) / 2.0 + (-110.0 if full_side == 0 else 110.0), -150.0), Vector2(170, 130)), 72, ClayStyle.BUTTER)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_glow(t)
+		_show_full_total()
 	else:
-		var target: int = (_value - _min) / _tick
-		for i: int in [target - 1, target + 1]:
-			if i >= 0 and i < tick_count():
-				_labels[i] = true
-		_refresh_labels()
-		for i: int in [target - 1, target + 1]:
-			if _label_views.has(i):
-				_glow(_label_views[i])
+		_show_neighbour_labels()
+
+## Eksik değer ipucu: dolu kefenin üstünde toplam kartı belirir ve parlar (bir kez oluşturulur;
+## yeniden çağrılınca var olan kart yeniden parlar).
+func _show_full_total() -> void:
+	if _total_tile != null:
+		_glow(_total_tile)
+		return
+	var full_side: int = 1 - _missing_side
+	_hint_total = _sum(_left if full_side == 0 else _right)
+	var pan: Control = _pans[full_side]
+	_total_tile = Widgets.make_tile(pan, str(_hint_total), Rect2(Vector2((PAN_SIZE.x - 170.0) / 2.0 + (-110.0 if full_side == 0 else 110.0), -150.0), Vector2(170, 130)), 72, ClayStyle.BUTTER)
+	_total_tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_glow(_total_tile)
+
+## Sayı doğrusu ipucu: doğru çentiğin iki komşusunun etiketi görünür ve parlar.
+func _show_neighbour_labels() -> void:
+	var target: int = (_value - _min) / _tick
+	for i: int in [target - 1, target + 1]:
+		if i >= 0 and i < tick_count():
+			_labels[i] = true
+	_refresh_labels()
+	for i: int in [target - 1, target + 1]:
+		if _label_views.has(i):
+			_glow(_label_views[i])
+
+# ================= Bilge kipi =================
+
+## Karşılaştırma, eksik değer, bul ve yerleştir desteklenir; tahmin kipi ve işaret konamayan
+## turlar desteklenmez (runner her öneriden sonra "Bilge doğru mu yaptı?" diye sorar).
+func supports_bilge() -> bool:
+	return _bilge_target() != null
+
+## Bilge'nin işaret koyacağı hedef (seçenek karosu ya da çentik sütunu); yoksa null.
+## compare: ters okunan ilişki kartı; missing/find: yakın yanlış sayı; place: doğru çentiğin sol
+## komşusu (yoksa sağ komşusu).
+func _bilge_target() -> Control:
+	if _phase != "":
+		return null
+	var idx: int = -1
+	if _mode == "scale" and _ask == "compare":
+		idx = RELATIONS.find(BilgeTurn.relation_mistake(RELATIONS[_correct]))
+		return _choice_views[idx] if idx >= 0 and idx < _choice_views.size() else null
+	if _is_place():
+		idx = _correct - 1 if _correct > 0 else _correct + 1
+		return _columns[idx] if idx >= 0 and idx < _columns.size() else null
+	if (_mode == "scale" and _ask == "missing") or (_mode == "number_line" and _ask == "find"):
+		var answer: int = _answer if _mode == "scale" else _value
+		var mistake: int = BilgeTurn.near_mistake(answer, _choice_values)
+		if mistake == answer:
+			return null
+		idx = _choice_values.find(mistake)
+		return _choice_views[idx] if idx >= 0 and idx < _choice_views.size() else null
+	return null
+
+## Bilge yanlış seçeneği işaretler (yerleştirmede işaretçi de o çentiğe iner). Terazi eğilmez;
+## cevap sayılmaz, ses çalmaz.
+func bilge_propose() -> void:
+	var target: Control = _bilge_target()
+	if target == null:
+		return
+	if _is_place():
+		_place_marker(_columns.find(target))
+	_bilge_mark(target)
+	await _wait(0.3 if _reduce_motion() else MotivationConfig.BILGE_SLOW_STEP_S)
+
+## Doğru cevaptan sonra ipucu-1 görseli (`_done` iken de): nesne gruplarında bire bir eşleme,
+## eksik değerde dolu kefenin toplamı, sayı doğrusunda komşu çentik etiketleri. Sayılarla
+## karşılaştırmada boş döner (terazi doğru cevapta zaten eğilir).
+func bilge_explain() -> void:
+	if _phase != "":
+		return
+	if _mode == "scale" and _ask == "compare":
+		if _item == "":
+			return
+		_show_pairs()
+	elif _mode == "scale":
+		_show_full_total()
+	else:
+		_show_neighbour_labels()
+	await _wait(0.4)
 
 ## Nesne gruplarında ipucu 1: iki kefedeki nesneler bire bir çizgiyle eşlenir, eşi olmayanlar
 ## parlar (hangi grubun daha çok olduğu sayı bilmeden görülür).
