@@ -87,9 +87,12 @@ func test_is_done_and_unit_done() -> void:
 func test_fixture_landmarks_valid() -> void:
 	assert_eq(_errs(_data), [] as Array[String])
 
+## Yalnızca "bu ünitede yok" hatası; son konum geçersizken "son düğümde bitmeli" eklenmez.
 func test_until_in_other_unit_is_error() -> void:
 	_data["units"]["g1.turkce.u01"][0]["until"] = "g1.turkce.u02.n02"
-	assert_gt(_errs(_data).size(), 0)
+	var expected: Array[String] = [ContentValidator.msg("err.landmarks.until_missing",
+		{"id": "g1.turkce.u01", "until": "g1.turkce.u02.n02"})]
+	assert_eq(_errs(_data), expected)
 
 func test_respectful_with_toy_is_error() -> void:
 	_data["landmarks"]["yapi_c"]["toy"] = ["glow"]

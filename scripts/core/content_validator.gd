@@ -209,6 +209,7 @@ static func validate_landmarks(data: Dictionary, units_by_id: Dictionary, has_vo
 			var lm: String = str((e as Dictionary).get("landmark", ""))
 			if not defs.has(lm):
 				errs.append(msg("err.landmarks.undefined", {"id": unit_id, "landmark": lm}))
-		if last != ids.size() - 1:
+		# Son konum geçersizse (until_missing zaten yazıldı) ikinci hata eklenmez.
+		if last >= 0 and last != ids.size() - 1:
 			errs.append(msg("err.landmarks.until_last", {"id": unit_id}))
 	return errs
