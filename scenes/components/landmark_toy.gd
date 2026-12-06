@@ -34,6 +34,7 @@ var _spin_key: String = ""
 var _image: Control = null
 var _spin_image: Control = null
 var _tween: Tween = null
+var _visitor_node: Control = null
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -102,6 +103,15 @@ func _kill_tween() -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_tween = null
+	# Yarım kalan durum bırakma: konuğu sil, renk ve dönmeyi kalıcı hâle döndür.
+	if _visitor_node != null and is_instance_valid(_visitor_node):
+		_visitor_node.queue_free()
+	_visitor_node = null
+	if _image != null:
+		_image.modulate = _base_color()
+		_image.rotation = 0.0
+	if _spin_image != null:
+		_spin_image.rotation = 0.0
 
 ## Yeni bir tween başlatır; öncekini keser.
 func _new_tween() -> Tween:
@@ -223,6 +233,7 @@ func _visitor() -> void:
 	var y: float = maxf(size.y - VISITOR_SIZE, 0.0)
 	add_child(v)
 	var tw: Tween = _new_tween()
+	_visitor_node = v
 	if _reduce():
 		# Hareketsiz eşdeğer: yanında 0,6 sn görünür, kaybolur.
 		v.position = Vector2(size.x - VISITOR_SIZE * 0.5, y)
@@ -232,7 +243,10 @@ func _visitor() -> void:
 		v.position = Vector2(-VISITOR_SIZE, y)
 		_hold(VISITOR_SECONDS)
 		tw.tween_property(v, "position:x", size.x, _secs(VISITOR_SECONDS))
-	tw.tween_callback(v.queue_free)
+	tw.tween_callback(func() -> void:
+		v.queue_free()
+		if _visitor_node == v:
+			_visitor_node = null)
 
 func _sound(sfx: String) -> void:
 	_hold(SOUND_BUSY_SECONDS)

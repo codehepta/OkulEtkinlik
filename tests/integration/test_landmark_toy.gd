@@ -140,7 +140,7 @@ func test_flash_rate_at_most_three_per_second() -> void:
 	t.connect("tapped", func() -> void: count[0] += 1)
 	var start: int = Time.get_ticks_msec()
 	var taps: int = 0
-	while Time.get_ticks_msec() - start < 1000 or taps < 20:
+	while true:
 		t.call("tap")
 		taps += 1
 		await wait_frames(1)
@@ -166,3 +166,13 @@ func test_setup_rerun_kills_old_tween() -> void:
 	await wait_seconds(0.2)
 	assert_eq((t.get_node("Image") as Control).rotation, 0.0)
 	assert_false(t.call("is_busy"))
+
+func test_setup_mid_visitor_removes_visitor() -> void:
+	var t: Control = _toy(["visitor"], PackedStringArray(["avatar.a"]))
+	t.set("time_scale", 1.0)
+	var before: int = t.get_child_count()
+	t.call("tap")
+	assert_eq(t.get_child_count(), before + 1)
+	t.call("setup", "landmark.test", ["glow"])
+	await wait_frames(2)
+	assert_eq(t.get_child_count(), before)
