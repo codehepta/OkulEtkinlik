@@ -84,10 +84,10 @@ Yerel üretilen görsellerin kaynağı (model, tohum, prompt): `docs/assets/imag
 | 103 | Motivasyon M2a: Ağaç Evi ikinci süs grubu (18 yeni süs) | Düşük | ⏳ Bekliyor (sahip onayı) |
 | 104 | Motivasyon M2a: ada yapıları seslendirmesi (15 `vo.yapi.*` + `vo.genel.agac_ev_sakin`, 16 satır; 12'si öğretmen gözden geçirmesi bekler) | Orta | ⏳ Bekliyor (sahip onayı) |
 | 105 | Motivasyon M3: Bilge'nin deneme turları ve istekleri seslendirmesi (6 `vo.bilge.deneme.*` + 4 `vo.bilge.istek.*`, 10 satır; 2'si öğretmen gözden geçirmesi bekler) | Orta | ⏳ Bekliyor (sahip onayı) |
-| 106 | Motivasyon M2a: ses efektleri (inşa sesleri + 12 oyuncak sesi, 15 efekt; CC0 ya da kodla üretilmiş) | Düşük | ⏳ Bekliyor (sahip onayı) |
+| 106 | Motivasyon M2a: ses efektleri (inşa sesleri + 12 oyuncak sesi, 15 efekt; CC0 ya da kodla üretilmiş) | Düşük | ✅ Tamam (earshot + Kenney CC0; dinleme kontrollü, Emrah seçti; 2026-12-06) |
 | 107 | Motivasyon M2b: ada yapıları, bütün bölgeler (27 yapı sprite'ı; Hayat Bilgisi 6, Matematik 13, Fen Bilimleri 8; ek parçalar kodla çizilir) | Orta | ⏳ Bekliyor (sahip onayı) |
 | 108 | Motivasyon M2b: ada yapıları seslendirmesi 2 (27 `vo.yapi.*` + `vo.yapi.ek_parca`, 28 satır; 27'si öğretmen gözden geçirmesi bekler) | Orta | ⏳ Bekliyor (sahip onayı) |
-| 109 | Motivasyon M2b: ses efektleri 2 (`sfx.toy_coin`, `sfx.toy_sand`; CC0 ya da kodla üretilmiş) | Düşük | ⏳ Bekliyor (sahip onayı) |
+| 109 | Motivasyon M2b: ses efektleri 2 (`sfx.toy_coin`, `sfx.toy_sand`; CC0 ya da kodla üretilmiş) | Düşük | ✅ Tamam (earshot + Freesound CC0 kum kaydı; Emrah seçti; 2026-12-06) |
 
 Önerilen sıra: 001 → 003 → 002 → 004 → 005 → 007 → 006 → 008 → 009 → 010 → 011 → 012 → 015 → 016 → 023 → 024 → 044 → 040 → 041 → 045 → 042 → 043 → 031 → 030 → 032 → 034 → 033 → 064 → 060 → 065 → 061 → 062 → 066 → 063 → 050 → 051 → 052 → 053 → 070 → 071 → 072 → 073 → 074 → 075 → 090 → 093 → 091 → 092 → 094 → 095 → 096. Hayat Bilgisi: 084 → 080 → 085 → 081 → 086 → 082 → 083 (önce seslendirme ve 1. sınıf, sonra üst sınıflar). Bilge karakter sayfası diğer bütün partilerin stil referansıdır.
 
