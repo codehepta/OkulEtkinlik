@@ -3541,5 +3541,7 @@
 	"err.landmarks.bad_step": "{id}: bilinmeyen oyuncak adımı: {step}",
 	"err.landmarks.spin_missing": "{id}: spin adımı için spin anahtarı gerekli",
 	"err.landmarks.voice_missing": "{id}: ses satırı yok: {voice}",
-	"err.landmarks.bad_entry": "{id}: bölüm kaydı hatalı"
+	"err.landmarks.bad_entry": "{id}: bölüm kaydı hatalı",
+	"err.landmarks.duplicate_in_subject": "{id}: {landmark} yapısı aynı sınıf ve derste ({scope}) birden fazla bölümde kullanılmış",
+	"err.landmarks.shared_across_subjects": "{landmark}: yapı birden fazla derste paylaşılamaz"
 }

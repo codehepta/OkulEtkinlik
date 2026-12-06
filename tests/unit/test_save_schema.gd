@@ -43,6 +43,12 @@ func test_new_profile_has_decor_fields() -> void:
 	assert_eq(p["decor_seen"], 0)
 	assert_null(p["landmarks_shown"])
 
+func test_landmarks_known_not_filled_by_defaults() -> void:
+	assert_false(SaveSchema.new_profile("p1", "a", "b", 1).has("landmarks_known"))
+	var d: Dictionary = {"schema_version": 3, "profiles": [{"id": "p1", "grade": 1}]}
+	assert_false(SaveSchema.migrate(d)["profiles"][0].has("landmarks_known"), "yok = bilinmiyor")
+	assert_eq(SaveSchema.VERSION, 3)
+
 func test_decor_ints_normalized() -> void:
 	var d: Dictionary = {"schema_version": 3, "profiles": [{"id": "p1", "decor_count": 2.0, "decor_seen": 1.0}]}
 	var p: Dictionary = SaveSchema.migrate(d)["profiles"][0]

@@ -65,6 +65,55 @@ static func pending_builds(segs: Array[Dictionary], done: Callable, shown: Array
 			res.append(str(s["id"]))
 	return res
 
+## Bölüm kimliğinin (`g<N>.…#<n>`) sınıfı; tanınmazsa 1.
+static func grade_of_segment(seg_id: String) -> int:
+	var re: RegEx = RegEx.new()
+	re.compile("^g(\\d+)\\.")
+	var m: RegExMatch = re.search(seg_id)
+	return int(m.get_string(1)) if m != null else 1
+
+## `built` içindeki bölümlerden yapısı `landmark` olanların sınıfları (sıralı, tekrarsız).
+## `seg_landmark`: bölüm kimliği -> yapı anahtarı.
+static func landmark_levels(landmark: String, built: PackedStringArray, seg_landmark: Dictionary) -> Array[int]:
+	var res: Array[int] = []
+	for id: String in built:
+		if str(seg_landmark.get(id, "")) == landmark:
+			var g: int = grade_of_segment(id)
+			if not res.has(g):
+				res.append(g)
+	res.sort()
+	return res
+
+## İlk (en küçük) sınıf temeldir; kalan sınıflar ek parçadır.
+static func addon_grades(levels: Array[int]) -> Array[int]:
+	var res: Array[int] = []
+	for i: int in range(1, levels.size()):
+		res.append(levels[i])
+	return res
+
+## "base": bu yapının daha küçük sınıfta kurulmuş bölümü yok; "addon": var.
+static func build_kind(seg_id: String, built: PackedStringArray, seg_landmark: Dictionary) -> String:
+	var lm: String = str(seg_landmark.get(seg_id, ""))
+	if lm.is_empty():
+		return "base"
+	var g: int = grade_of_segment(seg_id)
+	for id: String in built:
+		if id != seg_id and str(seg_landmark.get(id, "")) == lm and grade_of_segment(id) < g:
+			return "addon"
+	return "base"
+
+## Katalog büyümesi: `known` içinde olmayan (yeni) bölümlerden bitmiş olanlar sessizce `shown`a
+## eklenir; `known` güncel bütün kimliklere çıkar. `known` null = hiç bilinmiyor. Girdileri değiştirmez.
+static func silent_seed(all_ids: PackedStringArray, known: Variant, shown: Array, done: Callable) -> Dictionary:
+	var known_arr: Array = known if known is Array else []
+	var new_shown: Array = shown.duplicate()
+	var new_known: Array = []
+	for id: String in all_ids:
+		new_known.append(id)
+		if not known_arr.has(id) and bool(done.call(id)) and not new_shown.has(id):
+			new_shown.append(id)
+	return {"shown": new_shown, "known": new_known}
+
 ## Ünitenin bütün düğümleri tamamlandı mı.
 static func unit_done(unit: Dictionary, done: Callable) -> bool:
 	for n: Variant in unit.get("nodes", []):
