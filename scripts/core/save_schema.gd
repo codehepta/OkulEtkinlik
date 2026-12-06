@@ -37,9 +37,10 @@ static func new_save() -> Dictionary:
 		"profiles": [],
 	}
 
-## Cihaz başına günlük kullanım (bütün profillerin toplamı).
+## Cihaz başına günlük kullanım (bütün profillerin toplamı). "profiles": profil kimliği ->
+## o gün oynanan saniye (int); sınır yine cihaz toplamına uygulanır.
 static func new_usage() -> Dictionary:
-	return {"day": 0, "seconds": 0, "unlocked_day": -1}
+	return {"day": 0, "seconds": 0, "unlocked_day": -1, "profiles": {}}
 
 static func new_profile(id: String, avatar: String, nickname: String, grade: int) -> Dictionary:
 	return {
@@ -144,6 +145,11 @@ static func _normalize(d: Dictionary) -> void:
 	_to_int(d, _ROOT_INTS)
 	_to_int(d["settings"], _SETTINGS_INTS)
 	_to_int(d["usage"], _USAGE_INTS)
+	if d["usage"].get("profiles") is Dictionary:
+		var per: Dictionary = d["usage"]["profiles"]
+		for k: Variant in per.keys():
+			if per[k] is float:
+				per[k] = int(per[k])
 	for p: Dictionary in d["profiles"]:
 		_to_int(p, _PROFILE_INTS)
 		if p["nodes"] is Dictionary:

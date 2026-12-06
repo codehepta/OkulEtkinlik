@@ -135,7 +135,7 @@ func select_profile(id: String) -> void:
 	for p: Dictionary in progress.profiles():
 		if str(p["id"]) == id:
 			active_grade = int(p["grade"])
-	session_timer.start()
+	session_timer.start(id)
 
 ## Profil seçildikten ya da oluşturulduktan sonra: kilitliyse session_end, değilse world_map.
 func enter_after_profile() -> void:

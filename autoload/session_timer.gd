@@ -19,6 +19,8 @@ var save: Node = null
 
 var _started: bool = false
 var _frac: float = 0.0
+## Sayacın saniye yazdığı profil ("" = yalnızca toplam).
+var _profile_id: String = ""
 var _since_save: float = 0.0
 ## Sinyalin yayıldığı gün; aynı gün tekrar yayılmaz.
 var _emitted_day: int = -1
@@ -46,7 +48,9 @@ func _notification(what: int) -> void:
 			save.save()
 
 ## Sayacı başlatır. Profil değişince sayaç sıfırlanmaz (sınır cihaz başınadır).
-func start() -> void:
+## profile_id doluysa oynanan saniye toplama ek olarak o profile de yazılır; boşsa yalnızca toplam.
+func start(profile_id: String = "") -> void:
+	_profile_id = profile_id
 	_started = true
 	_frac = 0.0
 	_since_save = 0.0
@@ -64,6 +68,9 @@ func tick(delta_s: float) -> void:
 	var whole: int = int(_frac)
 	_frac -= float(whole)
 	usage["seconds"] = int(usage["seconds"]) + whole
+	if _profile_id != "" and whole > 0:
+		var per: Dictionary = usage["profiles"]
+		per[_profile_id] = int(per.get(_profile_id, 0)) + whole
 	_since_save += delta_s
 	if _since_save >= SAVE_INTERVAL_S:
 		_since_save = 0.0
@@ -94,6 +101,10 @@ func remaining_seconds() -> int:
 ## Bugün (etkin gün) oynanan toplam saniye; veli panelindeki süre satırı için.
 func used_seconds() -> int:
 	return int(_usage()["seconds"])
+
+## Bugün (etkin gün) bu profilin oynadığı saniye; kayıt yoksa 0. Sınır yine cihaz başınadır.
+func used_seconds_of(profile_id: String) -> int:
+	return int((_usage()["profiles"] as Dictionary).get(profile_id, 0))
 
 ## Veli bugünlük süreyi açtı mı?
 func unlocked_today() -> bool:
@@ -158,4 +169,7 @@ func _usage() -> Dictionary:
 	if int(usage.get("day", 0)) < day:
 		usage["day"] = day
 		usage["seconds"] = 0
+		usage["profiles"] = {}
+	if not (usage.get("profiles") is Dictionary):
+		usage["profiles"] = {}
 	return usage
