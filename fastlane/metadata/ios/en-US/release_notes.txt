@@ -1,1 +1,6 @@
-First release (1.0.1): grades 1–3 Mathematics, Turkish and Life Sciences; grade 3 Science. 16 mini game types, adaptive difficulty, spaced review, sticker album, tree house, parent area with privacy summary. No internet, ads or data collection.
+What's new (1.1.0):
+• The island comes alive: finishing a unit lets the child build a landmark by tapping; landmarks react like toys and appear on the map.
+• Tree house decorations unlock with finished units; 30 decorations.
+• Bilge's try: Bilge makes a mistake, the child shows the right answer.
+• More varied, informative praise, a gentle time warning and a calm session end.
+• Parents: time limit at first setup, minutes per child, a Today card.
