@@ -59,6 +59,7 @@ func _run() -> void:
 	var pid: String = progress.create_profile("avatar.kedi", "Ece", 2)
 	_app.select_profile(pid)
 	_earn_stars(pid)
+	_build_landmarks(pid)
 	await _show("world_map", {})
 	await _shot("02_harita")
 	await _show("region_path", {"subject": "hayat_bilgisi"})
@@ -81,6 +82,40 @@ func _run() -> void:
 	await _shot("14_veli_paneli")
 	print("store_screenshots: %d görüntü -> %s" % [_shots, ProjectSettings.globalize_path(_out)])
 	quit(0)
+
+## Ada yapıları görünsün diye 2. sınıfta birkaç üniteyi bitmiş sayar; yapılar inşa animasyonu oynatmadan
+## kurulu görünür (landmarks_shown ve landmarks_known doldurulur). Ağaç Evi süsleri de ünite sayısıyla açılır.
+func _build_landmarks(pid: String) -> void:
+	var progress: Node = root.get_node("Progress")
+	var content: Node = root.get_node("ContentDB")
+	var units_done: int = 0
+	var shown: Array = []
+	var known: Array = []
+	for p: Variant in root.get_node("SaveService").data["profiles"]:
+		if str((p as Dictionary)["id"]) != pid:
+			continue
+		var nodes: Dictionary = (p as Dictionary)["nodes"]
+		for subj: String in ["hayat_bilgisi", "matematik", "turkce"]:
+			var units: Array = content.units(2, subj)
+			for i: int in mini(3, units.size()):
+				for n: Variant in (units[i] as Dictionary).get("nodes", []):
+					nodes[str((n as Dictionary)["id"])] = {"best_stars": 3, "plays": 1}
+				units_done += 1
+		for g: int in [1, 2, 3]:
+			for subj: String in content.subjects_for_grade(g):
+				for seg: Dictionary in progress.landmark_segments(g, subj):
+					known.append(str(seg["id"]))
+		var done: Callable = progress.done_checker(pid)
+		for g: int in [1, 2, 3]:
+			for subj: String in content.subjects_for_grade(g):
+				for seg: Dictionary in progress.landmark_segments(g, subj):
+					if UnitRules.is_done(seg, done):
+						shown.append(str(seg["id"]))
+		(p as Dictionary)["landmarks_shown"] = shown
+		(p as Dictionary)["landmarks_known"] = known
+		(p as Dictionary)["decor_count"] = units_done
+		# Mağaza karesinde her süste "yeni" rozeti görünmesin.
+		(p as Dictionary)["decor_seen"] = units_done
 
 ## Ağaç Evi süsleri ve albüm çıkartmaları açık görünsün diye örnek ilerleme yazar.
 func _earn_stars(pid: String) -> void:

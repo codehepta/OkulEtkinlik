@@ -23,7 +23,9 @@ JPEG_QUALITY = 90
 # Sıra mağazadaki sıradır; ilk üç kare arama sonucunda görünür.
 PLAY = ["01_acilis", "02_harita", "04_sayma", "06_eslestirme_fen", "08_saat_para", "10_kodlama",
         "06b_senaryo_fen", "14_veli_paneli"]
-APPLE = PLAY + ["11_terazi", "13_album"]
+# App Store (1.1.0): ada yapıları (harita, patika) ve Ağaç Evi öne çıkar; Play listesi Play güncellemesine kadar değişmez.
+APPLE = ["01_acilis", "02_harita", "03_patika", "04_sayma", "06_eslestirme_fen", "08_saat_para", "10_kodlama",
+         "06b_senaryo_fen", "12_agac_evi", "14_veli_paneli"]
 
 
 def save_jpeg(src: Path, dst: Path) -> None:
