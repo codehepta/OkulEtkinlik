@@ -10,7 +10,10 @@ fastlane klasörlerine koyar; Play simgesi ve öne çıkan görseli onaylı gör
 
 Kullanım: önce dört cihaz için tools/store_screenshots.gd, sonra
     uv run --project tools/imagegen python tools/imagegen/make_store_images.py
+Yalnızca App Store görselleri (Play listesine dokunmadan; iki iOS cihazının çekimi yeterli):
+    uv run --project tools/imagegen python tools/imagegen/make_store_images.py --only-ios
 """
+import sys
 from pathlib import Path
 from PIL import Image, ImageFilter
 
@@ -33,8 +36,17 @@ def save_jpeg(src: Path, dst: Path) -> None:
     Image.open(src).convert("RGB").save(dst, "JPEG", quality=JPEG_QUALITY, optimize=True)
 
 
-def screenshots() -> None:
-    for d in (ANDROID / "phoneScreenshots", ANDROID / "sevenInchScreenshots", ANDROID / "tenInchScreenshots", IOS):
+def ios_screenshots() -> None:
+    if IOS.exists():
+        for f in IOS.glob("*.jpg"):
+            f.unlink()
+    for device in ("iphone_69", "ipad_13"):
+        for i, name in enumerate(APPLE, 1):
+            save_jpeg(SHOTS / device / f"{name}.png", IOS / f"{device}_{i:02d}_{name}.jpg")
+
+
+def android_screenshots() -> None:
+    for d in (ANDROID / "phoneScreenshots", ANDROID / "sevenInchScreenshots", ANDROID / "tenInchScreenshots"):
         if d.exists():
             for f in d.glob("*.jpg"):
                 f.unlink()
@@ -42,9 +54,6 @@ def screenshots() -> None:
         save_jpeg(SHOTS / "android_phone" / f"{name}.png", ANDROID / "phoneScreenshots" / f"{i}.jpg")
         for sub in ("sevenInchScreenshots", "tenInchScreenshots"):
             save_jpeg(SHOTS / "android_tablet" / f"{name}.png", ANDROID / sub / f"{i}.jpg")
-    for device in ("iphone_69", "ipad_13"):
-        for i, name in enumerate(APPLE, 1):
-            save_jpeg(SHOTS / device / f"{name}.png", IOS / f"{device}_{i:02d}_{name}.jpg")
 
 
 def play_icon() -> None:
@@ -75,9 +84,11 @@ def feature_graphic() -> None:
 
 
 if __name__ == "__main__":
-    ANDROID.mkdir(parents=True, exist_ok=True)
-    screenshots()
-    play_icon()
-    feature_graphic()
+    ios_screenshots()
+    if "--only-ios" not in sys.argv:
+        ANDROID.mkdir(parents=True, exist_ok=True)
+        android_screenshots()
+        play_icon()
+        feature_graphic()
     n = sum(1 for _ in ANDROID.rglob("*.*")) + sum(1 for _ in IOS.glob("*.jpg"))
     print(f"mağaza görselleri: {n} dosya")
