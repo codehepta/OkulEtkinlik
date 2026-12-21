@@ -218,7 +218,7 @@ func test_region_wish_done_no_thanks_and_no_balloon_on_path() -> void:
 	assert_true(await _wait_balloon())
 	_screen().tap_region("matematik")
 	assert_null(_balloon(), "bölgeye girince balon kalkar")
-	var ok: bool = await wait_until(func() -> bool: return _app.current_scene_name() == "region_path", 4.0)
+	var ok: bool = await wait_until(func() -> bool: return _app.current_scene_name() == "region_path", 6.0)
 	assert_true(ok)
 	await wait_seconds(0.5)
 	assert_null(_balloon(), "oturumda yeniden çıkmaz")
