@@ -12,6 +12,8 @@ Kullanım: önce dört cihaz için tools/store_screenshots.gd, sonra
     uv run --project tools/imagegen python tools/imagegen/make_store_images.py
 Yalnızca App Store görselleri (Play listesine dokunmadan; iki iOS cihazının çekimi yeterli):
     uv run --project tools/imagegen python tools/imagegen/make_store_images.py --only-ios
+Yalnızca Play görselleri (App Store görsellerine dokunmadan; iki Android cihazının çekimi yeterli):
+    uv run --project tools/imagegen python tools/imagegen/make_store_images.py --only-android
 """
 import sys
 from pathlib import Path
@@ -24,9 +26,10 @@ IOS = R / "fastlane/screenshots/tr"
 JPEG_QUALITY = 90
 
 # Sıra mağazadaki sıradır; ilk üç kare arama sonucunda görünür.
-PLAY = ["01_acilis", "02_harita", "04_sayma", "06_eslestirme_fen", "08_saat_para", "10_kodlama",
-        "06b_senaryo_fen", "14_veli_paneli"]
-# App Store (1.1.0): ada yapıları (harita, patika) ve Ağaç Evi öne çıkar; Play listesi Play güncellemesine kadar değişmez.
+# Play (1.1.0): ada yapıları (harita, patika) ve Ağaç Evi öne çıkar; Play cihaz başına en çok 8 kare alır.
+PLAY = ["01_acilis", "02_harita", "03_patika", "04_sayma", "06_eslestirme_fen", "08_saat_para",
+        "12_agac_evi", "14_veli_paneli"]
+# App Store (1.1.0): ada yapıları (harita, patika) ve Ağaç Evi öne çıkar.
 APPLE = ["01_acilis", "02_harita", "03_patika", "04_sayma", "06_eslestirme_fen", "08_saat_para", "10_kodlama",
          "06b_senaryo_fen", "12_agac_evi", "14_veli_paneli"]
 
@@ -84,7 +87,8 @@ def feature_graphic() -> None:
 
 
 if __name__ == "__main__":
-    ios_screenshots()
+    if "--only-android" not in sys.argv:
+        ios_screenshots()
     if "--only-ios" not in sys.argv:
         ANDROID.mkdir(parents=True, exist_ok=True)
         android_screenshots()
