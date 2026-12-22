@@ -138,7 +138,7 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 - **Çıkmaz yoktur:** kayık nereye giderse gitsin limana yol kalan tahtalar kullanılır.
 - Basamaklar en kısa çözüme göre: 2, 3, 4, 5, 6, 7 hamle; alan 4×4'ten 6×6'ya büyür.
 - İpucu: önce sonraki doğru yön, sonra kayığın o yönde nerede duracağı gösterilir.
-- Temiz: ipucusuz ve en kısa yoldan en çok 2 fazla itişle. Ölçümde rastgele iten bir oyuncu bunu 2 hamlelik tahtada %34–41, 4 hamlelikte %10–14, 7 hamlelikte %1–2 başarıyor. Geri dönmeden ama plansız iten oyuncuda oran daha yüksek (2 hamlede %43, 7 hamlede %18); bu yüzden tahtalar gerçek dalı en çok olan üçte birden seçilir (%32 ve %8).
+- Temiz: ipucusuz ve en kısa yoldan en çok 2 fazla itişle. Ölçümde rastgele iten bir oyuncu bunu 2 hamlelik tahtada %34–41, 4 hamlelikte %10–14, 7 hamlelikte %1–2 başarıyor. Geri dönmeden ama plansız iten oyuncuda oran daha yüksek (2 hamlede %43, 7 hamlede %18); bu yüzden tahtalar gerçek dalı en çok olan üçte birden seçilir. Seçilen 36 tahtada bu oran basamak 1'den 6'ya %37, 25, 14, 24, 5 ve 8'dir.
 
 **Eksik Kilim** (`matrix_rug`) — kural bulma
 - Kilimin bir karesi eksiktir; çocuk uyan parçaya dokunur, parça dikişle yerine oturur. Sürükleme gerekmez.
@@ -151,6 +151,9 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 - Kurma kipinde çocuk şekli ve dolguyu seçer, önizlemeye dokununca parça dikilir. Tutan nitelik kilitlenir, tutmayan boşalır. Seçim değiştirmek yanlış sayılmaz.
 - İpucu 1: kuralın geçtiği satır ya da sütun parlar. İpucu 2: dolu sıradaki desenin soluk kopyası kayıp eşinin üstüne oturur, sonra boş kareye kayar.
 - Temiz: ipucusuz, ilk seçimde doğru.
+- Yanlış seçilen parça sallanıp yerine döner, solar ve o bulmacada bir daha seçilemez. 3 seçenekli basamaklarda bu yüzden son kalan parça hep doğrudur; bulmaca temiz sayılmadığı için basamak artmaz. Kur kipinde yanlış palet düğmesi solmaz. (Plan yazılırken verilen karar.)
+- Dürtme (§4.4): son cevap denemesinden 20 saniye sonra. Boş kareye dokunmak ve palette seçim değiştirmek süreyi sıfırlamaz.
+- Damla ve yaprak yalnızca yönün değiştiği bulmacalarda kullanılır.
 
 **Kim Nerede?** (`memory_homes`) — hatırlama
 - Hayvanlar evlerinin kapısındadır. Evler çatı **biçimiyle** ayrılır. Çocuk **istediği kadar bakar**, sonra "güneşten aya" düğmesine dokunur: gece olur, kapılar kapanır.
