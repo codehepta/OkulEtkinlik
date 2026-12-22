@@ -1,7 +1,8 @@
-# Bilgi Adası — Bulmaca Koyu (Spec taslağı)
+# Bilgi Adası — Bulmaca Koyu (Spec)
 
-- **Tarih:** 2026-12-22 · **Revizyon:** 2 (iki bağımsız Fable incelemesinden sonra; karar günlüğü §13'te)
-- **Durum:** Taslak. Sahip onayı bekliyor; §11'deki açık sorular yanıtlanmadan ve gözlem yapılmadan geliştirme başlamaz.
+- **Tarih:** 2026-12-22 · **Revizyon:** 3 (sahip onayı ve ses kararı, 2026-12-23; inceleme günlüğü §13'te)
+- **Durum:** Tasarım onaylandı (Emrah, 2026-12-23; kararlar §11'de). Oyun kodu gözlemden (B0) ve kâğıt denemesinden (B1) sonra başlar.
+- **Plan:** `docs/superpowers/plans/2026-12-23-bulmaca-koyu-b1-b2.md`
 - **Ana spec:** `docs/superpowers/specs/2026-10-04-bilgi-adasi-design.md`. Orada değişecek yerler §10'da.
 - **İlgili:** `docs/superpowers/specs/2026-12-05-motivasyon-ve-merak-design.md` (ödül ve merak ilkeleri), `docs/gozlem-protokolu.md`.
 
@@ -119,7 +120,7 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 **Kayık Yolu** (`slide_boat`) — yol planlama
 - Kayık, itildiği yönde bir kayaya ya da kıyıya varana kadar kayar. **Liman kıyıda bir girintidir:** kayık o sıradan limana doğru kayarsa içine girer ve durur. Böylece "limanın üstünden geçti" durumu hiç oluşmaz.
 - Girdi: sağ altta dört yön için 160 px'lik kil ok düğmeleri; tahtada kaydırma da kabul edilir. Hücreye dokunulmaz.
-- Tahta en çok 6×6, hücre 130 px. Liman yalnızca sol ya da sağ kıyıdadır; üstte mandal ipi, altta ekran sınırı var.
+- Tahta en çok 6×6, hücre 130 px. Liman yalnızca sol ya da sağ kıyıda ve orta satırlardadır; üstte mandal ipi, altta ekran sınırı var.
 - **Yanlış hamle yoktur.** Geri al hep açıktır; simgesi geriye giden ayak izidir, çünkü dairesel ok bu oyunda "tekrar dinle" demektir. Basılı tutmak başa döndürür. Hamle sayısı gösterilmez.
 - **Çıkmaz yoktur:** kayık nereye giderse gitsin limana yol kalan tahtalar kullanılır.
 - Basamaklar en kısa çözüme göre: 2, 3, 4, 5, 6, 7 hamle; alan 4×4'ten 6×6'ya büyür.
@@ -137,7 +138,7 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 
 **Kim Nerede?** (`memory_homes`) — hatırlama
 - Hayvanlar evlerinin kapısındadır. Evler çatı **biçimiyle** ayrılır. Çocuk **istediği kadar bakar**, sonra "güneşten aya" düğmesine dokunur: gece olur, kapılar kapanır.
-- Bilge sorar: "Kedi hangi evde?" Sorulan hayvan Bilge'nin yanındaki düşünce balonunda da görünür; ses tek taşıyıcı değildir.
+- Bilge sorar: "Bu hangi evde?" Sorulan hayvan Bilge'nin yanındaki düşünce balonunda da görünür; ses tek taşıyıcı değildir.
 - Soru sayısı en çok ev sayısının bir eksiğidir, yoksa son cevap bedavaya gelir.
 - Yanlış kapı açılır, içindeki görünür ve kapanır. Yanlış sayacı her soruda sıfırdan başlar.
 - İpucu: 2 evde kapılar bir kez daha açılır. Daha çok evde olmayacak kapıların yarısı elenir; çocuk kalanlar arasından hatırlar.
@@ -211,7 +212,7 @@ Kayıkta arz yeterli: çıkmazsız ve girintili kuralla 40.000 rastgele 6×6 tah
 ### 8.3 Oynatma
 - Oyunlar mevcut `MiniGame` sözleşmesini uygular ve `TemplateRegistry`'ye eklenir. Ders içeriğinde bu şablonların kullanılması doğrulayıcıda hatadır.
 - Bugünkü çalıştırıcı (`lesson_runner.gd`) tur kuyruğunu başta kurar, çözülen turu sona ekler ve sonuç ekranına gider. Koyda üçü de farklıdır. Yapı iki adımda kurulur:
-  1. Davranışı değiştirmeyen ayrı bir PR, çalıştırıcıdan üç nokta ayırır: sıradaki turu seçme, çözüm gösterilince ne olacağı, bitiş. Mevcut testler değişmeden geçer.
+  1. Davranışı değiştirmeyen ayrı bir PR, çalıştırıcıdan genişletme noktalarını ayırır: sıradaki turu seçme, tura giriş, çözüm gösterilince ne olacağı, kayıt ve bitiş. Mevcut testler değişmeden geçer.
   2. `puzzle_runner.gd` bunu genişletir. İpucu, ses kesme ve mola uyarısı ortak koddan gelir. Basamak kuralı `scripts/core/` altında sahnesiz bir dosyadır.
 - `MiniGame`'e "çocuk ipucu istedi" yolu eklenir. Bilge görseli dokunuş almadığı için düğme ayrı bir öğedir.
 
@@ -224,20 +225,29 @@ Profile tek alan eklenir, eksikse varsayılanla dolar:
 
 ### 8.5 Süre
 - Koyda geçen süre günlük sınıra sayılır. Mola uyarısı 3 bulmaca için derstekinden ayrı bir tahmin kullanır.
-- Süre bulmacanın ortasında dolarsa çocuk bitirmek için **en çok 60 saniye** devam eder. Bitmezse Bilge "Birlikte bitirelim" der ve çözümü oynatır. Sayaç gösterilmez. Bu üst sınır olmadan, bitirilemeyen bir kayık bulmacası veli sınırını deler.
-- "Bugün ne yaptı" bugün yalnızca öğrenme çıktılarından türetiliyor; `last_day` alanı ona eklenir. O gün yalnızca bulmaca oynandıysa oturum sonunda "Bugün bulmaca çözdün!" çalar.
+- Süre bulmacanın ortasında dolarsa çocuk bitirmek için **en çok 60 saniye** devam eder. Bitmezse Bilge "Birlikte bakalım" der ve çözümü oynatır. Sayaç gösterilmez. Bu üst sınır olmadan, bitirilemeyen bir kayık bulmacası veli sınırını deler.
+- "Bugün ne yaptı" bugün yalnızca öğrenme çıktılarından türetiliyor; `last_day` alanı ona eklenir. O gün yalnızca bulmaca oynandıysa oturum sonunda mevcut "Bugün birlikte oynadık, çok keyifliydi!" kaydı çalar.
 
 ### 8.6 Asset ihtiyacı (pilot)
 | Tür | Yaklaşık | Not |
 |---|---|---|
 | Görsel | **15–18** | Harita feneri 1, koy arka planı 1 (oyunlarda bulanık kullanılır), koy nesneleri 3, ev ve kapı 2–4, kayık 1, kaya 1–2, iskele 1, düğme simgeleri 2 (güneş-ay, geri al), kaide 1, dokuma dokusu 1, bölge ikonu 1. Kilim desenleri, su, oklar ve mandal ipi kodla çizilir; hayvanlar ve ipucu simgesi eldedir. |
-| Ses | 45–55 satır | Bölge ve oyun adları, girişler, sorular (hayvan başına bir satır), ipuçları, gösterimler, kapanışlar, oturum sonu |
-| Müzik | 1 | Yeni parça gelene kadar mevcut `music.menu` çalar |
+| Konuşma | **0 yeni kayıt** | §8.8 |
+| Efekt | 0 zorunlu | Mevcut efektler yeter (su, tahta, çan). Yenisi istenirse CC0 aday gösterilir |
+| Müzik | en çok 1 | İsteğe bağlı; seçimi Emrah yapar. O zamana kadar `music.menu` çalar |
 
 Görselsiz de çalışır (yer tutucu, cihaz sesi). Parti dosyaları uygulama sırasında yazılır; **üretim yalnızca Emrah'ın açık onayıyla başlar.**
 
 ### 8.7 Test
 Çözücüler ve basamak kuralı için birim testleri; bütün bulmacaları gezen içerik testi; her oyun için doğru, yanlış, ipucu ve çözüm yolunu oynayan test; koy → 3 bulmaca → kapanış → koy akışı; süre dolması ve 60 saniyelik üst sınır; yedekten içe aktarma; koyu kapatma ayarı; yıldız ve ustalık kaydının değişmediğini gösteren test; haritada 16:9, 16:10, 4:3 ve 20:9'da çakışma testi.
+
+### 8.8 Konuşma sesi (sahip kararı, 2026-12-23)
+Pilotta (B2 ve B3) **yeni konuşma kaydı üretilmez:** dinleyip onaylanacak ses yoktur, konuşma yüzünden oyun boyutu büyümez. Müzik ve efekt bu kararın dışındadır.
+- **Önce eldeki kayıtlar:** ipucu, çözüm, "Hazır mısın? Başlıyoruz!", "Yolu planladın!", "Örüntünün kuralını buldun!", "Doğru olana dokun.", "Birlikte bakalım.", "Ne güzel oldu!" ve oturum sonu satırları zaten kayıtlıdır.
+- **Kalan en çok 12 kısa satırı** (koy ve oyun adları, üç yönerge) cihazın kendi Türkçe sesi okur. Metin `voice_lines.tr.json`'dadır; kayıt dosyası yoktur. Satırlar `"tts_only": true` ile işaretlenir ve eksik asset raporunda "bilerek kayıtsız" diye ayrı durur.
+- Hayvan başına soru satırı yoktur: "Bu hangi evde?" denir, hayvan balonda görünür.
+- **Kural sözle değil gösterimle anlatılır** (§4.5). Cihazda Türkçe ses yoksa satır altyazıda görünür; oyun yine oynanabilmelidir.
+- Bedeli: cihaz sesi kayıtlı Bilge ve anlatıcı sesinden farklı duyulur. Pilot gözleminde (B4) bakılır; kayıt kararı ondan sonra verilir.
 
 ---
 
@@ -266,9 +276,9 @@ B0, sıkılmanın kaynağını başka yerde gösterirse (örneğin ses temposu) 
 
 ---
 
-## 11. Açık sorular (sahip kararı)
+## 11. Kararlar (Emrah, 2026-12-23: altı öneri de onaylandı)
 
-| # | Soru | Öneri |
+| # | Soru | Karar |
 |---|---|---|
 | K1 | Yaklaşım A mı, B mi, C mi? | **A**, ayrı küçük ada |
 | K2 | Ad: Bulmaca Koyu, Bilmece Adacığı ya da başka? | **Bulmaca Koyu.** "Zekâ" sözcüğü kullanılmaz; çocuğa ölçülüyormuş hissi verebilir |
@@ -285,6 +295,7 @@ B0, sıkılmanın kaynağını başka yerde gösterirse (örneğin ses temposu) 
 | Kural sesle anlatılamıyor | İlk açılışta sayılmayan gösterim bulmacası (§4.5); B1 denemesi |
 | Kapsam büyür | Dörtten fazla oyun bu spec'in dışındadır; ikinci küme gözleme bağlıdır |
 | Harita kalabalıklaşır | Tek dar nesne, rozet ve sayaç yok; çakışma testi |
+| Cihaz sesi kötü ya da yok | Sözsüz gösterim, altyazı, eldeki kayıtlar; B4'te bakılır (§8.8) |
 
 ## 13. İnceleme ve karar günlüğü (2026-12-22)
 İki bağımsız inceleme yapıldı: görsel ve çocuk deneyimi (GRS), bulmaca mantığı ve mimari (MNT). Küp, kayık, harita ve basamak bulguları ayrı hesapla yeniden sınandı.
