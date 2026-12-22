@@ -2397,7 +2397,7 @@ func test_no_lighthouse_when_parent_disabled() -> void:
 
 func test_lighthouse_size_and_margin_all_ratios() -> void:
 	var map: Control = _map(3)
-	for view: Vector2 in [Vector2(1920, 1080), Vector2(2400, 1080), Vector2(1920, 1440)]:
+	for view: Vector2 in [Vector2(1920, 1080), Vector2(1920, 1200), Vector2(2400, 1080), Vector2(1920, 1440)]:
 		map.size = view
 		await wait_process_frames(2)
 		var r: Rect2 = map.cove_button().get_rect()

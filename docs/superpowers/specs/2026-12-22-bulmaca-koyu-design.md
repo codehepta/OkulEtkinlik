@@ -159,8 +159,8 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 - Hayvanlar evlerinin kapısındadır. Evler çatı **biçimiyle** ayrılır. Çocuk **istediği kadar bakar**, sonra "güneşten aya" düğmesine dokunur: gece olur, kapılar kapanır.
 - Bilge sorar: "Bu hangi evde?" Sorulan hayvan Bilge'nin yanındaki düşünce balonunda da görünür; ses tek taşıyıcı değildir.
 - Soru sayısı en çok ev sayısının bir eksiğidir, yoksa son cevap bedavaya gelir.
-- Yanlış kapı açılır, içindeki görünür ve kapanır. Doğru kapı açık kalır. Yanlış sayacı ve yardım düzeyi her soruda sıfırdan başlar; gösterilen çözüm yalnızca o soruyu çözer. "Bu hangi evde?" bulmacanın ilk sorusunda okunur, sonrakilerde balon değişir.
-- İpucu: 2 evde kapılar bir kez daha açılır. Daha çok evde olmayacak kapıların yarısı elenir; çocuk kalanlar arasından hatırlar. İpucu 2: balonda hayvanın yanında evinin çatı biçimi görünür. Sorulan hayvan yer değiştirdiyse ipucu 1 değişimi yeniden oynatır.
+- Yanlış kapı açılır, içindeki görünür, kapanır ve soluklaşır; o soru boyunca bir daha seçilemez. Doğru kapı açık kalır. Yanlış sayacı ve yardım düzeyi her soruda sıfırdan başlar; gösterilen çözüm yalnızca o soruyu çözer. "Bu hangi evde?" bulmacanın ilk sorusunda okunur, sonrakilerde balon değişir.
+- İpucu: 2 evde kapılar bir kez daha açılır. Daha çok evde olmayacak kapıların yarısı elenir; çocuk kalanlar arasından hatırlar. İpucu 2: balonda hayvanın yanında evinin çatı biçimi görünür. Sorulan hayvan yer değiştirdiyse ipucu 1 değişimi yeniden oynatır. Çocuk evlere bakarken ipucu düğmesi yardım saymaz, yalnızca güneş düğmesini gösterir.
 - Basamaklar: 2 ev (1 soru) → 3 (2) → 4 (2) → 5 (3) → 4 evde yer değiştiren bir çift → 5 evde yer değiştiren bir çift. Yer değiştirmede evler yerinde kalır; iki hayvan kapıdan çıkar, çalının arkasından yürüyüp birbirinin evine girer. "Hareketi azalt" açıksa ok ile gösterilir. **Yer değiştirme kapılar kapandıktan sonra olur** ve sorulan hayvanlardan tam biri yer değiştirenlerdendir; yoksa zorluk eklemez. 5. ve 6. basamakta soru sayısı 2 ve 3'tür. 4. ve 5. basamağın sırası denemede sınanır.
 - 5 evin üstüne çıkılmaz (§2). Karışan çiftler aynı bulmacada olmaz (örneğin civciv ile ördek). Hayvanlar `item.hayvan.*` görsellerinden seçilir; havuz ve karışan çift listesi bulmaca sayfasında Emrah'a gösterilir.
 - Temiz: ipucusuz, bütün sorular ilk dokunuşta doğru.
@@ -254,7 +254,7 @@ Profile tek alan eklenir, eksikse varsayılanla dolar:
 ### 8.6 Asset ihtiyacı (pilot)
 | Tür | Yaklaşık | Not |
 |---|---|---|
-| Görsel | **15–18** | Harita feneri 1, koy arka planı 1 (oyunlarda bulanık kullanılır), koy nesneleri 3, ev ve kapı 2–4, kayık 1, kaya 1–2, iskele 1, düğme simgeleri 2 (güneş-ay, geri al), kaide 1, dokuma dokusu 1, bölge ikonu 1. Kilim desenleri, su, oklar ve mandal ipi kodla çizilir; hayvanlar ve ipucu simgesi eldedir. |
+| Görsel | **14** | Harita feneri 1 (bölge ikonu da odur), koy arka planı 1 (oyunlarda bulanık kullanılır), koy nesneleri 3, ev gövdesi ve kapı 2, kayık 1, kaya 1, iskele 1, düğme simgeleri 2 (güneş-ay, geri al), kaide 1, dokuma dokusu 1. Çatılar, kilim desenleri, su, oklar ve mandal ipi kodla çizilir; hayvanlar ve ipucu simgesi eldedir. |
 | Konuşma | **0 yeni kayıt** | §8.8 |
 | Efekt | 0 zorunlu | Mevcut efektler yeter (su, tahta, çan). Yenisi istenirse CC0 aday gösterilir |
 | Müzik | en çok 1 | İsteğe bağlı; seçimi Emrah yapar. O zamana kadar `music.menu` çalar |
@@ -287,7 +287,7 @@ Pilotta (B2 ve B3) **yeni konuşma kaydı üretilmez:** dinleyip onaylanacak ses
 | B2g | Ara deneme: geliştirme derlemesi, 2 çocuk, 10 dakika; cihaz sesi bir Android ve bir iPhone'da dinlenir | Kayık kuralı ekranda anlaşılıyor mu? Görsel üretimi ve B3 bundan sonra |
 | B3 | **Eksik Kilim** ve **Kim Nerede?**, asset partileri, veli ayarı | Pilot sürüm |
 | B4 | Pilot gözlemi | Koy derslerin yerini alıyor mu, hangi oyun seviliyor? |
-| B5 | **Küp Kulesi** ya da pilotun düzeltilmesi | B4 sonucu |
+| B5 | Pilotun düzeltilmesi, koyun açılması ve 1.2.0 sürümü. **Küp Kulesi** bundan sonra, istenirse ayrı spec ve planla | B4 sonucu |
 
 **B0 kararı:**
 
@@ -345,7 +345,7 @@ Pilotta (B2 ve B3) **yeni konuşma kaydı üretilmez:** dinleyip onaylanacak ses
 | GRS-04 kayıkta girdi ve simgeler | Kabul (§5.1) |
 | GRS-05 üçlü set zayıf bitiyor | Kabul (§4.3). Nesnenin koyda bitmiş hâliyle kalması alınmadı; öbür oyunları "eksik" gösterir |
 | GRS-06, GRS-07 evler ve kilim ayrıntıları | Kabul |
-| GRS-08 görsel sayısı az | Kabul: 15–18 |
+| GRS-08 görsel sayısı az | Kabul: 14 (4. planda netleşti) |
 | GRS-09 küp ve işaret ekranları | Küp için kabul; Gizli İşaretler çıkarıldı |
 | MNT-01 basamak aşağı inmiyor | Sorun kabul. Yukarı çıkış için 2 yerine 3 temiz seçildi; benzetimde daha dengeli |
 | MNT-02 küp sayısı belirsiz | Kabul, merdiven kuralı |
