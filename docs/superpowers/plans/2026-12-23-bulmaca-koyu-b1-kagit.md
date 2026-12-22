@@ -30,6 +30,7 @@ PR'ları Emrah birleştirir. Kod, Godot testi ve asset üretimi yoktur; `godot` 
 | `docs/deneme/bulmaca-koyu-formlar.html` | Çocuk başına basılan 3 sayfa: onam, B0 gözlem formu, B1 formu |
 | `docs/deneme/bulmaca-koyu-kagit.pdf`, `…-formlar.pdf` | Emrah'ın yazdıracağı çıktılar (commit edilir) |
 | `docs/deneme/bulmaca-koyu-kagit.md` | Emrah için tek sayfalık kılavuz: yazdır, kes, uygula, bildir |
+| `docs/deneme/.gdignore` (boş) | Godot bu klasörü içe aktarmasın; gri hayvan kopyaları uygulama paketine girmesin (Görev 1'in commit'inde) |
 | `docs/deneme/kagit_dogrula.py` | Bulmaca verisini çözen denetim (standart kitaplık) |
 | `docs/deneme/sayfa_denetle.py` | PDF ve sayfa görüntülerinin ölçü ve taşma denetimi (Pillow) |
 | `docs/deneme/uret.sh` | HTML → PDF → sayfa PNG'leri |
@@ -67,7 +68,7 @@ PR'ları Emrah birleştirir. Kod, Godot testi ve asset üretimi yoktur; `godot` 
 ### Task 1: Bulmaca verisi ve doğrulama betiği
 
 **Files:**
-- Create: `docs/deneme/kagit_dogrula.py`
+- Create: `docs/deneme/kagit_dogrula.py`, `docs/deneme/.gdignore` (boş dosya)
 - Create: `docs/deneme/bulmaca-koyu-kagit.html` (bu görevde yalnızca iskelet ve veri bloğu)
 
 **Interfaces:**
@@ -390,7 +391,7 @@ Veri bloğunu geçici bir `.json` dosyasına çıkar ve sırayla şu tek değiş
 - [ ] **Step 6: Commit**
 
 ```bash
-git add docs/deneme/kagit_dogrula.py docs/deneme/bulmaca-koyu-kagit.html
+git add docs/deneme/.gdignore docs/deneme/kagit_dogrula.py docs/deneme/bulmaca-koyu-kagit.html
 git commit -m "docs(deneme): kâğıt denemesi bulmaca verisi ve doğrulama betiği"
 ```
 
