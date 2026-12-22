@@ -138,7 +138,7 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 - **Çıkmaz yoktur:** kayık nereye giderse gitsin limana yol kalan tahtalar kullanılır.
 - Basamaklar en kısa çözüme göre: 2, 3, 4, 5, 6, 7 hamle; alan 4×4'ten 6×6'ya büyür.
 - İpucu: önce sonraki doğru yön, sonra kayığın o yönde nerede duracağı gösterilir.
-- Temiz: ipucusuz ve en kısa yoldan en çok 2 fazla itişle. Ölçümde rastgele iten bir oyuncu bunu 2 hamlelik tahtada %34–41, 4 hamlelikte %10–14, 7 hamlelikte %1–2 başarıyor. Geri dönmeden ama plansız iten oyuncuda oran daha yüksek (2 hamlede %43, 7 hamlede %18); bu yüzden tahtalar gerçek dalı en çok olan üçte birden seçilir. Seçilen 36 tahtada bu oran basamak 1'den 6'ya %37, 25, 14, 24, 5 ve 8'dir.
+- Temiz: ipucusuz ve en kısa yoldan en çok 2 fazla itişle. Ölçümde rastgele iten bir oyuncu bunu 2 hamlelik tahtada %34–41, 4 hamlelikte %10–14, 7 hamlelikte %1–2 başarıyor. Geri dönmeden ama plansız iten oyuncuda oran daha yüksek (2 hamlede %43, 7 hamlede %18); bu yüzden tahtalar gerçek dalı en çok olan üçte birden seçilir. Seçilen 36 tahtada bu oran basamak 1'den 6'ya %37, 26, 14, 23, 5 ve 8'dir (bir önceki yerine dönmeyen itici, kesin hesap).
 
 **Eksik Kilim** (`matrix_rug`) — kural bulma
 - Kilimin bir karesi eksiktir; çocuk uyan parçaya dokunur, parça dikişle yerine oturur. Sürükleme gerekmez.
