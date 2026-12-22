@@ -1,8 +1,8 @@
 # Bilgi Adası — Bulmaca Koyu (Spec)
 
-- **Tarih:** 2026-12-22 · **Revizyon:** 3 (sahip onayı ve ses kararı, 2026-12-23; inceleme günlüğü §13'te)
+- **Tarih:** 2026-12-22 · **Revizyon:** 4 (olay fırtınası işlendi, 2026-12-23; K1–K6 ve ses kararı değişmedi; günlük §13 ve §14'te)
 - **Durum:** Tasarım onaylandı (Emrah, 2026-12-23; kararlar §11'de). Oyun kodu gözlemden (B0) ve kâğıt denemesinden (B1) sonra başlar.
-- **Plan:** `docs/superpowers/plans/2026-12-23-bulmaca-koyu-b1-b2.md`
+- **Planlar:** `docs/superpowers/plans/2026-12-23-bulmaca-koyu-*.md` (sırayla: b1-kagit, b2-kayik, b3a-kilim, b3b-evler-veli)
 - **Ana spec:** `docs/superpowers/specs/2026-10-04-bilgi-adasi-design.md`. Orada değişecek yerler §10'da.
 - **İlgili:** `docs/superpowers/specs/2026-12-05-motivasyon-ve-merak-design.md` (ödül ve merak ilkeleri), `docs/gozlem-protokolu.md`.
 
@@ -24,7 +24,8 @@ Bulmaca Koyu, haritada ana adanın yanında duran küçük bir adadır. Çocuk b
 - **Ders ödülü değil.** Koy, ders bitirince açılmaz. Öğrenme bedel, bulmaca ödül olursa dersin değeri düşer (motivasyon spec'i §1.3, ilke 4).
 
 ### 1.3 Başarı ölçütü
-- Çocuk kuralı, yetişkin yardımı olmadan sesli yönergeden ve ilk bulmacadan anlar.
+- Çocuk kuralı, yetişkin yardımı olmadan gösterimden ve ilk bulmacadan anlar.
+- 1. sınıf profili ve kapalı medya sesiyle üç oyun da gösterimden kapanışa kadar yetişkinsiz oynanır.
 - Takılan çocuk ipucuyla ilerler; bulmacayı bırakıp "yapamıyorum" demez.
 - Koy, derslerin yerini almaz: gözlemde çocuk ikisi arasında kendi isteğiyle gidip gelir.
 - Süre dolduğunda kolayca bırakır. Oturum süresinin uzaması başarı sayılmaz.
@@ -48,7 +49,7 @@ Kaynaklar 2026-12-22'de tarandı. Çoğunun özeti ya da ilgili bölümü okundu
 
 Kural bulma ve yol planlama oyunları için ayrıca kaynak taranmadı; bunlar için de iddia kurulmaz.
 
-- **Söylenebilir:** "Düşünme oyunları. Süre yok, puan yok."
+- **Söylenebilir:** "Düşünme oyunları. Geri sayım yok, puan yok." ("Süre yok" denmez; günlük süre sınırıyla karışır.)
 - **Söylenmez:** "zekâyı geliştirir", "dikkati güçlendirir", "okul başarısını artırır", "bilimsel olarak kanıtlanmış", "MEB müfredatına uygun" (koy için), "sınava hazırlar".
 
 ---
@@ -84,6 +85,8 @@ Koordinatlar 1920×1080 tabanındadır. Ekran taslakları aynı ölçülerle çi
 - **Ne olduğu** nesnenin kendisinden anlaşılır: kapıda görünen tavşan, bir karesi eksik kilim, kayanın yanındaki kayık. Dokununca oyunun adı okunur ve oyun açılır; ekranda yazılı etiket yoktur.
 - Nesneler arka plana gömülmez, ayrı görseldir; yeni oyun gelince arka plan yeniden üretilmez.
 - Seviye, tamamlanma ya da "oynandı" işareti görünmez.
+- "Hangi oyunu oynayalım?" uygulama açılışı başına bir kez okunur, koya her dönüşte değil.
+- Koy açıkken günlük süre dolarsa haritadaki gibi oturum sonuna geçilir.
 
 ### 4.3 Bir ziyaret
 ```
@@ -94,17 +97,27 @@ Koy → oyunu seç → kısa giriş → 3 bulmaca → kapanış sahnesi → koy
   - Eksik Kilim: üç kilim odaya serilir, kedi üstüne kıvrılır.
   - Kim Nerede?: sabah olur, bütün hayvanlar kapıya çıkar.
   - Kayık Yolu: üç kayık iskeleye yan yana bağlanır, hayvanlar el sallar.
-- Bilge ne yapıldığını söyler. Sahne her seferinde aynıdır, kaydedilmez ve sayılmaz. Çocuk sahneye dokunursa bir kez daha oynar. "Hareketi azalt" açıksa bitmiş hâli durağan görünür.
+- Bilge ne yapıldığını söyler. Sahne her seferinde aynıdır, kaydedilmez ve sayılmaz. Oynarken dokunuş yok sayılır; bitince 2 saniye durur, bu sırada dokunulursa bir kez daha oynar, sonra koya dönülür. "Hareketi azalt" açıksa bitmiş hâli durağan görünür.
 - Sonra koya dönülür. Yeni set kendiliğinden başlamaz, "bir tane daha" denmez.
-- Ev düğmesi her an çalışır. Yarım bırakılan bulmaca görülmüş sayılmaz ve zorluğu etkilemez.
+- Ev düğmesi kapanış sahnesi dahil her an çalışır: bulmaca → koy → harita. Yarım bırakılan bulmaca görülmüş sayılmaz ve zorluğu etkilemez; yarım ziyaretin mandalları silinir.
+- **Mola uyarısıyla başlayan set son settir:** kapanış → "Bugünlük burada duralım." → oturum sonu. Koya dönülmez.
 
 ### 4.4 Yanlış ve ipucu
 - Derslerdeki akış korunur: yumuşak ses → ipucu → çözüm birlikte gösterilir (ana spec §3.3). Çözümü gösterilen bulmaca yeniden sorulmaz; sonraki bulmaca daha kolay gelir.
 - Bilge'nin üstünde 128 px'lik bir **ipucu düğmesi** (mevcut `ui.hint`) durur. Yanlışı olmayan Kayık Yolu için zorunludur, öbür oyunlarda da çalışır. İpucu istemek çocuğa hiçbir yerde olumsuz gösterilmez.
-- Üç düzey vardır: ipucu 1 (nereye bakacağını gösterir), ipucu 2 (kuralı söyler), çözüm (birlikte yapılır).
+- Üç düzey vardır: ipucu 1 (nereye bakacağını gösterir), ipucu 2 (kuralı **görselle** gösterir), çözüm (birlikte yapılır).
+- **Tek yardım düzeyi:** düğme basışı ve yanlış cevap aynı düzeyi ilerletir (düğme bir artırır; 2. yanlış en az 1'e, 3. yanlış 3'e çıkarır). Düzey soru başınadır. Kayıkta, limana yaklaştıran her itişten sonra sıfırlanır: çözüm ancak aynı konumda üçüncü istekte gelir. Sıfırlanma bulmacayı yeniden temiz yapmaz.
+- **Takılan çocuğa dürtme:** kayıkta itiş sayısı en kısa yolun 3 katını geçince ya da 20 saniye girdi gelmeyince ipucu düğmesi bulmaca başına bir kez yumuşakça kabarır. Ses, sayaç ve kayıt yoktur; ipucu kendiliğinden açılmaz.
+- **Boşa giden dokunuş yol gösterir:** kayıkta tahtaya dokununca oklar, kilimde boş kareye dokununca seçenekler bir kez kabarır; evlerde gündüz eve dokununca hayvan el sallar.
+- **Her sesin görsel ikizi vardır:** kayaya varış, liman, uymayan parça, doğru kapı ses olmadan da anlaşılır.
+- Koyda ilk yanlışta yönerge yeniden okunmaz.
 
 ### 4.5 İlk oynayış
-Her oyunun ilk açılışında sayılmayan bir **gösterim** oynar: Bilge bir bulmacayı yaparak gösterir, sonra aynısını çocuk yapar. Okuma gerekmez. Bir kez oynar; koydaki tekrar dinle düğmesi yalnızca sesi yineler.
+Her oyunun ilk açılışında sayılmayan bir **gösterim** oynar: Bilge bir bulmacayı yaparak gösterir, sonra aynısını çocuk yapar. Okuma gerekmez.
+- **Gösterim kimin neye dokunduğunu gösterir:** Bilge'nin işareti düğmenin üstüne gider, düğme ezilir, sonuç görülür, en az 1 saniye durulur. En çok 15 saniye sürer, hiçbir adım sese dayanmaz; yönerge gösterimle aynı anda okunur.
+- **Yeni mekanik yeni gösterim ister:** Eksik Kilim'de "parçayı kur" ve Kim Nerede?'de yer değiştirme ilk geldiğinde kendi gösterimi oynar.
+- **Yeniden izlenebilir:** bulmaca ekranındaki tekrar dinle düğmesi yönergeyi okur ve gösterimin izleme bölümünü yineler; çocuğun tahtası bozulmaz, dokununca geçilir.
+- Çocuğun gösterimdeki turu mandal ipinde sayılmaz; ip gösterim bitince belirir.
 
 ### 4.6 Ödül
 Yıldız, çıkartma, ada yapısı ve Ağaç Evi süsü **yoktur**. Karşılık bulmacanın kendisinde ve kapanış sahnesindedir (motivasyon spec'i §1.3, ilke 3).
@@ -121,11 +134,11 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 - Kayık, itildiği yönde bir kayaya ya da kıyıya varana kadar kayar. **Liman kıyıda bir girintidir:** kayık o sıradan limana doğru kayarsa içine girer ve durur. Böylece "limanın üstünden geçti" durumu hiç oluşmaz.
 - Girdi: sağ altta dört yön için 160 px'lik kil ok düğmeleri; tahtada kaydırma da kabul edilir. Hücreye dokunulmaz.
 - Tahta en çok 6×6, hücre 130 px. Liman yalnızca sol ya da sağ kıyıda ve orta satırlardadır; üstte mandal ipi, altta ekran sınırı var.
-- **Yanlış hamle yoktur.** Geri al hep açıktır; simgesi geriye giden ayak izidir, çünkü dairesel ok bu oyunda "tekrar dinle" demektir. Basılı tutmak başa döndürür. Hamle sayısı gösterilmez.
+- **Yanlış hamle yoktur.** Geri al hep açıktır; simgesi geriye giden ayak izidir, çünkü dairesel ok bu oyunda "tekrar dinle" demektir. Basılı tutmanın ayrı bir işlevi yoktur: çıkmaz olmadığı için başa dönmek gerekmez ve küçük çocuk düğmeye uzun basabilir. Hamle sayısı gösterilmez.
 - **Çıkmaz yoktur:** kayık nereye giderse gitsin limana yol kalan tahtalar kullanılır.
 - Basamaklar en kısa çözüme göre: 2, 3, 4, 5, 6, 7 hamle; alan 4×4'ten 6×6'ya büyür.
 - İpucu: önce sonraki doğru yön, sonra kayığın o yönde nerede duracağı gösterilir.
-- Temiz: ipucusuz ve en kısa yoldan en çok 2 fazla itişle. Ölçümde rastgele iten bir oyuncu bunu 2 hamlelik tahtada %34–41, 4 hamlelikte %10–14, 7 hamlelikte %1–2 başarıyor.
+- Temiz: ipucusuz ve en kısa yoldan en çok 2 fazla itişle. Ölçümde rastgele iten bir oyuncu bunu 2 hamlelik tahtada %34–41, 4 hamlelikte %10–14, 7 hamlelikte %1–2 başarıyor. Geri dönmeden ama plansız iten oyuncuda oran daha yüksek (2 hamlede %43, 7 hamlede %18); bu yüzden tahtalar gerçek dalı en çok olan üçte birden seçilir (%32 ve %8).
 
 **Eksik Kilim** (`matrix_rug`) — kural bulma
 - Kilimin bir karesi eksiktir; çocuk uyan parçaya dokunur, parça dikişle yerine oturur. Sürükleme gerekmez.
@@ -133,17 +146,20 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 - Zorluğu kural belirler, nitelik adı değil: 2×2 satır kuralı → 2×2 sütun kuralı → 3×3 tek nitelik sabit → 3×3 tek nitelik, her satırda üçü birer kez → iki nitelik sabit → iki nitelik, her satırda üçü birer kez.
 - Nitelikler şekil, dolgu, adet ve yöndür; adet ve yön ayrı basamak değil, çeşitliliktir ve aynı bulmacada birlikte kullanılmaz. Dolgular düz, içi boş ve kalın çizgilidir; noktalı dolgu telefonda okunmaz. Renk her zaman dolguyla birlikte değişir. Yön için damla ya da yaprak gibi bakışımsız desen kullanılır.
 - **3. basamaktan itibaren 4 seçenek** vardır (öncesinde 3). 5. ve 6. basamakta çocuk **parçayı kurar:** şekli ve dolguyu ayrı seçer. Şansla tutturmak zorlaşır, yanlış da hangi kuralın kaçtığını gösterir.
-- İpucu: önce satır, sonra sütun parlatılır ve Bilge kuralı söyler.
+- **İki nitelikli basamaklarda (5–6)** değişenler tam olarak şekil ve dolgudur ve 9 hücrenin (şekil, dolgu) çiftleri birbirinden farklıdır; yoksa bulmaca tek niteliğe bakarak çözülür. "Birer kez" kuralı satırda **ve** sütunda geçerlidir.
+- Doğru cevap hiçbir zaman öbür seçeneklere tek başına en çok benzeyen seçenek değildir; yoksa kilime bakmadan bulunur.
+- Kurma kipinde çocuk şekli ve dolguyu seçer, önizlemeye dokununca parça dikilir. Tutan nitelik kilitlenir, tutmayan boşalır. Seçim değiştirmek yanlış sayılmaz.
+- İpucu 1: kuralın geçtiği satır ya da sütun parlar. İpucu 2: dolu sıradaki desenin soluk kopyası kayıp eşinin üstüne oturur, sonra boş kareye kayar.
 - Temiz: ipucusuz, ilk seçimde doğru.
 
 **Kim Nerede?** (`memory_homes`) — hatırlama
 - Hayvanlar evlerinin kapısındadır. Evler çatı **biçimiyle** ayrılır. Çocuk **istediği kadar bakar**, sonra "güneşten aya" düğmesine dokunur: gece olur, kapılar kapanır.
 - Bilge sorar: "Bu hangi evde?" Sorulan hayvan Bilge'nin yanındaki düşünce balonunda da görünür; ses tek taşıyıcı değildir.
 - Soru sayısı en çok ev sayısının bir eksiğidir, yoksa son cevap bedavaya gelir.
-- Yanlış kapı açılır, içindeki görünür ve kapanır. Yanlış sayacı her soruda sıfırdan başlar.
-- İpucu: 2 evde kapılar bir kez daha açılır. Daha çok evde olmayacak kapıların yarısı elenir; çocuk kalanlar arasından hatırlar.
-- Basamaklar: 2 ev (1 soru) → 3 (2) → 4 (2) → 5 (3) → 4 evde yer değiştiren bir çift → 5 evde yer değiştiren bir çift. Yer değiştirmede evler yerinde kalır; iki hayvan kapıdan çıkar, çalının arkasından yürüyüp birbirinin evine girer. "Hareketi azalt" açıksa ok ile gösterilir. 4. ve 5. basamağın sırası denemede sınanır.
-- 5 evin üstüne çıkılmaz (§2). Karışan çiftler aynı bulmacada olmaz: kedi ile tilki, civciv ile ördek.
+- Yanlış kapı açılır, içindeki görünür ve kapanır. Doğru kapı açık kalır. Yanlış sayacı ve yardım düzeyi her soruda sıfırdan başlar; gösterilen çözüm yalnızca o soruyu çözer. "Bu hangi evde?" bulmacanın ilk sorusunda okunur, sonrakilerde balon değişir.
+- İpucu: 2 evde kapılar bir kez daha açılır. Daha çok evde olmayacak kapıların yarısı elenir; çocuk kalanlar arasından hatırlar. İpucu 2: balonda hayvanın yanında evinin çatı biçimi görünür. Sorulan hayvan yer değiştirdiyse ipucu 1 değişimi yeniden oynatır.
+- Basamaklar: 2 ev (1 soru) → 3 (2) → 4 (2) → 5 (3) → 4 evde yer değiştiren bir çift → 5 evde yer değiştiren bir çift. Yer değiştirmede evler yerinde kalır; iki hayvan kapıdan çıkar, çalının arkasından yürüyüp birbirinin evine girer. "Hareketi azalt" açıksa ok ile gösterilir. **Yer değiştirme kapılar kapandıktan sonra olur** ve sorulan hayvanlardan tam biri yer değiştirenlerdendir; yoksa zorluk eklemez. 5. ve 6. basamakta soru sayısı 2 ve 3'tür. 4. ve 5. basamağın sırası denemede sınanır.
+- 5 evin üstüne çıkılmaz (§2). Karışan çiftler aynı bulmacada olmaz (örneğin civciv ile ördek). Hayvanlar `item.hayvan.*` görsellerinden seçilir; havuz ve karışan çift listesi bulmaca sayfasında Emrah'a gösterilir.
 - Temiz: ipucusuz, bütün sorular ilk dokunuşta doğru.
 
 ### 5.2 İkinci küme (gözlemden sonra)
@@ -164,11 +180,11 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 
 - **Başlangıç basamağı:** 1. ve 2. sınıf 1, 3. sınıf 2. Her oyun kendi basamağını tutar.
 - **Yukarı:** art arda 3 temiz bulmaca bir basamak artırır.
-- **Aşağı:** son 3 bulmacanın 2'si temiz değilse ya da çözüm gösterildiyse bir basamak iner.
+- **Aşağı:** son 3 bulmacanın 2'si temiz değilse ya da çözüm gösterildiyse bir basamak iner. **İstisna:** günlük süre dolduğu için oynatılan çözüm yarım bırakılmış sayılır; basamağı, son sonuçları ve görülenleri değiştirmez.
 - Basamak değişince sayım sıfırlanır. 1'in altına inilmez; 6. basamakta kalınır.
 - Değişiklik bir sonraki bulmacada işler; çocuğa ya da veliye bildirilmez.
-- **Neden bu eşikler:** benzetimde ilk taslaktaki kural (2 temizle yukarı, yalnızca çözümle aşağı) çocuğu zamanın %68–84'ünde düzeyinin üstünde tutuyordu. Bu kuralla oran %34–44'e iniyor; düzeyinin altında geçen süre en çok %19. Güçlü bir çocuk kendi basamağına ortanca 13. bulmacada varıyor. Çocuk modeli varsayımdır; eşikler B1 ve B4'te ayarlanır.
-- **Tekrar:** her basamakta elle denetlenmiş 6 bulmaca ve bunların kuralı değiştirmeyen türevleri vardır (kayıkta 4 ayna görüntüsü, kilimde şekil ve renk değişimi, evlerde hayvan ve sıra değişimi). Görülmemiş bulmaca önce, sonra görülmemiş türev, en son en eski görülen gelir.
+- **Neden bu eşikler:** benzetimde ilk taslaktaki kural (2 temizle yukarı, yalnızca çözümle aşağı) çocuğu zamanın %68–84'ünde düzeyinin üstünde tutuyordu. Bu kuralla oran %34–44'e iniyor; düzeyinin altında geçen süre en çok %19. Güçlü bir çocuk kendi basamağına ortanca 13. bulmacada varıyor. Çocuk modeli varsayımdır; eşikler B2g ve B4'te ayarlanır (kâğıtta ölçülemez). Düşünmeden oynama stratejileri benzetimde zamanın %94–100'ünü 1–2. basamakta geçiriyor.
+- **Tekrar:** her basamakta elle denetlenmiş 6 bulmaca ve bunların kuralı değiştirmeyen türevleri vardır (kayıkta 4 ayna görüntüsü, kilimde şekil ve renk değişimi, evlerde hayvan ve sıra değişimi). Görülmemiş bulmaca önce, sonra görülmemiş türev, en son **o basamağın** en eski görüleni gelir. Evlerde türev, dosyada açıkça yazılı ayrı bir hayvan kadrosudur.
 - Eşikler `scripts/core/` altında tek dosyada durur. `Mastery` ve Leitner kullanılmaz.
 
 ---
@@ -176,8 +192,9 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 ## 7. Veli tarafı
 
 - **Ses ve ekran** bölümünde "Bulmaca Koyu" aç/kapa seçeneği olur. Varsayılan açıktır, cihaz geneldir. Kapalıyken koy haritada hiç görünmez.
-- "Bugün ne yaptı" satırına yalnızca oynandığı yazılır: "Bulmaca Koyu'nda Eksik Kilim oynadı."
-- Puan, basamak, doğru sayısı ya da başka çocukla karşılaştırma gösterilmez. Kısa bir açıklama durur: "Bu oyunlar eğlence içindir; zekâ ya da yetenek ölçmez."
+- "Bugün" kartına yalnızca oynandığı yazılır: "Ece bugün Bulmaca Koyu'nda «Eksik Kilim» oynadı." Yalnızca bulmaca, yalnızca ders, ikisi birden ve hiçbiri için dört metin vardır. Oynandı sayılması için en az bir bulmaca bitmiş olmalıdır.
+- Puan, basamak, doğru sayısı ya da başka çocukla karşılaştırma gösterilmez. "Bulmaca oyunları eğlence içindir; zekâ ya da yetenek ölçmez." cümlesi iki yerde durur: ayarın altında ve o gün bulmaca oynandıysa Bugün kartında. Karttaki not ayarın yerini de söyler.
+- Basamak yedek dosyasında okunabilir. Gizlilik metinleri (`PRIVACY.md`, paneldeki gizlilik bölümü, mağaza inceleme notu) saklananlar arasında bulmaca kaydını da sayar.
 
 ---
 
@@ -203,9 +220,11 @@ Oyunların adları, görselleri ve bulmacaları bu projeye aittir. Her oyunda **
 | Oyun | Denetim |
 |---|---|
 | Kayık Yolu | Bütün konumlar gezilir: çözüm var, çıkmaz yok, en kısa yol basamağa uyuyor, liman sol ya da sağ kıyıda |
-| Eksik Kilim | Tek doğru seçenek var; yalnızca bildirilen kurala değil, makul öbür kurallara (sabit, sırayla artan, kaydırmalı) göre de. İncelemedeki hesapta, bütün nitelikler sıralı sayıldığında, ilk taslağın 2×2 bulmacalarının %11'i iki savunulabilir cevap verdi; 3×3'te hiç çıkmadı |
-| Kim Nerede? | Hayvanlar farklı ve karışan çift yok; soru sayısı ≤ ev − 1; yer değiştirme sonrası cevap doğru |
+| Eksik Kilim | Nitelik kuralı koddan sınıflanır ve basamağa uyar; 5–6'da şekil ve dolgu bağımsız; tek doğru seçenek var; yalnızca bildirilen kurala değil, makul öbür kurallara (sabit, sırayla artan, kaydırmalı) göre de. İncelemedeki hesapta, bütün nitelikler sıralı sayıldığında, ilk taslağın 2×2 bulmacalarının %11'i iki savunulabilir cevap verdi; 3×3'te hiç çıkmadı |
+| Kim Nerede? | Her kadroda hayvanlar farklı ve karışan çift yok; doğru kapının yeri dengeli; art arda bulmacalarda aynı hayvanlar yok; soru sayısı ≤ ev − 1; yer değiştirme sonrası cevap doğru |
 | Küp Kulesi | Merdiven kuralı, ≤ 12 küp |
+
+Çözücülü denetim testte ve geliştirme derlemesinde çalışır; mağaza sürümünde yalnızca dosya yapısı denetlenir (açılış uzamasın). İçerik PR'ına bütün bulmacaları çözümüyle gösteren tek sayfalık görüntü eklenir; Emrah'ın işi o sayfaya bakmaktır.
 
 Kayıkta arz yeterli: çıkmazsız ve girintili kuralla 40.000 rastgele 6×6 tahtanın 397'si 7 hamleliktir.
 
@@ -214,19 +233,20 @@ Kayıkta arz yeterli: çıkmazsız ve girintili kuralla 40.000 rastgele 6×6 tah
 - Bugünkü çalıştırıcı (`lesson_runner.gd`) tur kuyruğunu başta kurar, çözülen turu sona ekler ve sonuç ekranına gider. Koyda üçü de farklıdır. Yapı iki adımda kurulur:
   1. Davranışı değiştirmeyen ayrı bir PR, çalıştırıcıdan genişletme noktalarını ayırır: sıradaki turu seçme, tura giriş, çözüm gösterilince ne olacağı, kayıt ve bitiş. Mevcut testler değişmeden geçer.
   2. `puzzle_runner.gd` bunu genişletir. İpucu, ses kesme ve mola uyarısı ortak koddan gelir. Basamak kuralı `scripts/core/` altında sahnesiz bir dosyadır.
-- `MiniGame`'e "çocuk ipucu istedi" yolu eklenir. Bilge görseli dokunuş almadığı için düğme ayrı bir öğedir.
+- Çalıştırıcının ders rotası (sonuç ekranı, patika, yıldız kaydı) bulmaca çalıştırıcısına hiç karışmaz. Uygulama arka plandan dönünce gösterim baştan oynar, ek süre tek karede tükenmez.
+- `MiniGame`'e "çocuk ipucu istedi" yolu ve soru başına sıfırlama eklenir. Bilge görseli dokunuş almadığı için düğme ayrı bir öğedir.
 
 ### 8.4 Kayıt
 Profile tek alan eklenir, eksikse varsayılanla dolar:
 ```json
-"puzzles": { "slide_boat": { "step": 2, "recent": [1, 0], "last_day": 0, "demo": true, "seen": ["bulmaca.slide_boat.s2.p02#1"] } }
+"puzzles": { "slide_boat": { "step": 2, "recent": [1, 0], "last_day": 0, "demo": ["base"], "seen": ["s2.p02#1"] } }
 ```
-`recent` son en çok 3 bulmacanın temiz olup olmadığını tutar ve hiçbir yerde gösterilmez. Yıldız, ustalık, çıkartma, yapı ve süs kayıtlarına yazılmaz. İçe aktarma bugün yeni alanları denetlemiyor; `puzzles` için tür denetimi ve tam sayıya çevirme eklenir. Ayar: `settings.puzzles_enabled` (varsayılan `true`).
+`recent` son en çok 3 bulmacanın temiz olup olmadığını tutar ve hiçbir yerde gösterilmez. `demo` görülen gösterimlerin listesidir (`base`, `build`, `swap`). `last_day` derslerle aynı gün kaynağından (`clock.today()`) yazılır ve "Günü sıfırla" onu da düzeltir. Tanınmayan oyunun kaydı silinmez (sürüm düşürme). Yıldız, ustalık, çıkartma, yapı ve süs kayıtlarına yazılmaz. İçe aktarma bugün yeni alanları denetlemiyor; `puzzles` için tür denetimi ve tam sayıya çevirme eklenir. Ayar: `settings.puzzles_enabled` (varsayılan `true`).
 
 ### 8.5 Süre
 - Koyda geçen süre günlük sınıra sayılır. Mola uyarısı 3 bulmaca için derstekinden ayrı bir tahmin kullanır.
-- Süre bulmacanın ortasında dolarsa çocuk bitirmek için **en çok 60 saniye** devam eder. Bitmezse Bilge "Birlikte bakalım" der ve çözümü oynatır. Sayaç gösterilmez. Bu üst sınır olmadan, bitirilemeyen bir kayık bulmacası veli sınırını deler.
-- "Bugün ne yaptı" bugün yalnızca öğrenme çıktılarından türetiliyor; `last_day` alanı ona eklenir. O gün yalnızca bulmaca oynandıysa oturum sonunda mevcut "Bugün birlikte oynadık, çok keyifliydi!" kaydı çalar.
+- Süre bulmacanın ortasında dolarsa çocuk bitirmek için **en çok 60 saniye** devam eder. Bitmezse Bilge "Birlikte bakalım" der ve çözümü oynatır. Sayaç gösterilmez. Süre dolduğu an, bu sette söylenmediyse "Son soru, sonra dinleniyoruz." bir kez okunur ve son mandal dinlenme simgesine döner. Ölçüt: çözüm en geç 60 saniyede başlar, oturum sonu yaklaşık 75 saniyede gelir. Bu üst sınır olmadan, bitirilemeyen bir kayık bulmacası veli sınırını deler.
+- "Bugün ne yaptı" bugün yalnızca öğrenme çıktılarından türetiliyor; `last_day` alanı ona eklenir. O gün yalnızca bulmaca oynandıysa oturum sonunda mevcut "Bugün birlikte oynadık, çok keyifliydi!" kaydı çalar; "Bugün öğrendiklerini bir büyüğüne anlatabilirsin." satırı söylenmez.
 
 ### 8.6 Asset ihtiyacı (pilot)
 | Tür | Yaklaşık | Not |
@@ -236,7 +256,7 @@ Profile tek alan eklenir, eksikse varsayılanla dolar:
 | Efekt | 0 zorunlu | Mevcut efektler yeter (su, tahta, çan). Yenisi istenirse CC0 aday gösterilir |
 | Müzik | en çok 1 | İsteğe bağlı; seçimi Emrah yapar. O zamana kadar `music.menu` çalar |
 
-Görselsiz de çalışır (yer tutucu, cihaz sesi). Parti dosyaları uygulama sırasında yazılır; **üretim yalnızca Emrah'ın açık onayıyla başlar.**
+Görselsiz de çalışır (yer tutucu, cihaz sesi). Parti dosyaları uygulama sırasında yazılır; **üretim yalnızca Emrah'ın açık onayıyla başlar.** Üç oyunun görselleri tek partide (110), aynı ışık ve paletle, ara denemeden (B2g) sonra üretilir.
 
 ### 8.7 Test
 Çözücüler ve basamak kuralı için birim testleri; bütün bulmacaları gezen içerik testi; her oyun için doğru, yanlış, ipucu ve çözüm yolunu oynayan test; koy → 3 bulmaca → kapanış → koy akışı; süre dolması ve 60 saniyelik üst sınır; yedekten içe aktarma; koyu kapatma ayarı; yıldız ve ustalık kaydının değişmediğini gösteren test; haritada 16:9, 16:10, 4:3 ve 20:9'da çakışma testi.
@@ -244,9 +264,12 @@ Görselsiz de çalışır (yer tutucu, cihaz sesi). Parti dosyaları uygulama s�
 ### 8.8 Konuşma sesi (sahip kararı, 2026-12-23)
 Pilotta (B2 ve B3) **yeni konuşma kaydı üretilmez:** dinleyip onaylanacak ses yoktur, konuşma yüzünden oyun boyutu büyümez. Müzik ve efekt bu kararın dışındadır.
 - **Önce eldeki kayıtlar:** ipucu, çözüm, "Hazır mısın? Başlıyoruz!", "Yolu planladın!", "Örüntünün kuralını buldun!", "Doğru olana dokun.", "Birlikte bakalım.", "Ne güzel oldu!" ve oturum sonu satırları zaten kayıtlıdır.
-- **Kalan en çok 12 kısa satırı** (koy ve oyun adları, üç yönerge) cihazın kendi Türkçe sesi okur. Metin `voice_lines.tr.json`'dadır; kayıt dosyası yoktur. Satırlar `"tts_only": true` ile işaretlenir ve eksik asset raporunda "bilerek kayıtsız" diye ayrı durur.
+- **Kalan 10 kısa satırı** (koy 3, oyun adı 3, yönerge 3, "Bu hangi evde?") cihazın kendi Türkçe sesi okur. Üst sınır 12'dir. Metin `voice_lines.tr.json`'dadır; kayıt dosyası yoktur. Satırlar `"tts_only": true` ile işaretlenir ve eksik asset raporunda "bilerek kayıtsız" diye ayrı durur.
 - Hayvan başına soru satırı yoktur: "Bu hangi evde?" denir, hayvan balonda görünür.
 - **Kural sözle değil gösterimle anlatılır** (§4.5). Cihazda Türkçe ses yoksa satır altyazıda görünür; oyun yine oynanabilmelidir.
+- Yönerge uygulama açılışı başına oyun başına bir kez kendiliğinden okunur; sonra tekrar dinle ile.
+- **Cihaz sesi velinin "Konuşma sesi" ayarına uyar.** Bugün uymuyor (sabit düzey); düzeltilmesi koyun önkoşuludur. Bitiş olayı gelmezse akış, satırın tahmini süresinin kısa bir üstünde ilerler.
+- Mağazadaki "Bütün yönergeler seslendirilir" cümlesi, Türkçe sesi olmayan cihazda koy için tutmaz. Koy mağazada "sesli" diye anlatılmaz; yayından önce bir Android ve bir iPhone'da sesli ve sessiz denenir.
 - Bedeli: cihaz sesi kayıtlı Bilge ve anlatıcı sesinden farklı duyulur. Pilot gözleminde (B4) bakılır; kayıt kararı ondan sonra verilir.
 
 ---
@@ -255,14 +278,25 @@ Pilotta (B2 ve B3) **yeni konuşma kaydı üretilmez:** dinleyip onaylanacak ses
 
 | Aşama | İş | Geçiş koşulu |
 |---|---|---|
-| B0 | Mevcut sürümle çocuk gözlemi (`docs/gozlem-protokolu.md`) | Sıkılma hâlâ görülüyor mu, nerede? |
-| B1 | Kâğıt denemesi (basılı tahta, kartlar): üç oyunun kuralını 2–3 çocuk anlıyor mu, basamak sırası doğru mu? | Kuralı anlaşılmayan oyun değişir ya da çıkar |
+| B0 | Mevcut sürümle çocuk gözlemi (`docs/gozlem-protokolu.md`) | Aşağıdaki karar tablosu |
+| B1 | Kâğıt denemesi (basılı tahta, kartlar): üç oyunun kuralını 3 çocuk sözsüz gösterimden anlıyor mu, basamak sırası doğru mu? B0 ile aynı ziyarette yapılabilir | Kuralı anlaşılmayan oyun değişir ya da çıkar. Kayık Yolu kâğıtta tam sınanamaz (kaymayı yetişkin yapar); onun kararı B2g'dedir |
 | B2 | Çalıştırıcıyı ayırma PR'ı, sonra koy ve **Kayık Yolu** | Baştan sona bir oyun. En zor teknik uçları (yanlışsız oyun, istekle ipucu, geri al, süre) bu oyun sınar |
+| B2g | Ara deneme: geliştirme derlemesi, 2 çocuk, 10 dakika; cihaz sesi bir Android ve bir iPhone'da dinlenir | Kayık kuralı ekranda anlaşılıyor mu? Görsel üretimi ve B3 bundan sonra |
 | B3 | **Eksik Kilim** ve **Kim Nerede?**, asset partileri, veli ayarı | Pilot sürüm |
 | B4 | Pilot gözlemi | Koy derslerin yerini alıyor mu, hangi oyun seviliyor? |
 | B5 | **Küp Kulesi** ya da pilotun düzeltilmesi | B4 sonucu |
 
-B0, sıkılmanın kaynağını başka yerde gösterirse (örneğin ses temposu) bu tasarım bekler.
+**B0 kararı:**
+
+| Bulgu | Karar |
+|---|---|
+| En az 2 çocukta sıkılma, tekrar eden mekaniğe bağlı | Koy ilerler |
+| Sıkılma beklemeye, ses temposuna ya da zorluğa bağlı | Koy bekler, önce o sorun çözülür |
+| Sıkılma görülmedi | Emrah karar verir: ücretsiz erişim gerekçesi tek başına yeter mi? |
+
+**Yarım özellik yayına sızmaz:** pilot tamamlanana kadar fener, veli ayarı, Bugün satırı ve gizlilik metni aynı anahtara bağlıdır. Mağaza metni yalnızca sürüm PR'ında, tanıtım sitesi yalnızca mağazada yayından sonra değişir.
+
+**Geri alma:** veli ayarı; mağazada aşamalı yayını durdurma; koyu gizleyen düzeltme sürümü (kayıt silinmez).
 
 ---
 
@@ -320,3 +354,33 @@ B0, sıkılmanın kaynağını başka yerde gösterirse (örneğin ses temposu) 
 | MNT-08 tanımsız durumlar | Kabul (§4.3) |
 | MNT-09 Gizli İşaretler, küp basamakları | İşaretler çıkarıldı; küp basamakları ikinci küme planına |
 | MNT-10 sıra | Kabul: önce Kayık Yolu |
+
+## 14. Olay fırtınası günlüğü (2026-12-23)
+Dört Fable katılımcısı ayrı ayrı çalıştı: çocuk yolculuğu (C), bulmaca modeli (M), çalışma zamanı ve kayıt (R), veli ve üretim (V). Koda dayanan ana iddialar dosyada kontrol edildi, hesaplar yeniden çalıştırıldı.
+
+| Bulgu | Karar |
+|---|---|
+| C-01, C-03, C-06, M-02 gösterim kuralı öğretmiyor, yinelenmiyor, yeni mekaniği kapsamıyor | Kabul (§4.5) |
+| C-02 ses kısıkken 1. sınıf ne ses ne yazı alıyor | Kabul; kabul ölçütü (§1.3) ve görsel ikiz (§4.4) |
+| C-04, M-05 yardım düzeyi birikiyor, iki ayrı sayaç var | Kabul (§4.4) |
+| C-05 takılan çocuk yardım görmüyor | Kabul; yalnızca düğme bir kez kabarır |
+| C-07, M-08 "Bilge kuralı söyler" ses kararına sığmıyor | İpucu 2 görsel. Modelin önerdiği iki ek yön satırı alınmadı |
+| C-08, C-09, R-09 süre sonu tutarsız | Kabul (§4.3, §8.5) |
+| C-11 cihaz sesi çok tekrarlıyor | Kabul (§4.2, §5.1, §8.8) |
+| C-12 kolay gelen çocuk yavaş yükseliyor | Şimdilik alınmadı; 3 temiz kuralı benzetimle seçildi, B2g ve B4'te bakılır |
+| C-15, R-13 basılı tutma | Kaldırıldı |
+| M-01, R-21 yanlış sayacı soru başına sıfırlanamıyor | Kabul; çalıştırıcı kancalarına şimdiden eklenir |
+| M-03, M-04, M-12, M-16 kilim ve ev kuralları gevşek | Kabul (§5.1) |
+| M-06, R-03 süreyle gelen çözüm basamağı indiriyor | Kabul (§6 istisna) |
+| M-07 en eski görülen yanlış basamaktan gelebiliyor | Kabul (§6) |
+| M-09 kayıkta plansız itişle temiz çözüm | Dallı tahta seçimiyle; 2 fazla itiş payı kaldı |
+| M-10 evlerde 4. ve 5. basamak sırası | B1'de ölçülür |
+| R-01, R-02, R-04, R-05, R-10, R-11 çalıştırıcı sırası | Kabul; planda kanca ve durum olarak |
+| R-06, R-07, V-03 cihaz sesi | Kabul (§8.8) |
+| R-14, V-06 gün kaynağı; R-15 kayıt silinmesi | Kabul (§8.4) |
+| V-01, V-02 kapıların karar kuralı, kayığın denenmesi | Kabul (§9) |
+| V-04, V-05, V-07 veli metinleri | Kabul (§7) |
+| V-08, V-09, V-11 sızma, tek görsel partisi, geri alma | Kabul (§8.6, §9) |
+| V-13 eski yedek veli ayarını ezer | Bırakıldı; bütün ayarlarda bugünkü davranış böyle |
+
+**Açık soru (görsel üretiminden önce):** Koyun öğelerinde yalnızca kil aday mı üretilsin, yoksa stil rehberindeki gibi gerçekçi aday da istensin mi? Öneri: yalnızca kil; aynı ekranda kil hayvanlarla duracaklar.
