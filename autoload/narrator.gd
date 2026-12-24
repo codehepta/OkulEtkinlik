@@ -21,11 +21,13 @@ const TTS_BLIND_PAD_S: float = 1.0
 ## (interrupt = true), utterance kimliği = current_utterance_id().
 var tts_backend: Callable = func(text: String, voice_id: String) -> void:
 	DisplayServer.tts_speak(text, voice_id, _tts_volume, 1.0, 1.0, _token, true)
-## () -> float; "Konuşma sesi" ayarı (0–1). Yoksa 1.0.
+## () -> float; "Konuşma sesi" ayarı (0–1). Yoksa ya da sayı değilse 1.0.
 var tts_volume_lookup: Callable = func() -> float:
 	var settings: Variant = SaveService.data.get("settings", {})
 	if settings is Dictionary:
-		return float((settings as Dictionary).get("vol_voice", 1.0))
+		var value: Variant = (settings as Dictionary).get("vol_voice", 1.0)
+		if value is float or value is int:
+			return float(value)
 	return 1.0
 ## () -> void
 var tts_stop_backend: Callable = func() -> void:
@@ -49,7 +51,7 @@ var audio_lookup: Callable = func(key: String) -> AudioStream:
 	return AssetRegistry.audio(key)
 ## Tahmini süre çarpanı (testlerde kısaltmak için).
 var duration_scale: float = 1.0
-## Son satır sessiz yolda (ses dosyası da TTS de yok) mı geçti? Altyazı bunu okur.
+## Son satır sessiz yolda (ses dosyası yok; TTS de yok ya da Konuşma sesi 0) mı geçti? Altyazı bunu okur.
 var last_line_silent: bool = false
 
 var _lines: Dictionary = {}

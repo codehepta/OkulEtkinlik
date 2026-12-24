@@ -19,6 +19,7 @@ func before_each() -> void:
 	_n.tts_backend = func(text: String, voice_id: String) -> void: _tts_calls.append([text, voice_id])
 	_n.tts_stop_backend = func() -> void: pass
 	_n.tts_voice_lookup = func() -> PackedStringArray: return PackedStringArray(["tr-voice"])
+	_n.tts_volume_lookup = func() -> float: return 1.0
 	_n.audio_lookup = func(_key: String) -> AudioStream: return null
 	_n.duration_scale = 0.01
 	_n.subtitle_requested.connect(func(t: String) -> void: _subtitles.append(t))
@@ -155,3 +156,23 @@ func test_missed_tts_event_shortens_next_wait() -> void:
 	_n.say(LINE_ID)
 	_n._on_tts_utterance_event(_n.current_utterance_id())
 	assert_almost_eq(_n.tts_wait_seconds(LINE_TEXT), est * 3.0 + 2.0, 0.001, "olay bir kez geldiyse güvenilir")
+
+func test_default_tts_volume_reads_voice_setting() -> void:
+	var fresh: Node = load(NARRATOR_SCRIPT).new()
+	add_child_autofree(fresh)
+	var before: Dictionary = SaveService.data
+	SaveService.data = {"settings": {"vol_voice": 0.25}}
+	assert_almost_eq(float(fresh.tts_volume_lookup.call()), 0.25, 0.001)
+	SaveService.data = {"settings": {}}
+	assert_almost_eq(float(fresh.tts_volume_lookup.call()), 1.0, 0.001, "ayar yoksa tam ses")
+	SaveService.data = {"settings": {"vol_voice": null}}
+	assert_almost_eq(float(fresh.tts_volume_lookup.call()), 1.0, 0.001, "bozuk ayar sesi kapatmaz")
+	SaveService.data = before
+
+func test_interrupted_line_is_not_a_missed_event() -> void:
+	_n.tts_events_available = true
+	var est: float = _n.estimate_duration(LINE_TEXT) * _n.duration_scale
+	_n.say(LINE_ID)
+	_n.interrupt()
+	await wait_seconds(est * 3.0 + 2.0 + 0.3)  # kesilen satırın yedek süresi doldu
+	assert_almost_eq(_n.tts_wait_seconds(LINE_TEXT), est * 3.0 + 2.0, 0.001, "kesilen satır kaçırma sayılmaz")
