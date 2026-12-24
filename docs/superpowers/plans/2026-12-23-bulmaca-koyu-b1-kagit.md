@@ -86,7 +86,7 @@ PR'ları Emrah birleştirir. Kod, Godot testi ve asset üretimi yoktur; `godot` 
 - Evler: 10 hayvan iki kümeye ayrılır; art arda gelen denemeler farklı kümeden gelir (spec §8.2 "art arda bulmacalarda aynı hayvanlar yok"; aynı beş hayvanla yapılırsa kâğıt, uygulamadan zor bir oyunu ölçer). 5 ev ile yer değiştirmenin sırası çocuktan çocuğa değişir (sıra A ve B), çünkü spec §5.1 bu ikisinin sırasını denemeye bırakmıştır ve sabit sıra yorgunluğu zorlukla karıştırır.
 - Hayvanlar gri baskıdaki siluete göre seçildi (21 görselin gri dökümüne bakıldı): X = tavşan, ayı, fil, zürafa, kaplumbağa; Y = inek, kedi, kelebek, balık, kirpi. Civciv, ördek, kuş, tavuk, horoz (yuvarlak, birbirine benzer) ve köpek (kediyle), fare (ayıyla aynı duruş) kullanılmaz. Dosyaların hepsi `assets/images/items/hayvan/` altında vardır.
 
-- [ ] **Step 1: `main`'den `docs/bulmaca-koyu-kagit` dalını aç; `docs/deneme/kagit_dogrula.py` dosyasını aşağıdaki içerikle yaz**
+- [x] **Step 1: `main`'den `docs/bulmaca-koyu-kagit` dalını aç; `docs/deneme/kagit_dogrula.py` dosyasını aşağıdaki içerikle yaz**
 
 ```python
 #!/usr/bin/env python3
@@ -306,12 +306,12 @@ if __name__ == "__main__":
     sys.exit(1 if errors else 0)
 ```
 
-- [ ] **Step 2: Betiği HTML olmadan çalıştır, başarısız olduğunu gör**
+- [x] **Step 2: Betiği HTML olmadan çalıştır, başarısız olduğunu gör**
 
 Run: `python3 docs/deneme/kagit_dogrula.py docs/deneme/bulmaca-koyu-kagit.html assets/images/items/hayvan`
 Expected: `FileNotFoundError` (dosya henüz yok).
 
-- [ ] **Step 3: `docs/deneme/bulmaca-koyu-kagit.html` iskeletini yaz: `<!doctype html>`, `<meta charset="utf-8">`, boş `<body>` ve içinde aşağıdaki veri bloğu (aynen)**
+- [x] **Step 3: `docs/deneme/bulmaca-koyu-kagit.html` iskeletini yaz: `<!doctype html>`, `<meta charset="utf-8">`, boş `<body>` ve içinde aşağıdaki veri bloğu (aynen)**
 
 ```html
 <script type="application/json" id="veri">
@@ -357,7 +357,7 @@ Expected: `FileNotFoundError` (dosya henüz yok).
 </script>
 ```
 
-- [ ] **Step 4: Betiği çalıştır, geçtiğini gör**
+- [x] **Step 4: Betiği çalıştır, geçtiğini gör**
 
 Run: `python3 docs/deneme/kagit_dogrula.py docs/deneme/bulmaca-koyu-kagit.html assets/images/items/hayvan`
 Expected (tam çıktı; plan yazılırken aynı veriyle alındı):
@@ -384,11 +384,11 @@ evler sıra B: ['EG', 'E2', 'E3', 'E4', 'ESb', 'E5b'] ilk cevap evleri [2, 3, 2,
 SONUÇ: GEÇTİ
 ```
 
-- [ ] **Step 5: Betiğin bozuk veriyi yakaladığını gör (dosyayı değiştirmeden, geçici kopyada)**
+- [x] **Step 5: Betiğin bozuk veriyi yakaladığını gör (dosyayı değiştirmeden, geçici kopyada)**
 
 Veri bloğunu geçici bir `.json` dosyasına çıkar ve sırayla şu tek değişiklikleri dene; her biri `HATA` satırı ve çıkış 1 vermeli: `A`'nın ilk kayası `[1,2]`; `C.hint["1,2"] = "L"`; `K2.options[2] = [1,0]`; `KG.shape[0] = [0,2]`; `ESa.ask = [0,2]`; `E4.cast[0] = "fil"`. Geçici dosyayı sil.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/deneme/.gdignore docs/deneme/kagit_dogrula.py docs/deneme/bulmaca-koyu-kagit.html
@@ -437,7 +437,7 @@ git commit -m "docs(deneme): kâğıt denemesi bulmaca verisi ve doğrulama beti
 - **Yön haritası (sayfa 10):** her kayık tahtası 12 mm hücreyle küçük çizilir; `hint`'teki her hücreye o yönün oku, başlangıç hücresine kalın çerçeve, altına `solution` Türkçe yazıyla ("yukarı, sağ").
 - **Evler yerleşim tablosu (sayfa 11):** `trials` ve `orders`'tan üretilir; her deneme için ev sırasıyla hayvan adları, sorulacak hayvanlar ve doğru evleri. Hayvan adları JS'te şu eşlemeyle Türkçeleşir: tavsan→tavşan, ayi→ayı, fil→fil, zurafa→zürafa, kaplumbaga→kaplumbağa, inek→inek, kedi→kedi, kelebek→kelebek, balik→balık, kirpi→kirpi. Çatı adları: sivri, kubbe, düz, basamaklı, çift tepeli.
 
-- [ ] **Step 1: Hayvan görsellerinin gri kopyalarını üret**
+- [x] **Step 1: Hayvan görsellerinin gri kopyalarını üret**
 
 ```bash
 python3 - <<'EOF'
@@ -453,7 +453,7 @@ ls docs/deneme/img | wc -l
 ```
 Expected: `10`.
 
-- [ ] **Step 2: `docs/deneme/uret.sh` dosyasını yaz ve çalıştırılabilir yap**
+- [x] **Step 2: `docs/deneme/uret.sh` dosyasını yaz ve çalıştırılabilir yap**
 
 ```bash
 #!/bin/bash
@@ -477,7 +477,7 @@ done
 
 (Bu zincir plan yazılırken bu Mac'te denendi: Chrome 159 A4 sayfayı 595×842 pt üretiyor, `#sN` ile tek sayfa basılıyor, 90° döndürülmüş kap doğru çıkıyor, `sips` PNG'sinde 30 mm'lik kare 29,97 mm ölçülüyor.)
 
-- [ ] **Step 3: `docs/deneme/sayfa_denetle.py` dosyasını yaz**
+- [x] **Step 3: `docs/deneme/sayfa_denetle.py` dosyasını yaz**
 
 `python3 docs/deneme/sayfa_denetle.py <önizleme_klasörü>`; hata varsa `HATA:` satırı ve çıkış 1, yoksa `SAYFA DENETİMİ: GEÇTİ`. Denetimler:
 1. `docs/deneme/bulmaca-koyu-kagit.pdf` 11, `…-formlar.pdf` (varsa) 3 sayfa: dosya baytlarında `rb'/Type\s*/Page[^s]'` eşleşme sayısı. Her `/MediaBox` 595×842 pt (±1). Her PDF en çok 2 MB.
@@ -485,14 +485,14 @@ done
 3. `kagit-s03.png`: y = 262 mm satırında, x 10–130 mm arasında 128'den koyu ardışık piksellerin uzunluğu **100 mm ± 0,5** (ölçek = yükseklik / 297).
 4. `kagit-s01.png`: y = 89 mm satırında (tahta `G`'nin 3. satırının ortası; kaya, başlangıç ve liman yok) 128'den koyu ilk ve son piksel kümelerinin orta noktaları arası **120 mm ± 0,7** (dış çerçeve; iç çizgiler `#bbb` olduğu için eşiğe takılmaz).
 
-- [ ] **Step 4: Sayfa 1–9'u ve sayfa 10–11'in çizim bölümlerini HTML'e yaz; üret ve denetle**
+- [x] **Step 4: Sayfa 1–9'u ve sayfa 10–11'in çizim bölümlerini HTML'e yaz; üret ve denetle**
 
 Önizleme klasörü olarak oturumun geçici klasörünü kullan (depoya girmez).
 
 Run: `docs/deneme/uret.sh <önizleme> && python3 docs/deneme/sayfa_denetle.py <önizleme> && python3 docs/deneme/kagit_dogrula.py docs/deneme/bulmaca-koyu-kagit.html assets/images/items/hayvan | tail -1`
 Expected: `SAYFA DENETİMİ: GEÇTİ` ve `SONUÇ: GEÇTİ`.
 
-- [ ] **Step 5: 11 sayfa görüntüsünün her birini aç ve BAK; her sayfayı veriyle karşılaştır**
+- [x] **Step 5: 11 sayfa görüntüsünün her birini aç ve BAK; her sayfayı veriyle karşılaştır**
 
 Görüntüler Read ile açılır; "üretildi" sonuç değildir. Sayfa sayfa denetim listesi:
 - Sayfa 1–3: her tahtada kaya hücreleri, başlangıç ve liman satırı/kıyısı veri bloğuyla aynı (`G`: kaya sol üst, başlangıç sol alt, liman sağda 2. satır; `A`: kayalar `[1,3]` ve `[2,0]`, başlangıç `[1,1]`, liman solda 3. satır; `B`: kayalar `[0,3]` ve `[3,1]`, başlangıç `[1,1]`, liman sağda 3. satır; `C`: kayalar `[2,4]`, `[3,2]`, `[4,0]`, başlangıç `[1,2]`, liman solda 2. satır). Yazılı çözümü görüntü üstünde parmakla yürüt: kayık limana giriyor.
@@ -502,7 +502,7 @@ Görüntüler Read ile açılır; "üretildi" sonuç değildir. Sayfa sayfa dene
 - Siyah-beyaz ve uzaklık sınaması: sayfa 4, 5, 6 ve 9'un PNG'sini 600 px yüksekliğe küçült (`sips -Z 600`) ve bak: üç dolgu hâlâ ayırt ediliyor mu? Edilmiyorsa çizgi kalınlığını 2 mm'ye, adımı 4,5 mm'ye çıkar ve yeniden üret.
 - Hiçbir çocuk sayfasında (1–9) köşe etiketi dışında yazı, harf ya da rakam yok.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/deneme/bulmaca-koyu-kagit.html docs/deneme/img docs/deneme/uret.sh docs/deneme/sayfa_denetle.py
@@ -523,6 +523,8 @@ git commit -m "docs(deneme): kâğıt denemesi sayfaları, üretim ve sayfa dene
 **Interfaces:**
 - Consumes: Görev 2'nin `#sN` kalıbı, `uret.sh`, `sayfa_denetle.py`.
 - Produces: `bulmaca-koyu-formlar.html` sayfaları: `s1` onam, `s2` B0 gözlem formu, `s3` B1 formu.
+
+> **Uygulama notu (2026-12-24):** Son incelemede yetişkin kartının 4, 5, 6, 7, 9. maddeleri, K3 işaretleme kuralı, B1 formunun yardım/yanlış satırları, B0 formunun başlığı, onamın iki cümlesi ve kılavuz netleştirildi; "Bitirirken" 10. sayfaya taşındı. Geçerli metin `docs/deneme/` altındaki dosyalardır, aşağıdakiler ilk taslaktır.
 
 Aşağıdaki metinler **aynen** kullanılır. Yetişkin kartı 10 pt, iki sayfaya sığar; sığmazsa yazı 9 pt'ye iner, metin kısaltılmaz.
 
@@ -663,22 +665,22 @@ Altında, yetişkin için tek satır: Çocuğa sorulacak: "Bu oyunu oynarken sen
 7. **Yeniden üretme:** `docs/deneme/uret.sh <klasör>`, sonra `python3 docs/deneme/kagit_dogrula.py docs/deneme/bulmaca-koyu-kagit.html assets/images/items/hayvan` ve `python3 docs/deneme/sayfa_denetle.py <klasör>`.
 8. **Kaynak:** `img/*.jpg`, `assets/images/items/hayvan/*.png` dosyalarının 480 px'e küçültülmüş gri kopyalarıdır (Pillow, 2026-12); ayrı lisans kaydı gerekmez, kaynak görsellerin kaydı geçerlidir.
 
-- [ ] **Step 1: Sayfa 10–11'e yetişkin kartı metnini, `bulmaca-koyu-formlar.html`'e üç sayfayı yaz**
-- [ ] **Step 2: Üret ve denetle**
+- [x] **Step 1: Sayfa 10–11'e yetişkin kartı metnini, `bulmaca-koyu-formlar.html`'e üç sayfayı yaz**
+- [x] **Step 2: Üret ve denetle**
 
 Run: `docs/deneme/uret.sh <önizleme> && python3 docs/deneme/sayfa_denetle.py <önizleme>`
 Expected: `SAYFA DENETİMİ: GEÇTİ` (kagit 11 sayfa, formlar 3 sayfa).
 
-- [ ] **Step 3: `kagit-s10.png`, `kagit-s11.png`, `formlar-s01…s03.png` görüntülerine BAK**
+- [x] **Step 3: `kagit-s10.png`, `kagit-s11.png`, `formlar-s01…s03.png` görüntülerine BAK**
 
 Metin kesilmemiş, taşmamış; Türkçe harfler (ç, ğ, ı, İ, ö, ş, ü) doğru; yerleşim tablosu yukarıdaki tabloyla hücre hücre aynı; dört yön haritasındaki oklar veri bloğundaki `hint` ile aynı (her tahtada başlangıç hücresinin oku `solution`'ın ilk yönü); form tek sayfada ve elle yazmaya yetecek boşlukta (satır aralığı en az 8 mm).
 
-- [ ] **Step 4: Metin taraması**
+- [x] **Step 4: Metin taraması**
 
 Run: `grep -n -i -E 'zekâ|zeka|bilsem|sınav|geliştir' docs/deneme/bulmaca-koyu-formlar.html docs/deneme/bulmaca-koyu-kagit.md | grep -v -i 'yapay zekâ yardımcısı'; grep -c -E 'Co-Authored|Generated with' docs/deneme/*.md`
 Expected: ilk komut eşleşme vermez (yetişkin kartındaki "çok zekisin deme" uyarısı `kagit.html`'dedir, taranmaz); ikinci `0`.
 
-- [ ] **Step 5: Kılavuzu yaz; commit**
+- [x] **Step 5: Kılavuzu yaz; commit**
 
 ```bash
 git add docs/deneme
@@ -692,7 +694,7 @@ git commit -m "docs(deneme): yetişkin kartı, formlar, onam metni ve kılavuz"
 **Files:**
 - Modify: `docs/gozlem-protokolu.md`
 
-- [ ] **Step 1: Protokolde yalnızca şu beş değişikliği yap**
+- [x] **Step 1: Protokolde yalnızca şu beş değişikliği yap**
 
 1. "## Ne zaman" listesinin sonuna:
 ```markdown
@@ -717,12 +719,12 @@ B0 turunun özeti şu tabloya göre bir karar satırıyla biter. Kararı Emrah, 
 ```
 5. Form bloğunda tur satırı: `Tarih: ____  Gözlem turu: Taban / M1 / M2a / M3 / B0 / B1 / B2g / B4`
 
-- [ ] **Step 2: Değişikliğin sınırını doğrula**
+- [x] **Step 2: Değişikliğin sınırını doğrula**
 
 Run: `git diff --stat docs/gozlem-protokolu.md`
 Expected: tek dosya, yalnızca ekleme ve bir satır değişikliği (yaklaşık 17 ekleme, 1 silme).
 
-- [ ] **Step 3: Son denetim, commit, PR**
+- [x] **Step 3: Son denetim, commit, PR**
 
 Run: `python3 docs/deneme/kagit_dogrula.py docs/deneme/bulmaca-koyu-kagit.html assets/images/items/hayvan | tail -1 && git status --short | grep -v '^.. docs/' | wc -l`
 Expected: `SONUÇ: GEÇTİ` ve `0` (`docs/` dışında değişiklik yok).
@@ -751,6 +753,9 @@ PR başlığı: `docs(deneme): Bulmaca Koyu gözlem ve kâğıt denemesi paketi 
 - 3'ten az çocukta ya da üç sınıftan biri eksikse özet yazılır ama **KAPI-1 açık kalır:** eksik, Emrah'a tek cümleyle söylenir.
 - "Kâğıttan kaynaklanan sorun" alanı doluysa o oyunun o çocuktaki sonucu karar sayımına girmez; ayrı listelenir.
 - "Çoğu" = verisi olan çocukların yarısından fazlası (3 çocukta 2).
+- Çizgi çekilen alan "ölçülmedi"dir; "hayır" sayılmaz.
+- **Tahmin payı:** kilimde ya da evlerde "1. göst" işaretli çocuğun ilk bulmacasında (K1, 2 ev) yanlış çentiği varsa, kural elemeyle bulunmuş olabilir. O çocuk o oyunda "belirsiz" yazılır ve 1. ile 5. satırın sayımına girmez.
+- 8. satır yalnızca hem "5 ev" hem "yer değiştirme" yapılmışsa sayılır; karşılaştırma bulmaca başına yardım + yanlış çentiğiyle yapılır.
 
 **Özet dosyasının bölümleri (bu sırayla):**
 1. **Kapsam:** tarih aralığı, çocuk sayısı, yaş bandı/sınıf/okuma dağılımı, B0 ayarları (normal / ses kapalı / hareketi azalt), B1'in aynı ziyarette olup olmadığı.
@@ -773,7 +778,7 @@ PR başlığı: `docs(deneme): Bulmaca Koyu gözlem ve kâğıt denemesi paketi 
 | 6 | "Parçayı kur" çocukların çoğunda "hayır" | Kilimin 5. ve 6. basamağı 4 seçenekli seç kipinde kalır | Spec §5.1 Eksik Kilim, §4.5 ("build" gösterimi kalkar), §8.4 `demo`; `b3a-kilim` |
 | 7 | "Parçayı kur" çoğunda "2. göst" | Kur kipi kalır; gösterimi ayrı ve zorunlu olur (spec zaten böyle); gösterim sahnesi kâğıttaki gibi "dolu bir kareyi kurarak" yapılır | `b3a-kilim` gösterim görevi |
 | 8 | "5 ev" denemesi, çocukların çoğunda "yer değiştirme" denemesinden daha zor geldi (iki sırada da aynı yönde) | Kim Nerede? 4. ve 5. basamak yer değiştirir. Yalnızca tek sırada görüldüyse "belirsiz", sıra korunur, B4'e not | Spec §5.1 Kim Nerede? basamak satırı; `b3b-evler-veli` |
-| 9 | 3. sınıf çocuğu üç ilk bulmacanın (A, K1, 2 ev) hepsinde "çok kolay" ve yardımsız | 3. sınıf başlangıcı 2 korunur | — |
+| 9 | 3. sınıf çocuğu üç ilk bulmacanın (A, K1, 2 ev) hepsinde "ilk bulmaca çok kolay geldi: E" ve yardımsız | 3. sınıf başlangıcı 2 korunur | — |
 | 10 | 3. sınıf çocuğu ilk bulmacalardan birinde yardım aldı | Emrah'a sorulur: 3. sınıf başlangıcı 1'e insin mi? (tek çocuk; kesin karar B2g/B4) | Spec §6 başlangıç basamağı |
 | 11 | 1. sınıf çocuğu bir oyunun ilk bulmacasını yardımsız bitiremedi | Kolaylaştırma önerisi yazılır ve Emrah'a sorulur (tek çocuk): kayıkta gösterim tek itişlik bir ön adımla başlar; kilim ve evlerde 1. basamak aynı kalır, gösterim güçlendirilir | Spec §4.5, §5.1; ilgili oyun planı |
 | 12 | En az 2 çocuk ödül sordu | K4 değişmez; "ödül sorusu" B4'te özellikle bakılacaklar listesine girer | Spec §9 B4 satırı |
