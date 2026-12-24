@@ -21,7 +21,7 @@ Siyah-beyaz yazıcı, makas, bir madeni para (1 TL), kalem, boş bir A4.
 Çocuk yorulduysa B1 başka güne kalır. Kardeşler ayrı ayrı. En az 3 çocuk: her sınıftan biri, biri henüz okuyamayan.
 
 ## 5. Sonucu bildirme
-Doldurulmuş form sayfalarının (sayfa 2 ve 3) fotoğrafını ya da yazıya dökülmüş hâlini sohbete ver; başka bir şey gerekmez. **Onam kâğıdını gönderme.** Özet PR'ı birleşince kâğıt notları imha et.
+Doldurulmuş form sayfalarının (sayfa 2 ve 3) fotoğrafını ya da yazıya dökülmüş hâlini sohbete ver; başka bir şey gerekmez. **Onam kâğıdını gönderme.** Özet PR'ı birleşince kâğıt notları imha et, form fotoğraflarını sil.
 
 ## 6. Kâğıdın ölçmedikleri
 Zorluk eşikleri, cihaz sesi, süre, geri al. Kayıkta kaymayı sen yaptığın için Kayık Yolu'nun kararı ekranda (B2g) verilir.
