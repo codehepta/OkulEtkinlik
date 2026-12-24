@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<body>
+<script type="application/json" id="veri">
+{
+ "kayik": [
+  {"id": "G", "w": 4, "h": 4, "rocks": [[0,0]], "start": [0,3], "harbor": ["R",1], "n": 2, "solution": "UR",
+   "hint": {"0,1":"R","0,3":"U","1,0":"D","1,3":"L","3,0":"D","3,3":"L"}},
+  {"id": "A", "w": 4, "h": 4, "rocks": [[1,3],[2,0]], "start": [1,1], "harbor": ["L",2], "n": 2, "solution": "DL",
+   "hint": {"0,0":"R","0,1":"U","0,3":"U","1,0":"D","1,1":"D","1,2":"L","2,1":"L","2,3":"U","3,0":"D","3,1":"L","3,2":"L","3,3":"L"}},
+  {"id": "B", "w": 4, "h": 4, "rocks": [[0,3],[3,1]], "start": [1,1], "harbor": ["R",2], "n": 3, "solution": "LDR",
+   "hint": {"0,0":"D","0,1":"D","0,2":"R","1,0":"L","1,1":"L","1,3":"R","2,0":"L","2,1":"L","2,3":"R","3,0":"L","3,2":"R","3,3":"U"}},
+  {"id": "C", "w": 5, "h": 5, "rocks": [[2,4],[3,2],[4,0]], "start": [1,2], "harbor": ["L",1], "n": 4, "solution": "URDL",
+   "hint": {"0,0":"R","0,2":"U","0,3":"R","0,4":"U","1,0":"R","1,2":"U","1,4":"U","2,0":"R","2,2":"U","2,3":"R","3,0":"D","3,1":"L","3,3":"R","3,4":"R","4,1":"L","4,3":"U","4,4":"U"}}
+ ],
+ "kilim": [
+  {"id": "KG", "n": 2, "shape": [[0,0],[2,2]], "fill": [[0,0],[1,1]], "hole": [1,1],
+   "rules": {"shape": "row", "fill": "row"}, "mode": "pick", "options": [[2,1],[0,0],[1,1]]},
+  {"id": "K1", "n": 2, "shape": [[4,4],[3,3]], "fill": [[0,0],[0,0]], "hole": [1,1],
+   "rules": {"shape": "row", "fill": "const"}, "mode": "pick", "options": [[4,0],[5,0],[3,0]]},
+  {"id": "K2", "n": 3, "shape": [[0,1,2],[1,2,0],[2,0,1]], "fill": [[1,1,1],[1,1,1],[1,1,1]], "hole": [2,2],
+   "rules": {"shape": "latin", "fill": "const"}, "mode": "pick", "options": [[2,1],[1,1],[3,1],[0,1]]},
+  {"id": "K3", "n": 3, "shape": [[2,2,2],[0,0,0],[3,3,3]], "fill": [[0,1,2],[0,1,2],[0,1,2]], "hole": [1,2],
+   "rules": {"shape": "row", "fill": "col"}, "mode": "build", "palette_shapes": [0,3,2], "palette_fills": [1,2,0]}
+ ],
+ "evler": {
+  "roofs": ["sivri", "kubbe", "duz", "basamakli", "cift_tepe"],
+  "sets": {"X": ["tavsan","ayi","fil","zurafa","kaplumbaga"], "Y": ["inek","kedi","kelebek","balik","kirpi"]},
+  "balloon": ["ayi","kirpi","zurafa","kedi","kelebek","fil","inek","tavsan","kaplumbaga","balik"],
+  "confusable": [["civciv","ordek"],["civciv","kus"],["kus","ordek"],["kedi","kopek"],["tavuk","horoz"],["fare","ayi"]],
+  "trials": {
+   "EG":  {"cast": ["tavsan","ayi"], "ask": [0]},
+   "E2":  {"cast": ["kedi","inek"], "ask": [1]},
+   "E3":  {"cast": ["fil","kaplumbaga","zurafa"], "ask": [2,0]},
+   "E4":  {"cast": ["balik","kirpi","kelebek","kedi"], "ask": [1,3]},
+   "E5a": {"cast": ["ayi","zurafa","tavsan","fil","kaplumbaga"], "ask": [3,0,2]},
+   "ESa": {"cast": ["inek","kelebek","kirpi","balik"], "swap": [0,2], "ask": [2,3]},
+   "ESb": {"cast": ["zurafa","tavsan","kaplumbaga","ayi"], "swap": [0,3], "ask": [0,2]},
+   "E5b": {"cast": ["kelebek","balik","kirpi","inek","kedi"], "ask": [4,1,3]}
+  },
+  "orders": {"A": ["EG","E2","E3","E4","E5a","ESa"], "B": ["EG","E2","E3","E4","ESb","E5b"]}
+ }
+}
+</script>
+</body>
