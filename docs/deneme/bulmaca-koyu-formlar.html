@@ -40,7 +40,7 @@ thead th { background: #ddd; height: 7mm; padding: 0 1.5mm; font-size: 9.5pt }
 /* Sayfa 2 */
 .hatirlatma { padding: 1.5mm 2mm; border: 0.25mm solid #888; font-size: 9pt }
 .olay { margin: 3mm 0 1mm }
-.olay td { height: 12.5mm }
+.olay td { height: 12mm }
 .olay th:nth-child(1) { width: 12mm }
 .olay th:nth-child(2) { width: 45mm }
 .olay th:nth-child(4) { width: 34mm }
@@ -49,10 +49,16 @@ thead th { background: #ddd; height: 7mm; padding: 0 1.5mm; font-size: 9.5pt }
 .oyun th:first-child { width: 38mm; padding: 0 1.5mm; font-size: 9.5pt }
 .oyun small { display: block; font-size: 8pt; font-weight: normal; line-height: 1.15 }
 .oyun tbody th { font-weight: bold }
-.oyun td { height: 9mm; padding: 0 1.5mm; font-size: 9pt }
+.oyun td { height: 10mm; padding: 0 1.5mm; font-size: 9pt }
 .oyun .sec { gap: 2.4mm; margin: 0 }
 .oyun .o { gap: 0.9mm }
-.oyun .centik td, .oyun tbody tr:first-child td { height: 12mm }
+.oyun tbody tr:first-child td { height: 12mm }
+.oyun .centik td { height: 19mm; padding-bottom: 1.5mm }
+.oyun .yok { text-align: center }
+/* Çentik yeri: harfin yanında en az 9 mm çizgi, satır 8 mm */
+.centikler { display: flex; gap: 2mm; height: 8mm }
+.centikler span { flex: 1; display: flex; align-items: flex-end; gap: 1mm }
+.centikler .yaz { margin-bottom: 0.4mm }
 .dipnot { margin-top: 3mm; font-size: 8.5pt }
 </style>
 </head>
@@ -61,9 +67,9 @@ thead th { background: #ddd; height: 7mm; padding: 0 1.5mm; font-size: 9.5pt }
   <div class="icerik onam">
     <h1>VELİ ONAMI</h1>
     <p>Bilgi Adası, 6–9 yaş için ücretsiz ve açık kaynak bir eğitim oyunudur. Oyuna eklenmesi düşünülen bulmaca oyunlarının çocuklar için anlaşılır olup olmadığını görmek istiyorum.</p>
-    <p><b>Ne yapacağım:</b> Çocuğunuzla yaklaşık 35 dakika geçireceğim. 15 dakika telefonda oyunun bugünkü sürümünü oynayacak, kısa bir aradan sonra en çok 15 dakika kâğıt üzerinde üç bulmaca oyununu deneyecek. Ben yanında oturup izleyeceğim.</p>
+    <p><b>Ne yapacağım:</b> Çocuğunuzla yaklaşık 35 dakika geçireceğim. 15 dakika telefonda oyunun bugünkü sürümünü oynayacak, kısa bir aradan sonra ya da başka bir gün en çok 15 dakika kâğıt üzerinde üç bulmaca oyununu deneyecek. Ben yanında oturup izleyeceğim.</p>
     <p><b>Ne yazacağım:</b> Yalnızca elle not tutarım. Notta çocuğunuzun adı, okulu ya da sağlık bilgisi yer almaz; yalnızca yaş bandı (6–7 ya da 8–9), sınıfı ve okumayı bilip bilmediği yazar. Ses, görüntü ya da ekran kaydı almam. Uygulama internete bağlanmaz ve veri toplamaz.</p>
-    <p><b>Notlara ne olacak:</b> Bütün çocukların notlarını adsız tek bir özette toplar, sonra kâğıt notları imha ederim. Özeti hazırlarken bir yapay zekâ yardımcısı kullanırım. Oyun açık kaynak olduğu için özet internette herkese açık yayımlanır; içinde çocuğunuzu tanıtacak bir bilgi olmaz, söylediği bir söz adsız yer alabilir. Bu onam kâğıdı bende kalır, kimseyle paylaşılmaz.</p>
+    <p><b>Notlara ne olacak:</b> Bütün çocukların notlarını adsız tek bir özette toplar, sonra kâğıt notları imha ederim. Özeti hazırlarken bir yapay zekâ yardımcısı kullanırım; adsız notları ona gösteririm. Oyun açık kaynak olduğu için özet internette herkese açık yayımlanır; içinde çocuğunuzu tanıtacak bir bilgi olmaz, söylediği bir söz adsız yer alabilir. Bu onam kâğıdı bende kalır, kimseyle paylaşılmaz.</p>
     <p><b>Çocuğunuzun hakları:</b> Çocuğunuza da ayrıca sorarım. İstediği an bırakabilir; bırakırsa devam etmesi için ısrar etmem. Bu bir ölçme ya da değerlendirme değildir; çocuğunuza puan ya da sonuç verilmez. Siz de istediğiniz an onayınızı geri alabilirsiniz.</p>
     <div class="imza"><span>Okudum, onaylıyorum.</span> <span>Veli imzası:</span><span class="yaz"></span> <span>Tarih:</span><span class="yaz" style="flex:none;width:32mm"></span></div>
     <p class="soru">Çocuğa sorulacak: "Bu oyunu oynarken seni biraz izlesem olur mu? İstediğin zaman bırakabilirsin."</p>
@@ -74,7 +80,8 @@ thead th { background: #ddd; height: 7mm; padding: 0 1.5mm; font-size: 9.5pt }
   <div class="icerik">
     <h1>GÖZLEM FORMU (B0)</h1>
     <p class="hatirlatma">Günlük süre 15 dakika. Yardım istenmedikçe konuşma. En önemli işaret: 'Sıkıldım', 'Bitmedi mi?', 'Yine mi bu?' (kelimesi kelimesine ve o an ekranda ne vardı).</p>
-    <div class="satir"><span class="ad">Tarih:</span> <span class="yaz" style="flex:none;width:34mm"></span> <span class="ad">Gözlem turu:</span> <span class="sec"><span class="o"><i class="k"></i>Taban</span> <span class="o"><i class="k"></i>M1</span> <span class="o"><i class="k"></i>M2a</span> <span class="o"><i class="k"></i>M3</span> <span class="o"><i class="k isaretli"></i>B0</span> <span class="o"><i class="k"></i>B1</span> <span class="o"><i class="k"></i>B2g</span> <span class="o"><i class="k"></i>B4</span></span></div>
+    <div class="satir"><span class="ad">Çocuk no:</span> <span class="yaz" style="flex:none;width:18mm"></span> <span>(Ad, okul, tanı yazılmaz.)</span> <span class="ad">Tarih:</span> <span class="yaz"></span></div>
+    <div class="satir"><span class="ad">Gözlem turu:</span> <span class="sec"><span class="o"><i class="k"></i>Taban</span> <span class="o"><i class="k"></i>M1</span> <span class="o"><i class="k"></i>M2a</span> <span class="o"><i class="k"></i>M3</span> <span class="o"><i class="k isaretli"></i>B0</span> <span class="o"><i class="k"></i>B1</span> <span class="o"><i class="k"></i>B2g</span> <span class="o"><i class="k"></i>B4</span></span></div>
     <div class="satir"><span class="ad">Çocuk:</span> <span class="ad">Yaş bandı</span> <span class="sec"><span class="o"><i class="k"></i>6–7</span> <span class="o"><i class="k"></i>8–9</span></span> <span class="ad">Sınıf:</span> <span class="sec"><span class="o"><i class="k"></i>1</span> <span class="o"><i class="k"></i>2</span> <span class="o"><i class="k"></i>3</span></span> <span class="ad">Okuyor mu:</span> <span class="sec"><span class="o"><i class="k"></i>Evet</span> <span class="o"><i class="k"></i>Henüz değil</span></span></div>
     <div class="satir"><span class="ad">Ayar:</span> <span class="sec"><span class="o"><i class="k"></i>Normal</span> <span class="o"><i class="k"></i>Ses kapalı + altyazı</span> <span class="o"><i class="k"></i>Hareketi azalt</span></span></div>
     <table class="olay"><thead><tr><th>Dk</th><th>Ekran (durak, tur)</th><th>Ne oldu</th><th>İşaret türü</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr>
@@ -107,8 +114,9 @@ thead th { background: #ddd; height: 7mm; padding: 0 1.5mm; font-size: 9.5pt }
     <tr><th>Kuralı anladı<small>(1.göst = sözsüz, 2.göst = cümleyle)</small></th><td><span class="sec"><span class="o"><i class="k"></i>1.göst</span> <span class="o"><i class="k"></i>2.göst</span> <span class="o"><i class="k"></i>hayır</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>1.göst</span> <span class="o"><i class="k"></i>2.göst</span> <span class="o"><i class="k"></i>hayır</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>1.göst</span> <span class="o"><i class="k"></i>2.göst</span> <span class="o"><i class="k"></i>hayır</span></span></td></tr>
     <tr><th>Yardımsız bitirdiği</th><td><span class="sec"><span class="o"><i class="k"></i>A</span> <span class="o"><i class="k"></i>B</span> <span class="o"><i class="k"></i>C</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>K1</span> <span class="o"><i class="k"></i>K2</span> <span class="o"><i class="k"></i>K3</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>2</span> <span class="o"><i class="k"></i>3</span> <span class="o"><i class="k"></i>4</span> <span class="o"><i class="k"></i>5</span> <span class="o"><i class="k"></i>YD</span></span></td></tr>
     <tr><th>Birlikte çözülen</th><td><span class="sec"><span class="o"><i class="k"></i>A</span> <span class="o"><i class="k"></i>B</span> <span class="o"><i class="k"></i>C</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>K1</span> <span class="o"><i class="k"></i>K2</span> <span class="o"><i class="k"></i>K3</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>2</span> <span class="o"><i class="k"></i>3</span> <span class="o"><i class="k"></i>4</span> <span class="o"><i class="k"></i>5</span> <span class="o"><i class="k"></i>YD</span></span></td></tr>
-    <tr class="centik"><th>Yardım sayısı (çentik)</th><td></td><td></td><td></td></tr>
-    <tr><th>Çok kolay buldu</th><td><span class="sec"><span class="o"><i class="k"></i>E</span> <span class="o"><i class="k"></i>H</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>E</span> <span class="o"><i class="k"></i>H</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>E</span> <span class="o"><i class="k"></i>H</span></span></td></tr>
+    <tr class="centik"><th>Yardım sayısı (çentik)</th><td><span class="centikler"><span>A<i class="yaz"></i></span> <span>B<i class="yaz"></i></span> <span>C<i class="yaz"></i></span></span></td><td><span class="centikler"><span>K1<i class="yaz"></i></span> <span>K2<i class="yaz"></i></span> <span>K3<i class="yaz"></i></span></span></td><td><span class="centikler"><span>2<i class="yaz"></i></span> <span>3<i class="yaz"></i></span> <span>4<i class="yaz"></i></span></span><span class="centikler"><span>5<i class="yaz"></i></span> <span>YD<i class="yaz"></i></span></span></td></tr>
+    <tr class="centik"><th>Yanlış sayısı (çentik)</th><td class="yok">–</td><td><span class="centikler"><span>K1<i class="yaz"></i></span> <span>K2<i class="yaz"></i></span> <span>K3<i class="yaz"></i></span></span></td><td><span class="centikler"><span>2<i class="yaz"></i></span> <span>3<i class="yaz"></i></span> <span>4<i class="yaz"></i></span></span><span class="centikler"><span>5<i class="yaz"></i></span> <span>YD<i class="yaz"></i></span></span></td></tr>
+    <tr><th>İlk bulmaca çok kolay geldi</th><td><span class="sec"><span class="o"><i class="k"></i>E</span> <span class="o"><i class="k"></i>H</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>E</span> <span class="o"><i class="k"></i>H</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>E</span> <span class="o"><i class="k"></i>H</span></span></td></tr>
     <tr><th>Bir daha istedi</th><td><span class="sec"><span class="o"><i class="k"></i>kendi</span> <span class="o"><i class="k"></i>sorunca</span> <span class="o"><i class="k"></i>hayır</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>kendi</span> <span class="o"><i class="k"></i>sorunca</span> <span class="o"><i class="k"></i>hayır</span></span></td><td><span class="sec"><span class="o"><i class="k"></i>kendi</span> <span class="o"><i class="k"></i>sorunca</span> <span class="o"><i class="k"></i>hayır</span></span></td></tr>
     </tbody></table>
     <div class="satir"><span class="ad">Kayık · gösterimden sonra ilk yaptığı:</span></div>
@@ -116,9 +124,7 @@ thead th { background: #ddd; height: 7mm; padding: 0 1.5mm; font-size: 9.5pt }
     <div class="satir"><span class="ad">Kilim · "parçayı kur" (K3):</span> <span class="sec"><span class="o"><i class="k"></i>1.göst</span> <span class="o"><i class="k"></i>2.göst</span> <span class="o"><i class="k"></i>hayır</span></span></div>
     <div class="satir"><span class="ad">Evler · güneşe kendi dokundu:</span> <span class="sec"><span class="o"><i class="k"></i>E</span> <span class="o"><i class="k"></i>H</span></span> <span class="ad">Daha zor geleni:</span> <span class="sec"><span class="o"><i class="k"></i>5 ev</span> <span class="o"><i class="k"></i>yer değiştirme</span> <span class="o"><i class="k"></i>fark yok</span></span></div>
     <div class="satir"><span class="ad">Evler · "Nasıl hatırladın?":</span> <span class="yaz"></span></div>
-    <div class="satir"><span class="yaz"></span></div>
     <div class="satir"><span class="ad">Çocuğun sözleri (aynen; hangi oyunda):</span> <span class="yaz"></span></div>
-    <div class="satir"><span class="yaz"></span></div>
     <div class="satir"><span class="yaz"></span></div>
     <div class="satir"><span class="ad">Bıraktı mı, nerede:</span> <span class="yaz"></span></div>
     <div class="satir"><span class="ad">Ödül sordu mu:</span> <span class="sec"><span class="o"><i class="k"></i>E</span> <span class="o"><i class="k"></i>H</span></span> <span class="ad">Sözü:</span> <span class="yaz"></span></div>
@@ -126,7 +132,7 @@ thead th { background: #ddd; height: 7mm; padding: 0 1.5mm; font-size: 9.5pt }
     <div class="satir"><span class="ad">En sevdiği:</span> <span class="yaz"></span> <span class="ad">Zor ya da sıkıcı:</span> <span class="yaz"></span></div>
     <div class="satir"><span class="ad">Kâğıttan kaynaklanan sorun (desen seçilmedi, kart kaydı, para sığmadı):</span> <span class="yaz"></span></div>
     <div class="satir"><span class="yaz"></span></div>
-    <p class="dipnot">"Daha zor geleni": yardımı ya da yanlışı çok olan deneme; eşitse "fark yok". "YD" yer değiştirmedir.</p>
+    <p class="dipnot">"Yardımsız": hiç yardım almadan bitirdi; yanlışı olabilir, yanlışlar ayrı çentiklenir. "Daha zor geleni": yardımı ve yanlışı çok olan deneme; eşitse "fark yok"; ikisinden biri yapılmadıysa boş bırak. "YD" yer değiştirmedir. Yapılmayan ya da yarım kalan her satıra çizgi çek.</p>
   </div>
   <div class="etiket">3 · Kâğıt denemesi formu (B1)</div>
 </section>
