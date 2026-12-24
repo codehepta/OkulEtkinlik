@@ -146,7 +146,7 @@ Mevcut olup kullanılanlar: `ui.hint`, `ui.home`, `ui.check`, `item.hayvan.ordek
 - `tts_wait_seconds(text)`: `est = estimate_duration(text) * duration_scale`. `tts_events_available == false` → `est` (bugünkü gibi). Olay var ve (`_tts_event_seen` ya da `_tts_event_misses == 0`) → `est * 3.0 + 2.0` (bugünkü gibi). Olay var sanılıyor ama hiç gelmedi ve en az bir kaçırma var → `est * 1.5 + 1.0`.
 - Ses dosyası olan satırlar değişmez (Voice kanalı zaten ayara uyuyor).
 
-- [ ] **Step 1: Testleri yaz** (`tests/unit/test_narrator.gd` sonuna)
+- [x] **Step 1: Testleri yaz** (`tests/unit/test_narrator.gd` sonuna)
 
 ```gdscript
 func test_tts_volume_follows_voice_setting() -> void:
@@ -177,11 +177,11 @@ func test_missed_tts_event_shortens_next_wait() -> void:
 	assert_almost_eq(_n.tts_wait_seconds(LINE_TEXT), est * 3.0 + 2.0, 0.001, "olay bir kez geldiyse güvenilir")
 ```
 
-- [ ] **Step 2: Çalıştır** (`-gselect=test_narrator`) → 3 yeni test FAIL (`tts_volume_lookup` yok).
-- [ ] **Step 3: Uygula** (Kurallar'daki gibi; `say()` içinde `seconds` hesabı `tts_wait_seconds(text)` çağrısına iner).
-- [ ] **Step 4: Çalıştır** → `test_narrator` ve `test_narrator_interrupt` PASS.
-- [ ] **Step 5: Tam paket, sonra commit** — `fix(narrator): cihaz sesi Konuşma sesi ayarına uyar, bitiş olayı gelmeyen cihazda kısa bekler`
-- [ ] **Step 6: PR aç.** Açıklamaya: dersin de etkilendiği (ses 0'da kaydı olmayan satır artık okunmaz, altyazı çıkar), tam paket sonucu, elle kontrol (bir Android cihazda Konuşma sesi 0 ve %50).
+- [x] **Step 2: Çalıştır** (`-gselect=test_narrator`) → 3 yeni test FAIL (`tts_volume_lookup` yok).
+- [x] **Step 3: Uygula** (Kurallar'daki gibi; `say()` içinde `seconds` hesabı `tts_wait_seconds(text)` çağrısına iner).
+- [x] **Step 4: Çalıştır** → `test_narrator` ve `test_narrator_interrupt` PASS.
+- [x] **Step 5: Tam paket, sonra commit** — `fix(narrator): cihaz sesi Konuşma sesi ayarına uyar, bitiş olayı gelmeyen cihazda kısa bekler`
+- [x] **Step 6: PR aç.** Açıklamaya: dersin de etkilendiği (ses 0'da kaydı olmayan satır artık okunmaz, altyazı çıkar), tam paket sonucu, elle kontrol (bir Android cihazda Konuşma sesi 0 ve %50).
 
 ---
 
