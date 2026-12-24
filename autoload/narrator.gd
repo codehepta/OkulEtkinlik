@@ -13,12 +13,20 @@ const MIN_SECONDS: float = 1.0
 ## TTS bitiş olayları varken tahmini süre yalnızca yedektir: tahmin × çarpan + pay.
 const TTS_FALLBACK_FACTOR: float = 3.0
 const TTS_FALLBACK_PAD_S: float = 2.0
-const TTS_VOLUME: int = 100
+## Olay hiç gelmeyen cihazda (en az bir kaçırma sonrası) daha kısa yedek: tahmin × çarpan + pay.
+const TTS_BLIND_FACTOR: float = 1.5
+const TTS_BLIND_PAD_S: float = 1.0
 
 ## (text: String, voice_id: String) -> void. Varsayılan: önceki konuşmayı keserek okur
 ## (interrupt = true), utterance kimliği = current_utterance_id().
 var tts_backend: Callable = func(text: String, voice_id: String) -> void:
-	DisplayServer.tts_speak(text, voice_id, TTS_VOLUME, 1.0, 1.0, _token, true)
+	DisplayServer.tts_speak(text, voice_id, _tts_volume, 1.0, 1.0, _token, true)
+## () -> float; "Konuşma sesi" ayarı (0–1). Yoksa 1.0.
+var tts_volume_lookup: Callable = func() -> float:
+	var settings: Variant = SaveService.data.get("settings", {})
+	if settings is Dictionary:
+		return float((settings as Dictionary).get("vol_voice", 1.0))
+	return 1.0
 ## () -> void
 var tts_stop_backend: Callable = func() -> void:
 	DisplayServer.tts_stop()
@@ -53,6 +61,14 @@ var _player: AudioStreamPlayer
 var _pending_id: String = ""
 ## Bir TTS satırı başlatıldı ve henüz stop() ile kesilmedi: konuşuyor olabilir.
 var _tts_may_speak: bool = false
+## Son say() için hesaplanan cihaz sesi düzeyi (0–100).
+var _tts_volume: int = 100
+## Cihazdan en az bir kez bitiş olayı geldi mi?
+var _tts_event_seen: bool = false
+## Olay beklenirken yedek süre dolan (olay gelmeyen) TTS satırı sayısı.
+var _tts_event_misses: int = 0
+## Mevcut satır cihaz TTS'iyle başlatıldı mı?
+var _line_via_tts: bool = false
 ## line_finished yayılmış son satırın jetonu (bir satıra tek bitiş).
 var _finished_token: int = -1
 ## Başlamış ve henüz bitmemiş/kesilmemiş satırın kimliği ("" = konuşan yok).
@@ -92,15 +108,17 @@ func say(id: String) -> void:
 		return
 	var voices: PackedStringArray = tts_voice_lookup.call() as PackedStringArray
 	var seconds: float = estimate_duration(text) * duration_scale
-	if voices.is_empty():
+	_tts_volume = clampi(roundi(float(tts_volume_lookup.call()) * 100.0), 0, 100)
+	_line_via_tts = false
+	if voices.is_empty() or _tts_volume == 0:
 		last_line_silent = true
 	else:
 		last_line_silent = false
+		_line_via_tts = true
 		_tts_may_speak = true
 		audio.set_ducked(true)
 		tts_backend.call(text, voices[0])
-		if tts_events_available:
-			seconds = seconds * TTS_FALLBACK_FACTOR + TTS_FALLBACK_PAD_S
+		seconds = tts_wait_seconds(text)
 	subtitle_requested.emit(subtitle)
 	_wait_then_finish(id, token, seconds)
 
@@ -151,6 +169,19 @@ func current_utterance_id() -> int:
 func estimate_duration(text: String) -> float:
 	return maxf(MIN_SECONDS, text.length() * SECONDS_PER_CHAR)
 
+## Son say() için hesaplanan cihaz sesi düzeyi (0–100).
+func tts_volume() -> int:
+	return _tts_volume
+
+## TTS yolunda bitiş beklemesi (sn, duration_scale uygulanmış).
+func tts_wait_seconds(text: String) -> float:
+	var est: float = estimate_duration(text) * duration_scale
+	if not tts_events_available:
+		return est
+	if _tts_event_seen or _tts_event_misses == 0:
+		return est * TTS_FALLBACK_FACTOR + TTS_FALLBACK_PAD_S
+	return est * TTS_BLIND_FACTOR + TTS_BLIND_PAD_S
+
 ## Oynatıcıyı ve TTS'i keser (stop ve interrupt ortak). Tahmini süre dolmuş olsa da
 ## cihaz hâlâ okuyor olabilir: TTS başlatıldıysa her zaman kesilir.
 func _halt_output() -> void:
@@ -165,6 +196,8 @@ func _halt_output() -> void:
 func _wait_then_finish(id: String, token: int, seconds: float) -> void:
 	_pending_id = id
 	await get_tree().create_timer(seconds).timeout
+	if token == _token and _finished_token != token and _line_via_tts and tts_events_available:
+		_tts_event_misses += 1
 	_finish_line(id, token)
 
 ## Satırı bir kez bitirir (TTS olayı, tahmini süre ya da dosya bitişi; hangisi önce gelirse).
@@ -183,6 +216,7 @@ func _on_tts_utterance_event_deferred(utterance_id: int) -> void:
 func _on_tts_utterance_event(utterance_id: int) -> void:
 	if utterance_id != _token:
 		return
+	_tts_event_seen = true
 	_finish_line(_pending_id, utterance_id)
 
 func _on_player_finished(id: String, token: int) -> void:

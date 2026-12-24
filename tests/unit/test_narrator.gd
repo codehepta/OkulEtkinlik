@@ -128,3 +128,30 @@ func test_utterance_events_extend_fallback_timeout() -> void:
 	assert_eq(_finished.size(), 0, "TTS bitiş olayı varken tahmin yalnızca geniş bir yedek süredir")
 	_n._on_tts_utterance_event(_n.current_utterance_id())
 	assert_eq(_finished, [LINE_ID] as Array[String])
+
+func test_tts_volume_follows_voice_setting() -> void:
+	_n.tts_volume_lookup = func() -> float: return 0.4
+	_n.say(LINE_ID)
+	assert_eq(_n.tts_volume(), 40)
+	assert_eq(_tts_calls.size(), 1)
+	_n.stop()
+
+func test_tts_volume_zero_takes_silent_path() -> void:
+	_n.tts_volume_lookup = func() -> float: return 0.0
+	_n.say(LINE_ID)
+	assert_eq(_tts_calls.size(), 0, "ses 0 iken cihaz sesi çağrılmaz")
+	assert_true(_n.last_line_silent)
+	assert_eq(_subtitles, [LINE_TEXT] as Array[String])
+	await wait_for_signal(_n.line_finished, 3.0)
+	assert_eq(_finished, [LINE_ID] as Array[String])
+
+func test_missed_tts_event_shortens_next_wait() -> void:
+	_n.tts_events_available = true
+	var est: float = _n.estimate_duration(LINE_TEXT) * _n.duration_scale
+	assert_almost_eq(_n.tts_wait_seconds(LINE_TEXT), est * 3.0 + 2.0, 0.001)
+	_n.say(LINE_ID)
+	await wait_for_signal(_n.line_finished, 4.0)  # olay gelmedi, yedek süre doldu
+	assert_almost_eq(_n.tts_wait_seconds(LINE_TEXT), est * 1.5 + 1.0, 0.001)
+	_n.say(LINE_ID)
+	_n._on_tts_utterance_event(_n.current_utterance_id())
+	assert_almost_eq(_n.tts_wait_seconds(LINE_TEXT), est * 3.0 + 2.0, 0.001, "olay bir kez geldiyse güvenilir")
