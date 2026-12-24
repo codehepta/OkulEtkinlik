@@ -1,5 +1,34 @@
 <!doctype html>
+<html lang="tr">
+<head>
 <meta charset="utf-8">
+<title>Bulmaca Koyu · kâğıt denemesi</title>
+<style>
+@page { size: A4; margin: 0 }
+* { box-sizing: border-box }
+html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: "Helvetica Neue", Arial, sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.sayfa { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always }
+.sayfa:last-of-type { page-break-after: auto }
+/* #sN ile açılınca yalnızca o sayfa basılır */
+.tek .sayfa { display: none; page-break-after: auto }
+.tek .sayfa.secili { display: block }
+.cizim { position: absolute; left: 0; top: 0; width: 210mm; height: 297mm; display: block }
+.etiket { position: absolute; right: 10mm; bottom: 10mm; font-size: 7pt; line-height: 1; color: #888 }
+/* Sayfa 7: 277×190 mm'lik yatay kap; sol üstü sayfanın sağ üstüne gelir */
+.yatay { position: absolute; left: 200mm; top: 10mm; width: 277mm; height: 190mm; transform: rotate(90deg); transform-origin: 0 0 }
+.yatay svg { display: block; width: 277mm; height: 190mm }
+/* Sayfa 10–11: yetişkin kartı. Metin .metin kaplarına yazılır. */
+.icerik { position: absolute; left: 10mm; top: 10mm; width: 190mm; height: 272mm; font-size: 10pt; line-height: 1.25 }
+.haritalar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 3mm }
+.harita { margin: 0 }
+.harita svg { display: block }
+.harita figcaption { margin-top: 1mm; font-size: 9pt }
+.yerlesim { width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.2 }
+.yerlesim th, .yerlesim td { border: 0.2mm solid #333; padding: 1mm 1.2mm; text-align: left; vertical-align: top }
+.yerlesim th { background: #ddd }
+</style>
+</head>
 <body>
 <script type="application/json" id="veri">
 {
@@ -42,4 +71,262 @@
  }
 }
 </script>
+
+<section class="sayfa" id="s1"></section>
+<section class="sayfa" id="s2"></section>
+<section class="sayfa" id="s3"></section>
+<section class="sayfa" id="s4"></section>
+<section class="sayfa" id="s5"></section>
+<section class="sayfa" id="s6"></section>
+<section class="sayfa" id="s7"></section>
+<section class="sayfa" id="s8"></section>
+<section class="sayfa" id="s9"></section>
+<section class="sayfa yetiskin" id="s10">
+  <div class="icerik">
+    <div class="metin"></div>
+    <div class="haritalar" id="yon-haritalari"></div>
+  </div>
+</section>
+<section class="sayfa yetiskin" id="s11">
+  <div class="icerik">
+    <div class="metin"></div>
+    <div id="evler-tablosu"></div>
+  </div>
+</section>
+
+<script>
+"use strict";
+// Bütün bulmaca değerleri yalnızca #veri bloğundan okunur. SVG birimi mm'dir.
+const V = JSON.parse(document.getElementById('veri').textContent);
+const $ = id => document.getElementById(id);
+const kayik = id => V.kayik.find(b => b.id === id);
+const kilim = id => V.kilim.find(k => k.id === id);
+
+// ---- Ortak parçalar ----
+let desenNo = 0;
+/** Eğik çizgi deseni; her kullanım kendi kimliğini alır (tek sayfa kipinde öbür sayfalar gizlidir). */
+function egikDesen(kalinlik, adim, renk) {
+  const id = 'd' + (++desenNo);
+  return { id, svg: `<pattern id="${id}" width="${adim}" height="${adim}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+    `<rect width="${adim}" height="${adim}" fill="#fff"/><rect width="${kalinlik}" height="${adim}" fill="${renk}"/></pattern>` };
+}
+const cizgi = (x1, y1, x2, y2, w, renk, ek = '') =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${renk}" stroke-width="${w}" ${ek}/>`;
+const katla = () => cizgi(10, 148.5, 200, 148.5, 0.3, '#bbb', 'stroke-dasharray="3 2"');
+const sayfaCiz = (n, etiket, icerik) => {
+  $('s' + n).innerHTML = `<svg class="cizim" viewBox="0 0 210 297">${icerik}</svg><div class="etiket">${n} · ${etiket}</div>`;
+};
+const gorsel = (ad, cx, cy, k) =>
+  `<image href="img/${ad}.jpg" x="${cx - k / 2}" y="${cy - k / 2}" width="${k}" height="${k}" preserveAspectRatio="xMidYMid meet"/>`;
+
+// ---- Kayık Yolu ----
+const ACI = { U: 0, R: 90, D: 180, L: 270 };
+const YON_ADI = { U: 'yukarı', D: 'aşağı', L: 'sol', R: 'sağ' };
+/** Tahta sol üstü (ox, oy), hücre c mm. harita: yetişkin için küçük yön haritası. */
+function tahta(b, ox, oy, c, harita = false) {
+  const [kiyi, satir] = b.harbor, x2 = ox + b.w * c, y2 = oy + b.h * c, o = c / 30;
+  const hy = oy + satir * c, hx = kiyi === 'R' ? x2 : ox - c, agiz = kiyi === 'R' ? x2 : ox, dis = kiyi === 'R' ? x2 + c : ox - c;
+  const w = harita ? 0.7 : 1.2;
+  let s = '';
+  const t = egikDesen(0.25, harita ? 1.6 : 2.5, '#bbb');
+  s += `<defs>${t.svg}</defs><rect x="${hx}" y="${hy}" width="${c}" height="${c}" fill="url(#${t.id})"/>`;
+  for (let i = 1; i < b.w; i++) s += cizgi(ox + i * c, oy, ox + i * c, y2, 0.3, '#bbb');
+  for (let i = 1; i < b.h; i++) s += cizgi(ox, oy + i * c, x2, oy + i * c, 0.3, '#bbb');
+  for (const [x, y] of b.rocks)
+    s += `<rect x="${ox + x * c + 3 * o}" y="${oy + y * c + 3 * o}" width="${24 * o}" height="${24 * o}" rx="${5 * o}" fill="#333"/>`;
+  // Dış çerçeve limanı da dolaşır; tahta ile liman arası açık kalır.
+  const uzak = kiyi === 'R' ? ox : x2;
+  s += `<path d="M${agiz} ${hy}V${oy}H${uzak}V${y2}H${agiz}V${hy + c}H${dis}V${hy}Z" fill="none" stroke="#000" stroke-width="${w}"/>`;
+  // Bayrak (12 mm)
+  const fx = hx + c / 2, fy = hy + c / 2;
+  s += `<g transform="translate(${fx} ${fy}) scale(${harita ? 0.6 : 1})"><circle r="8" fill="#fff"/>` +
+    `<path d="M-3.4 -6V6" stroke="#000" stroke-width="1"/><path d="M-3 -6L5 -2.6L-3 0.8Z" fill="#000"/></g>`;
+  const sx = ox + (b.start[0] + 0.5) * c, sy = oy + (b.start[1] + 0.5) * c;
+  if (!harita) {
+    s += `<circle cx="${sx}" cy="${sy}" r="13.5" fill="none" stroke="#000" stroke-width="0.6" stroke-dasharray="3 2.3"/>`;
+  } else {
+    s += `<rect x="${sx - c / 2 + 0.9}" y="${sy - c / 2 + 0.9}" width="${c - 1.8}" height="${c - 1.8}" fill="none" stroke="#000" stroke-width="1.2"/>`;
+    for (const [yer, yon] of Object.entries(b.hint)) {
+      const [x, y] = yer.split(',').map(Number);
+      s += `<path transform="translate(${ox + (x + 0.5) * c} ${oy + (y + 0.5) * c}) rotate(${ACI[yon]})" d="M0 -3.4L2.6 0H0.8V3.4H-0.8V0H-2.6Z" fill="#000"/>`;
+    }
+  }
+  return s;
+}
+const ORTA_CIZGI = katla();
+sayfaCiz(1, 'Kayık G, A', tahta(kayik('G'), 30, 14, 30) + ORTA_CIZGI + tahta(kayik('A'), 60, 163, 30));
+sayfaCiz(2, 'Kayık B', tahta(kayik('B'), 30, 14, 30));
+sayfaCiz(3, 'Kayık C', tahta(kayik('C'), 45, 40, 30) +
+  `<rect x="20" y="261" width="100" height="2" fill="#000"/><text x="123" y="263.2" font-size="3.4" fill="#888">10 cm</text>`);
+
+// ---- Eksik Kilim ----
+const DUZ = 0, BOS = 1, CIZGILI = 2, GRI = 'gri';
+/** Dolgu özellikleri: [fill, çizgi rengi, çizgi kalınlığı, defs] */
+function dolgu(f) {
+  if (f === DUZ) return ['#000', '#000', 1.2, ''];
+  if (f === BOS) return ['#fff', '#000', 1.6, ''];
+  if (f === GRI) return ['#bbb', 'none', 0, ''];
+  const t = egikDesen(1.6, 3.6, '#000');
+  return [`url(#${t.id})`, '#000', 1.2, `<defs>${t.svg}</defs>`];
+}
+/** 0 daire, 1 kare, 2 üçgen, 3 yıldız, 4 kalp, 5 baklava; k mm'lik kutuya çizgi kalınlığıyla birlikte sığar. */
+function desen(sekil, f, cx, cy, k) {
+  const [ic, renk, w, defs] = dolgu(f), r = (k - w) / 2;
+  const ozellik = `fill="${ic}" stroke="${renk}" stroke-width="${w}" stroke-linejoin="round"`;
+  const cok = n => `<polygon points="${n.map(([x, y]) => `${(x * r).toFixed(3)},${(y * r).toFixed(3)}`).join(' ')}" ${ozellik}/>`;
+  let s;
+  if (sekil === 0) s = `<circle r="${r}" ${ozellik}/>`;
+  else if (sekil === 1) s = cok([[-.9, -.9], [.9, -.9], [.9, .9], [-.9, .9]]);
+  else if (sekil === 2) s = cok([[0, -.92], [1, .84], [-1, .84]]);
+  else if (sekil === 3) {
+    s = cok([...Array(10).keys()].map(i => {
+      const R = i % 2 ? 0.5 : 1.05, a = Math.PI * i / 5;
+      return [R * Math.sin(a), 0.1 - R * Math.cos(a)];
+    }));
+  } else if (sekil === 4) {
+    const p = v => (v * r).toFixed(3);
+    s = `<path d="M0 ${p(.95)}C${p(-.55)} ${p(.5)} ${p(-1)} ${p(.1)} ${p(-1)} ${p(-.36)}C${p(-1)} ${p(-1.08)} ${p(-.2)} ${p(-1.1)} 0 ${p(-.42)}` +
+      `C${p(.2)} ${p(-1.1)} ${p(1)} ${p(-1.08)} ${p(1)} ${p(-.36)}C${p(1)} ${p(.1)} ${p(.55)} ${p(.5)} 0 ${p(.95)}Z" ${ozellik}/>`;
+  } else if (sekil === 5) s = cok([[0, -1], [.68, 0], [0, 1], [-.68, 0]]);
+  else throw new Error('bilinmeyen şekil ' + sekil);
+  return `${defs}<g transform="translate(${cx} ${cy})">${s}</g>`;
+}
+function kilimCiz(k, oy) {
+  const c = 40, b = k.n * c, ox = (210 - b) / 2;
+  let s = `<rect x="${ox - 2.8}" y="${oy - 2.8}" width="${b + 5.6}" height="${b + 5.6}" rx="1.5" fill="none" stroke="#000" stroke-width="0.6" stroke-dasharray="3 1.6"/>`;
+  for (let i = 1; i < k.n; i++)
+    s += cizgi(ox + i * c, oy, ox + i * c, oy + b, 0.3, '#bbb') + cizgi(ox, oy + i * c, ox + b, oy + i * c, 0.3, '#bbb');
+  s += `<rect x="${ox}" y="${oy}" width="${b}" height="${b}" fill="none" stroke="#000" stroke-width="0.8"/>`;
+  for (let r = 0; r < k.n; r++) for (let q = 0; q < k.n; q++) {
+    // Deliğin doğru parçası çizilmez.
+    if (r === k.hole[0] && q === k.hole[1])
+      s += `<rect x="${ox + q * c + 2}" y="${oy + r * c + 2}" width="${c - 4}" height="${c - 4}" fill="none" stroke="#000" stroke-width="0.8" stroke-dasharray="3 2.143"/>`;
+    else s += desen(k.shape[r][q], k.fill[r][q], ox + (q + .5) * c, oy + (r + .5) * c, 26);
+  }
+  return s;
+}
+/** n öğeyi 35 mm genişlik ve 8 mm arayla ortalar; ciz(öğe, sol x). */
+const sirala = (ogeler, ciz) => {
+  const sol = (210 - (ogeler.length * 35 + (ogeler.length - 1) * 8)) / 2;
+  return ogeler.map((o, i) => ciz(o, sol + i * 43)).join('');
+};
+const kutu = (x, y) => `<rect x="${x}" y="${y}" width="35" height="35" rx="3" fill="none" stroke="#333" stroke-width="0.4"/>`;
+const secenekler = (k, y) => sirala(k.options, ([s, f], x) => kutu(x, y) + desen(s, f, x + 17.5, y + 17.5, 23));
+const sekilSirasi = (k, y) => sirala(k.palette_shapes, (s, x) => kutu(x, y) + desen(s, GRI, x + 17.5, y + 17.5, 23));
+const dolguSirasi = (k, y) => sirala(k.palette_fills, (f, x) => {
+  const [ic, renk, w, defs] = dolgu(f);
+  return `${defs}<rect x="${x + w / 2}" y="${y + w / 2}" width="${35 - w}" height="${18 - w}" rx="${9 - w / 2}" fill="${ic}" stroke="${renk}" stroke-width="${w}"/>`;
+});
+sayfaCiz(4, 'Kilim KG, K1', kilimCiz(kilim('KG'), 14) + secenekler(kilim('KG'), 104) + ORTA_CIZGI +
+  kilimCiz(kilim('K1'), 163) + secenekler(kilim('K1'), 250));
+sayfaCiz(5, 'Kilim K2', kilimCiz(kilim('K2'), 30) + secenekler(kilim('K2'), 170));
+sayfaCiz(6, 'Kilim K3', kilimCiz(kilim('K3'), 20) + sekilSirasi(kilim('K3'), 158) + dolguSirasi(kilim('K3'), 205));
+
+// ---- Kim Nerede? ----
+const E = V.evler;
+/** Çatılar: x = gövdenin solu, gövde 46 mm, çatı y 20–48. */
+const CATI = {
+  sivri: x => `<path d="M${x} 48L${x + 23} 20L${x + 46} 48Z"/>`,
+  kubbe: x => `<path d="M${x} 48A23 23 0 0 1 ${x + 46} 48Z"/>`,
+  duz: x => `<rect x="${x - 3}" y="40" width="52" height="8"/>`,
+  basamakli: x => `<path d="M${x} 48V38.7H${x + 8}V29.3H${x + 16}V20H${x + 30}V29.3H${x + 38}V38.7H${x + 46}V48Z"/>`,
+  cift_tepe: x => `<path d="M${x} 48L${x + 11.5} 20L${x + 23} 48L${x + 34.5} 20L${x + 46} 48Z"/>`,
+};
+function evler() {
+  const cizgiler = 'stroke="#000" stroke-width="1.2" stroke-linejoin="round"';
+  let s = '';
+  E.roofs.forEach((ad, i) => {
+    const x = 8 + 52 * i;
+    s += `<rect x="${x}" y="48" width="46" height="56" fill="#fff" ${cizgiler}/><g fill="#ddd" ${cizgiler}>${CATI[ad](x)}</g>` +
+      `<rect x="${x + 3}" y="64" width="40" height="40" fill="none" stroke="#000" stroke-width="0.6" stroke-dasharray="2.5 1.667"/>`;
+  });
+  // Güneş-ay düğmesi: sol yarı güneş, sağ yarı hilal
+  let isin = '';
+  for (let a = 0; a < 360; a += 45) {
+    const c = Math.cos(Math.PI * a / 180), n = Math.sin(Math.PI * a / 180);
+    isin += cizgi((4.6 * c).toFixed(2), (4.6 * n).toFixed(2), (6 * c).toFixed(2), (6 * n).toFixed(2), 1, '#000', 'stroke-linecap="round"');
+  }
+  s += `<g transform="translate(31 140)"><circle r="14.4" fill="#fff"/><path d="M0 -14.4A14.4 14.4 0 0 1 0 14.4Z" fill="#333"/>` +
+    `<g transform="translate(-7 0)"><circle r="2.9" fill="#000"/>${isin}</g>` +
+    `<path d="M8.5 -5.5A5.6 5.6 0 1 0 8.5 5.5A6.6 6.6 0 0 1 8.5 -5.5Z" fill="#fff"/>` +
+    `<circle r="14.4" fill="none" stroke="#000" stroke-width="1.2"/></g>`;
+  return s;
+}
+$('s7').innerHTML = `<div class="yatay"><svg viewBox="0 0 277 190">${evler()}</svg></div><div class="etiket">7 · Evler</div>`;
+
+function balon() {
+  // Bulut kenarı: dikdörtgenin çevresine dizilen daireler önce çizgiyle, sonra beyaz dolguyla çizilir.
+  const d = [], x1 = 27, x2 = 183, y1 = 32, y2 = 104, r = 14;
+  for (let i = 0; i <= 8; i++) { const x = x1 + (x2 - x1) * i / 8; d.push([x, y1], [x, y2]); }
+  for (let i = 1; i < 4; i++) { const y = y1 + (y2 - y1) * i / 4; d.push([x1, y], [x2, y]); }
+  let s = d.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('');
+  s += d.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r - 1.2}" fill="#fff"/>`).join('');
+  s += `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="#fff"/>`;
+  s += [[52, 126, 5], [42, 137, 3]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="#fff" stroke="#000" stroke-width="1.2"/>`).join('');
+  E.balloon.forEach((ad, i) => { s += gorsel(ad, 45 + 30 * (i % 5), 53 + 30 * Math.floor(i / 5), 28); });
+  return s;
+}
+function yuzler() {
+  const agiz = ['M-9 10Q0 1 9 10', 'M-9 7H9', 'M-10 4Q0 15 10 4']; // üzgün, düz, gülen
+  return agiz.map((d, i) => `<g transform="translate(${50 + 55 * i} 223)" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round">` +
+    `<circle r="19.2"/><circle cx="-7" cy="-5" r="1.6" fill="#000"/><circle cx="7" cy="-5" r="1.6" fill="#000"/><path d="${d}"/></g>`).join('');
+}
+sayfaCiz(8, 'Balon, yüzler', balon() + ORTA_CIZGI + yuzler());
+
+function kapiKarti(x, y) {
+  let s = `<rect x="${x}" y="${y}" width="40" height="40" fill="#bbb"/>`;
+  for (let i = 1; i < 5; i++) s += cizgi(x + 8 * i, y, x + 8 * i, y + 40, 1.2, '#000');
+  return s + `<circle cx="${x + 36}" cy="${y + 20}" r="2.1" fill="#fff" stroke="#000" stroke-width="0.8"/>`;
+}
+function okKarti(x, y) {
+  let s = `<rect x="${x}" y="${y}" width="80" height="80" fill="none" stroke="#333" stroke-width="0.3"/>`;
+  for (const [dx, dy, yon] of [[0, -1, 'U'], [1, 0, 'R'], [0, 1, 'D'], [-1, 0, 'L']])
+    s += `<g transform="translate(${x + 40 + 27 * dx} ${y + 40 + 27 * dy})"><circle r="12.5" fill="#fff" stroke="#000" stroke-width="1"/>` +
+      `<path transform="rotate(${ACI[yon]})" d="M0 -7.5L7.2 5H-7.2Z" fill="#000"/></g>`;
+  return s;
+}
+function kesim() {
+  const hayvanlar = [...E.sets.X, ...E.sets.Y];
+  let s = '';
+  for (let i = 0; i < 16; i++) {
+    const x = 15 + 40 * (i % 4), y = 15 + 40 * Math.floor(i / 4);
+    s += i < hayvanlar.length ? gorsel(hayvanlar[i], x + 20, y + 20, 34) : kapiKarti(x, y);
+  }
+  for (let i = 0; i <= 4; i++) s += cizgi(15 + 40 * i, 15, 15 + 40 * i, 175, 0.3, '#333') + cizgi(15, 15 + 40 * i, 175, 15 + 40 * i, 0.3, '#333');
+  return s + okKarti(15, 190);
+}
+sayfaCiz(9, 'Kesim', kesim());
+
+// ---- Yetişkin kartı: yön haritaları (sayfa 10) ve yerleşim tablosu (sayfa 11) ----
+$('yon-haritalari').innerHTML = V.kayik.map(b => {
+  const c = 12, sol = (b.harbor[0] === 'L' ? c : 0) + 0.5, w = (b.w + 1) * c + 1, h = b.h * c + 1;
+  return `<figure class="harita"><svg style="width:${w}mm;height:${h}mm" viewBox="0 0 ${w} ${h}">${tahta(b, sol, 0.5, c, true)}</svg>` +
+    `<figcaption><b>${b.id}</b>: ${[...b.solution].map(d => YON_ADI[d]).join(', ')}</figcaption></figure>`;
+}).join('');
+$('s10').insertAdjacentHTML('beforeend', '<div class="etiket">10 · Yetişkin kartı</div>');
+
+const HAYVAN = { tavsan: 'tavşan', ayi: 'ayı', fil: 'fil', zurafa: 'zürafa', kaplumbaga: 'kaplumbağa', inek: 'inek', kedi: 'kedi', kelebek: 'kelebek', balik: 'balık', kirpi: 'kirpi' };
+const CATI_ADI = { sivri: 'sivri', kubbe: 'kubbe', duz: 'düz', basamakli: 'basamaklı', cift_tepe: 'çift tepeli' };
+function yerlesimTablosu() {
+  const satir = (ad, sira) => {
+    const t = E.trials[ad], sw = t.swap;
+    const tur = ad === 'EG' ? 'Gösterim' : sw ? 'yer değiştirme' : `${t.cast.length} ev`;
+    const simdiki = i => 1 + (sw ? (i === sw[0] ? sw[1] : i === sw[1] ? sw[0] : i) : i);
+    const evler = E.roofs.map((_, i) => `<td>${i < t.cast.length ? HAYVAN[t.cast[i]] : ''}</td>`).join('');
+    const sorular = t.ask.map(i => `${HAYVAN[t.cast[i]]} → ${simdiki(i)}`).join(', ');
+    return `<tr><td>${sira ? `<b>Sıra ${sira}:</b> ` : ''}${tur}</td>${evler}<td>${sw ? `ev ${sw[0] + 1} ↔ ev ${sw[1] + 1} değişir; ` : ''}${sorular}</td></tr>`;
+  };
+  const { A, B } = E.orders, ortak = A.filter(a => B.includes(a));
+  return `<table class="yerlesim"><thead><tr><th>Deneme</th>${E.roofs.map((r, i) => `<th>Ev ${i + 1} (${CATI_ADI[r]})</th>`).join('')}<th>Sorular → doğru ev</th></tr></thead><tbody>` +
+    ortak.map(a => satir(a)).join('') + A.filter(a => !ortak.includes(a)).map(a => satir(a, 'A')).join('') +
+    B.filter(a => !ortak.includes(a)).map(a => satir(a, 'B')).join('') + '</tbody></table>';
+}
+$('evler-tablosu').innerHTML = yerlesimTablosu();
+$('s11').insertAdjacentHTML('beforeend', '<div class="etiket">11 · Yetişkin kartı</div>');
+
+// ---- Tek sayfa kipi ----
+const secili = /^#s\d+$/.test(location.hash) && document.querySelector(location.hash);
+if (secili) { document.body.classList.add('tek'); secili.classList.add('secili'); }
+</script>
 </body>
+</html>
