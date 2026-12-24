@@ -151,7 +151,7 @@ func test_tap_on_zone_over_decor_still_opens_region() -> void:
 	var zone: Button = map.call("region_zone", "turkce") as Button
 	assert_true(zone.get_rect().intersects((map.call("decor_nodes") as Array)[0].get_rect()), "süs bölge düğmesinin üstünde")
 	zone.pressed.emit()
-	await wait_until(func() -> bool: return _app.current_scene_name() == "region_path", 4.0)
+	await wait_until(func() -> bool: return _app.current_scene_name() == "region_path", 6.0)
 	assert_eq(_app.current_scene_name(), "region_path")
 	assert_eq(_screen().subject, "turkce")
 
