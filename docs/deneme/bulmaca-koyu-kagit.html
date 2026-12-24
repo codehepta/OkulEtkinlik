@@ -25,17 +25,17 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
 .metin h2 { font-size: 11.5pt; line-height: 1.2; column-span: all; border-bottom: 0.3mm solid #000; padding-bottom: 0.5mm; margin-bottom: 0.8mm }
 .metin h2 span { font-size: 10pt; font-weight: normal }
 .metin ol, .metin ul { padding-left: 4.5mm }
-.metin li { margin-bottom: 0.7mm; orphans: 2; widows: 2 }
+.metin li { margin-bottom: 0.7mm; break-inside: avoid }
 #s10 .metin { margin-bottom: 5mm }
-#s10 .metin li { margin-bottom: 1.4mm; break-inside: avoid }
+#s10 .metin li { margin-bottom: 1.4mm }
 .cift { column-count: 2; column-gap: 5mm }
 .tablo-basi { margin: 0 0 1mm }
-.tablo-notu { margin: 1mm 0 3mm; font-size: 8.5pt; line-height: 1.2 }
+.tablo-notu { margin: 1mm 0 3mm; font-size: 9pt; line-height: 1.2 }
 .haritalar { float: right; width: 115.5mm; margin: 1mm 0 2mm 4mm; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 3mm }
 .harita { margin: 0 }
 .harita svg { display: block }
 .harita figcaption { margin-top: 1mm; font-size: 9pt }
-.yerlesim { width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.2 }
+.yerlesim { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.2 }
 .yerlesim th, .yerlesim td { border: 0.2mm solid #333; padding: 0.6mm 1mm; text-align: left; vertical-align: top; white-space: nowrap }
 .yerlesim th { background: #ddd }
 </style>
@@ -111,6 +111,9 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
     <div class="metin">
 <p><b>Başlarken:</b> "Sana üç oyun göstereceğim. Kâğıttan, deneme için. İstediğin zaman bırakabilirsin. Doğru ya da yanlış yok; oyun anlaşılıyor mu, ona bakıyorum."</p>
     </div>
+    <div class="metin">
+<p><b>Bitirirken:</b> balon sayfasını çevir, üç yüzü göster. "Bu oyunlar nasıldı?" (çocuk bir yüze dokunur) · "En çok hangisini sevdin?" · "Zor ya da sıkıcı olan var mıydı?" · "Bunlardan birini bir daha oynamak ister misin? Hangisini?" (isterse gösterim tahtasını bir kez daha oynat). Çocuk ödül sorarsa ("Ne kazandım?") sözünü yaz; cevap: "Bu oyunlarda ödül yok, oyunun kendisi var."</p>
+    </div>
     <div class="metin kayik">
 <div class="haritalar" id="yon-haritalari"></div>
 <h2>1. Kayık Yolu<span> (sayfa 1–3, para, ok kartı)</span></h2>
@@ -161,9 +164,6 @@ html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: 
     <p class="tablo-basi">Yerleşim tablosu:</p>
     <div id="evler-tablosu"></div>
     <p class="tablo-notu">Sütunlar başlangıç dizilişidir; yer değiştirme kapılar kapandıktan sonra yapılır.</p>
-    <div class="metin">
-<p><b>Bitirirken:</b> balon sayfasını çevir, üç yüzü göster. "Bu oyunlar nasıldı?" (çocuk bir yüze dokunur) · "En çok hangisini sevdin?" · "Zor ya da sıkıcı olan var mıydı?" · "Bunlardan birini bir daha oynamak ister misin? Hangisini?" (isterse gösterim tahtasını bir kez daha oynat). Çocuk ödül sorarsa ("Ne kazandım?") sözünü yaz; cevap: "Bu oyunlarda ödül yok, oyunun kendisi var."</p>
-    </div>
   </div>
 </section>
 
@@ -387,7 +387,7 @@ function yerlesimTablosu() {
     const simdiki = i => 1 + (sw ? (i === sw[0] ? sw[1] : i === sw[1] ? sw[0] : i) : i);
     const evler = E.roofs.map((_, i) => `<td>${i < t.cast.length ? HAYVAN[t.cast[i]] : ''}</td>`).join('');
     const sorular = t.ask.map(i => `${HAYVAN[t.cast[i]]} → ${simdiki(i)}`).join(', ');
-    return `<tr><td>${sira ? `<b>Sıra ${sira}:</b> ` : ''}${tur}</td>${evler}<td>${sw ? `ev ${sw[0] + 1} ↔ ev ${sw[1] + 1} değişir; ` : ''}${sorular}</td></tr>`;
+    return `<tr><td>${sira ? `<b>Sıra ${sira}:</b> ` : ''}${tur}</td>${evler}<td>${sw ? `ev ${sw[0] + 1} ↔ ev ${sw[1] + 1} değişir;<br>` : ''}${sorular}</td></tr>`;
   };
   const { A, B } = E.orders, ortak = A.filter(a => B.includes(a));
   return `<table class="yerlesim"><thead><tr><th>Deneme</th>${E.roofs.map((r, i) => `<th>Ev ${i + 1}<br>(${CATI_ADI[r]})</th>`).join('')}<th>Sorular → doğru ev</th></tr></thead><tbody>` +
